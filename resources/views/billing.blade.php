@@ -4,6 +4,7 @@
 @php($isAdmin = auth()->user()->isAdmin())
 @php($P = \App\Models\Plan::class)
 @php($current = $school->currentPlan())
+@php($gstRate = \App\Services\Plans::gstRate())
 
 <div class="row g-3 mb-3">
     <div class="col-lg-7">
@@ -55,7 +56,7 @@
                         @if($isCurrent)<span class="badge text-bg-success ms-auto">Your package</span>@endif
                     </div>
                     <div class="small text-muted">{{ $plan->tagline }}</div>
-                    <div class="mt-2"><span class="fs-3 fw-bold">₹{{ number_format((float) $plan->price_monthly) }}</span><span class="text-muted">/month</span></div>
+                    <div class="mt-2"><span class="fs-3 fw-bold">₹{{ number_format((float) $plan->price_monthly) }}</span><span class="text-muted">/month</span>@if($gstRate > 0) <span class="small text-muted">+ {{ $gstRate + 0 }}% GST</span>@endif</div>
                     <div class="small text-muted">or ₹{{ number_format((float) $plan->price_yearly) }}/year @if($plan->yearlySaving() > 0)<span class="text-success fw-semibold">· save ₹{{ number_format($plan->yearlySaving()) }}</span>@endif</div>
                     <ul class="list-unstyled small mt-3 mb-3">
                         <li><i class="bi bi-people text-muted"></i> {{ $plan->limitLabel($plan->max_students, 'students') }}</li>
@@ -94,10 +95,17 @@
             <div class="col-md-5">
                 <div class="input-group"><input id="coCoupon" class="form-control text-uppercase" placeholder="Coupon code (optional)" autocomplete="off"><button class="btn btn-outline-secondary" type="button" id="coApply">Apply</button></div>
                 <div class="small mt-1" id="coCouponMsg"></div>
+                @if($gstRate > 0)
+                <label class="form-label small mt-3 mb-0">School GSTIN (optional, for GST invoice)</label>
+                <input id="coGstin" class="form-control form-control-sm text-uppercase" value="{{ $school->gstin }}" placeholder="09ABCDE1234F1Z5" maxlength="15">
+                @endif
             </div>
             <div class="col-md-7">
                 <div class="border rounded-3 p-3">
-                    <div class="d-flex"><span>Total</span><span class="ms-auto fs-4 fw-bold" id="coAmount">—</span></div>
+                    <div class="d-flex small"><span>Package price</span><span class="ms-auto" id="coListAmt">—</span></div>
+                    <div class="d-flex small text-success d-none" id="coDiscRow"><span>Coupon discount</span><span class="ms-auto" id="coDisc"></span></div>
+                    <div class="d-flex small" id="coGstRow"><span>GST <span id="coGstRate"></span>%</span><span class="ms-auto" id="coGst">—</span></div>
+                    <div class="d-flex border-top mt-1 pt-1"><span>Total</span><span class="ms-auto fs-4 fw-bold" id="coAmount">—</span></div>
                     <div class="small text-muted text-end" id="coList"></div>
                     <div class="small mt-1" id="coPeriod"></div>
                     <div class="alert alert-danger d-none mt-2 mb-0 py-2 small" id="coErr"></div>
@@ -124,7 +132,10 @@
         coErr.classList.add('d-none');
         if (!r.ok) { coErr.textContent = r.data.message; coErr.classList.remove('d-none'); if (coupon) { coupon = ''; coCouponMsg.className = 'small mt-1 text-danger'; coCouponMsg.textContent = r.data.message; refresh(); } return; }
         coAmount.textContent = inr(r.data.amount);
-        coList.textContent = r.data.list > r.data.amount ? 'instead of ' + inr(r.data.list) : '';
+        coListAmt.textContent = inr(r.data.list);
+        coDiscRow.classList.toggle('d-none', !(r.data.list > r.data.base)); coDisc.textContent = '- ' + inr(r.data.list - r.data.base);
+        coGstRow.classList.toggle('d-none', !r.data.gst); coGst.textContent = inr(r.data.gst); coGstRate.textContent = r.data.gst_rate;
+        coList.textContent = r.data.gst ? 'incl. GST' : '';
         coPeriod.innerHTML = 'Package runs <strong>' + r.data.from + '</strong> to <strong>' + r.data.to + '</strong>';
         if (r.data.message) { coCouponMsg.className = 'small mt-1 text-success fw-semibold'; coCouponMsg.textContent = r.data.message; }
     }
@@ -138,7 +149,8 @@
     coCoupon.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); coApply.click(); } });
     coPay.addEventListener('click', async () => {
         coPay.disabled = true; coErr.classList.add('d-none');
-        const r = await post(@json(route('billing.order')), {plan_id: plan.plan, months: months(), coupon: coupon});
+        const g = document.getElementById('coGstin');
+        const r = await post(@json(route('billing.order')), {plan_id: plan.plan, months: months(), coupon: coupon, gstin: g ? g.value : ''});
         if (!r.ok) { coErr.textContent = r.data.message || 'Error'; coErr.classList.remove('d-none'); coPay.disabled = false; return; }
         const d = r.data;
         const rzp = new Razorpay({key: d.key, order_id: d.order_id, amount: d.amount, currency: d.currency, name: d.name, description: d.description, prefill: d.prefill, theme: {color: '#17191C'},
@@ -156,15 +168,16 @@
 <div class="card">
     <div class="card-header bg-white">Payment history</div>
     <div class="table-responsive"><table class="table table-sm mb-0 align-middle">
-        <thead><tr><th>Date</th><th>Package</th><th>Period</th><th>Amount</th><th>Details</th></tr></thead>
+        <thead><tr><th>Date</th><th>Package</th><th>Period</th><th>Amount</th><th>Details</th><th></th></tr></thead>
         <tbody>
         @foreach($payments as $p)
             <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td>{{ $p->plan->name }} · {{ $p->durationLabel() }}</td><td class="small">{{ $p->period_from->format('d M Y') }} – {{ $p->period_to->format('d M Y') }}</td>
-                <td>₹{{ number_format($p->amount / 100, 2) }}@if($p->coupon)<div class="small text-success">coupon {{ $p->coupon->code }}</div>@endif</td><td class="small text-muted">{{ $p->note ?: $p->razorpay_payment_id }}</td></tr>
+                <td>₹{{ number_format($p->amount / 100, 2) }}@if($p->gst_amount)<div class="small text-muted">incl. GST ₹{{ number_format($p->gst_amount / 100, 2) }}</div>@endif @if($p->coupon)<div class="small text-success">coupon {{ $p->coupon->code }}</div>@endif</td><td class="small text-muted">{{ $p->note ?: $p->razorpay_payment_id }}</td>
+                <td>@if($p->invoice_no)<a href="{{ route('billing.invoice', $p) }}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-receipt"></i> Invoice</a>@endif</td></tr>
         @endforeach
         @foreach($subscriptions as $sub)
             <tr><td>{{ $sub->created_at->format('d M Y') }}</td><td>Autopay · {{ $sub->label() }}</td><td class="small">{{ $sub->current_end ? 'paid till '.$sub->current_end->format('d M Y') : '' }}</td>
-                <td>₹{{ number_format($sub->monthly_amount / 100) }}/month @if($sub->coupon)<div class="small text-success">coupon {{ $sub->coupon->code }}</div>@endif</td><td class="small text-muted">{{ $sub->paid_count }} payment(s)</td></tr>
+                <td>₹{{ number_format($sub->monthly_amount / 100) }}/month @if($sub->coupon)<div class="small text-success">coupon {{ $sub->coupon->code }}</div>@endif</td><td class="small text-muted">{{ $sub->paid_count }} payment(s)</td><td></td></tr>
         @endforeach
         </tbody>
     </table></div>

@@ -74,6 +74,7 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
     Route::post('/schools/{school}/plan', [Super\SchoolController::class, 'givePlan'])->name('schools.plan');
     Route::get('/packages', [Super\PlanController::class, 'index'])->name('plans');
     Route::put('/packages/{plan}', [Super\PlanController::class, 'update'])->name('plans.update');
+    Route::get('/invoices/{payment}', [Super\PlanController::class, 'invoice'])->name('invoice');
     Route::post('/schools/{school}/block', [Super\SchoolController::class, 'toggleBlock'])->name('schools.block');
     Route::get('/subscriptions', [Super\SubscriptionController::class, 'index'])->name('subscriptions');
     Route::get('/coupons', [Super\CouponController::class, 'index'])->name('coupons');
@@ -99,6 +100,7 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
     Route::post('/billing/quote', [BillingController::class, 'quote'])->middleware('throttle:60,1')->name('billing.quote');
     Route::post('/billing/order', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('billing.order');
     Route::post('/billing/paid', [BillingController::class, 'verifyOrder'])->name('billing.paid');
+    Route::get('/billing/invoice/{payment}', [BillingController::class, 'invoice'])->name('billing.invoice');
     Route::post('/billing/{subscription}/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
 
     Route::get('/school-signature', [SchoolAssetController::class, 'signature'])->name('school.signature');

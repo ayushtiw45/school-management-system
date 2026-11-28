@@ -160,7 +160,7 @@
         <div class="text-center mb-5">
             <div class="eyebrow">{{ __('Pricing') }}</div>
             <h2 class="fw-bold mt-2">{{ __('Three simple packages') }}</h2>
-            <p class="text-muted">{{ __('Every package is free for the first :days days. Pay once for 1, 3, 6 or 12 months — no Autopay.', ['days' => $trialDays]) }}</p>
+            <p class="text-muted">{{ __('Every package is free for the first :days days. Pay once for 1, 3, 6 or 12 months — no Autopay.', ['days' => $trialDays]) }}@if($gstRate > 0) {{ __('Prices are plus :rate% GST.', ['rate' => $gstRate + 0]) }}@endif</p>
         </div>
         <div class="row g-4 justify-content-center">
             @foreach($plans as $plan)
@@ -168,7 +168,7 @@
                 @if($plan->is_popular)<div class="mb-1"><span class="badge rounded-pill" style="background:#FF4B32">{{ __('Most popular') }}</span></div>@endif
                 <h3 class="h5">{{ $plan->name }}</h3>
                 <div class="small text-muted">{{ __($plan->tagline) }}</div>
-                <div class="price">₹{{ number_format((float) $plan->price_monthly) }} <small class="fs-6 text-muted fw-normal">{{ __('per month') }}</small></div>
+                <div class="price">₹{{ number_format((float) $plan->price_monthly) }} <small class="fs-6 text-muted fw-normal">{{ __('per month') }}@if($gstRate > 0) + {{ $gstRate + 0 }}% GST @endif</small></div>
                 <div class="small text-muted">{{ __('or ₹:price per year', ['price' => number_format((float) $plan->price_yearly)]) }}@if($plan->yearlySaving() > 0) · <span class="text-success fw-semibold">{{ __('save ₹:amount', ['amount' => number_format($plan->yearlySaving())]) }}</span>@endif</div>
                 <div class="text-success fw-semibold mt-1">{{ __('First :days days free', ['days' => $trialDays]) }}</div>
                 <ul>

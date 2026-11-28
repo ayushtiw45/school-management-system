@@ -13,6 +13,12 @@ class PlatformSetting extends Model
 
     public const DEFAULTS = [
         'company_name' => 'TDS School Management Software',
+        'gst_rate' => '18',
+        'company_gstin' => '',
+        'company_address' => 'Lucknow',
+        'company_state' => 'Uttar Pradesh',
+        'sac_code' => '997331',
+        'invoice_prefix' => 'TDS',
         'contact_phone' => '+91 92660 14409',
         'contact_whatsapp' => '919266014409',
         'contact_email' => 'director@thedigitalstrokes.in',

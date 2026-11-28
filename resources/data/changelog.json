@@ -2,6 +2,26 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). scripts/build-update.sh refuses to build without it.",
   "releases": [
     {
+      "version": "1.7.1",
+      "date": "2026-11-28",
+      "title": {
+        "en": "GST on packages and tax invoices",
+        "hi": "पैकेज पर GST और टैक्स इनवॉइस"
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "en": "Package prices are now plus 18% GST. The checkout shows price, coupon discount, GST and total before you pay.",
+          "hi": "पैकेज की कीमतों पर अब 18% GST अलग से लगता है। पेमेंट से पहले कीमत, कूपन छूट, GST और कुल रकम दिखती है।"
+        },
+        {
+          "type": "new",
+          "en": "A GST tax invoice (CGST + SGST, or IGST for other states) for every package payment — download it from Plan & Billing. Add your school's GSTIN at checkout if you have one.",
+          "hi": "हर पैकेज पेमेंट का GST टैक्स इनवॉइस (CGST + SGST, या दूसरे राज्य के लिए IGST) — प्लान और बिलिंग से डाउनलोड करें। स्कूल का GSTIN हो तो पेमेंट के समय डालें।"
+        }
+      ]
+    },
+    {
       "version": "1.7.0",
       "date": "2026-11-28",
       "title": {

@@ -42,7 +42,8 @@ class BillingController extends Controller
         }
         $q = $plans->quote(Tenant::school(), $plan, $months, $coupon);
 
-        return response()->json(['ok' => true, 'amount' => $q['amount'] / 100, 'list' => $q['list'] / 100, 'from' => $q['from']->format('d M Y'), 'to' => $q['to']->format('d M Y'),
+        return response()->json(['ok' => true, 'amount' => $q['amount'] / 100, 'list' => $q['list'] / 100, 'base' => $q['base'] / 100, 'gst' => $q['gst'] / 100, 'gst_rate' => $q['gst_rate'] + 0,
+            'from' => $q['from']->format('d M Y'), 'to' => $q['to']->format('d M Y'),
             'coupon' => $coupon?->code, 'message' => $coupon ? 'Coupon '.$coupon->code.' applied: '.$coupon->label().'.' : null]);
     }
 
@@ -58,6 +59,11 @@ class BillingController extends Controller
             return response()->json(['message' => $error], 422);
         }
         $school = Tenant::school();
+        $gstin = strtoupper(trim((string) $request->input('gstin')));
+        if ($gstin !== '' && ! preg_match('/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/', $gstin)) {
+            return response()->json(['message' => 'GSTIN looks wrong (15 characters, e.g. 09ABCDE1234F1Z5). Leave it empty if the school has no GSTIN.'], 422);
+        }
+        $school->forceFill(['gstin' => $gstin ?: null])->save();
         try {
             $p = $plans->order($school, $plan, $months, $coupon, $request->user()->id);
         } catch (\Throwable $e) {
@@ -70,7 +76,7 @@ class BillingController extends Controller
         return response()->json([
             'key' => $razorpay->keyId(), 'order_id' => $p->razorpay_order_id, 'amount' => $p->amount, 'currency' => 'INR',
             'name' => PlatformSetting::get('company_name'),
-            'description' => $plan->name.' package · '.Plan::DURATIONS[$months].($coupon ? ' · coupon '.$coupon->code : ''),
+            'description' => $plan->name.' package · '.Plan::DURATIONS[$months].($p->gst_amount ? ' · incl. '.($p->gst_rate + 0).'% GST' : '').($coupon ? ' · coupon '.$coupon->code : ''),
             'prefill' => ['name' => $user->name, 'email' => $user->email, 'contact' => $school->phone ?: $user->phone],
         ]);
     }
@@ -85,6 +91,14 @@ class BillingController extends Controller
         $p = $plans->paid($p->razorpay_order_id, $data['razorpay_payment_id']);
 
         return redirect()->route('dashboard')->with('success', 'Payment successful! '.$p->plan->name.' package is active till '.$p->period_to->format('d M Y').'.');
+    }
+
+    /** Tax invoice of a package payment. */
+    public function invoice(PlanPayment $payment)
+    {
+        abort_unless($payment->school_id === Tenant::id() && $payment->status === 'paid' && $payment->invoice_no, 404);
+
+        return view('invoice', ['p' => $payment->load(['plan', 'school', 'coupon'])]);
     }
 
     public function cancel(Request $request, Subscription $subscription, Billing $billing)

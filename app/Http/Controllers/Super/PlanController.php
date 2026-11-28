@@ -17,7 +17,15 @@ class PlanController extends Controller
             'plans' => Plan::ordered()->withCount('schools')->get(),
             'payments' => PlanPayment::with(['school', 'plan', 'coupon'])->where('status', 'paid')->latest('paid_at')->limit(40)->get(),
             'revenueMonth' => PlanPayment::where('status', 'paid')->where('paid_at', '>=', now()->startOfMonth())->sum('amount') / 100,
+            'gstMonth' => PlanPayment::where('status', 'paid')->where('paid_at', '>=', now()->startOfMonth())->sum('gst_amount') / 100,
         ]);
+    }
+
+    public function invoice(PlanPayment $payment)
+    {
+        abort_unless($payment->invoice_no, 404);
+
+        return view('invoice', ['p' => $payment->load(['plan', 'school', 'coupon'])]);
     }
 
     public function update(Request $request, Plan $plan)

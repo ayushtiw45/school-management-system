@@ -51,8 +51,8 @@ class PackageTest extends SchoolTestCase
         $premium = $this->plan('premium');
 
         $this->get(route('billing'))->assertOk()->assertSee('Choose Premium');
-        $this->postJson(route('billing.order'), ['plan_id' => $premium->id, 'months' => 12])->assertOk()->assertJson(['order_id' => 'order_A', 'amount' => 1299900, 'key' => 'rzp_test_x']);
-        Http::assertSent(fn ($r) => $r['amount'] === 1299900 && $r['notes']['plan'] === 'Premium');
+        $this->postJson(route('billing.order'), ['plan_id' => $premium->id, 'months' => 12])->assertOk()->assertJson(['order_id' => 'order_A', 'amount' => 1533882, 'key' => 'rzp_test_x']);
+        Http::assertSent(fn ($r) => $r['amount'] === 1533882 && $r['notes']['plan'] === 'Premium');
 
         // forged signature does nothing
         $this->post(route('billing.paid'), ['razorpay_payment_id' => 'pay_A', 'razorpay_order_id' => 'order_A', 'razorpay_signature' => 'x'])->assertSessionHas('error');
@@ -76,6 +76,46 @@ class PackageTest extends SchoolTestCase
         $this->postJson(route('billing.order'), ['plan_id' => $premium->id, 'months' => 1])->assertOk();
         app(Plans::class)->paid('order_B', 'pay_B');
         $this->assertTrue($school->fresh()->paid_until->isSameDay(now()->addYear()->addMonthNoOverflow()));
+    }
+
+    public function test_gst_is_added_and_a_tax_invoice_is_made(): void
+    {
+        foreach (['razorpay_key_id' => 'rzp_test_x', 'razorpay_key_secret' => 'sec', 'company_gstin' => '09ABCDE1234F1Z5', 'company_state' => 'Uttar Pradesh'] as $k => $v) {
+            PlatformSetting::put($k, $v);
+        }
+        Http::fake(['api.razorpay.com/v1/orders' => Http::sequence()->push(['id' => 'order_G1'])->push(['id' => 'order_G2'])]);
+        $this->school->forceFill(['state' => 'Uttar Pradesh'])->save();
+        $this->actingAs($this->user('admin'));
+        $std = $this->plan('standard');
+
+        $this->postJson(route('billing.quote'), ['plan_id' => $std->id, 'months' => 12])->assertOk()->assertJson(['base' => 7999, 'gst' => 1439.82, 'gst_rate' => 18, 'amount' => 9438.82]);
+        $this->postJson(route('billing.order'), ['plan_id' => $std->id, 'months' => 12, 'gstin' => 'bad'])->assertStatus(422);
+        $this->postJson(route('billing.order'), ['plan_id' => $std->id, 'months' => 12, 'gstin' => '09aaacs1234a1z5'])->assertOk()->assertJson(['amount' => 943882]);
+        $p = app(Plans::class)->paid('order_G1', 'pay_G1');
+        $this->assertSame(799900, $p->base_amount);
+        $this->assertSame(143982, $p->gst_amount);
+        $this->assertSame('09AAACS1234A1Z5', $p->buyer_gstin);
+        $y = now()->month >= 4 ? now()->year : now()->year - 1;
+        $this->assertSame('TDS/'.$y.'-'.substr((string) ($y + 1), -2).'/0001', $p->invoice_no);
+
+        $this->get(route('billing'))->assertSee('+ 18% GST')->assertSee('Invoice');
+        $this->get(route('billing.invoice', $p))->assertOk()->assertSee('TAX INVOICE')->assertSee('CGST @ 9%')->assertSee('SGST @ 9%')->assertSee('7,999.00')->assertSee('9,438.82')->assertSee('09ABCDE1234F1Z5');
+
+        // school in another state → IGST; next invoice number
+        $this->school->forceFill(['state' => 'Bihar'])->save();
+        $this->postJson(route('billing.order'), ['plan_id' => $std->id, 'months' => 1])->assertOk();
+        $p2 = app(Plans::class)->paid('order_G2', 'pay_G2');
+        $this->assertStringEndsWith('/0002', $p2->invoice_no);
+        $this->get(route('billing.invoice', $p2))->assertSee('IGST @ 18%');
+
+        // another school cannot open it; owner can; GST 0 → no tax
+        $other = \App\Models\School::create(['name' => 'X', 'email' => 'x@x.test', 'paid_until' => now()->addMonth()]);
+        $this->actingAs($this->user('admin', $other))->get(route('billing.invoice', $p))->assertNotFound();
+        Tenant::set(null);
+        $this->actingAs(User::where('email', 'owner@tds.test')->first())->get(route('super.invoice', $p))->assertOk();
+        PlatformSetting::put('gst_rate', '0');
+        $this->assertSame(0, Plans::gst(79900));
+        $this->get('/')->assertDontSee('% GST');
     }
 
     public function test_changing_package_converts_days_left_and_owner_can_give_packages(): void

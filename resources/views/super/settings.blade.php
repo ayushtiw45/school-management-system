@@ -14,6 +14,12 @@
         <h2 class="h6 fw-bold">Plan</h2>
         <div class="row g-2 mt-1">
             <div class="col-6"><label class="form-label small fw-semibold">Free days for new schools</label><input type="number" min="0" max="365" name="trial_days" value="{{ old('trial_days', $settings['trial_days']) }}" class="form-control" required></div>
+            <div class="col-6"><label class="form-label small fw-semibold">GST % on packages</label><input type="number" step="0.01" min="0" max="28" name="gst_rate" value="{{ old('gst_rate', $settings['gst_rate']) }}" class="form-control"><div class="form-text">0 = no GST</div></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Your GSTIN</label><input name="company_gstin" value="{{ old('company_gstin', $settings['company_gstin']) }}" class="form-control text-uppercase" placeholder="09ABCDE1234F1Z5"></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Your state (for CGST/SGST vs IGST)</label><input name="company_state" value="{{ old('company_state', $settings['company_state']) }}" class="form-control"></div>
+            <div class="col-12"><label class="form-label small fw-semibold">Address on invoices</label><input name="company_address" value="{{ old('company_address', $settings['company_address']) }}" class="form-control"></div>
+            <div class="col-6"><label class="form-label small fw-semibold">SAC code</label><input name="sac_code" value="{{ old('sac_code', $settings['sac_code']) }}" class="form-control"><div class="form-text">Confirm with your CA</div></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Invoice prefix</label><input name="invoice_prefix" value="{{ old('invoice_prefix', $settings['invoice_prefix']) }}" class="form-control"><div class="form-text">e.g. TDS/2026-27/0001</div></div>
             <div class="col-12"><p class="small text-muted mt-2 mb-0">Every module is open during the free days. Package prices and modules are set in <a href="{{ route('super.plans') }}">Packages</a>.</p></div>
         </div>
     </div></div>

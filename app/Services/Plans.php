@@ -21,6 +21,17 @@ class Plans
 {
     public function __construct(private Razorpay $razorpay, private Billing $billing) {}
 
+    public static function gstRate(): float
+    {
+        return max(0, (float) P::get('gst_rate'));
+    }
+
+    /** GST on an amount in paise (rounded to the paisa). */
+    public static function gst(int $paise): int
+    {
+        return (int) round($paise * self::gstRate() / 100);
+    }
+
     public static function trialDays(): int
     {
         return max(0, (int) P::get('trial_days'));
@@ -40,11 +51,12 @@ class Plans
     {
         abort_unless(isset(Plan::DURATIONS[$months]), 422, 'Choose 1, 3, 6 or 12 months.');
         $list = $plan->pricePaise($months);
-        $amount = $coupon ? $coupon->apply($list) : $list;
+        $base = $coupon ? $coupon->apply($list) : $list;   // coupon comes off the price, GST is added after
+        $gst = self::gst($base);
         $extra = (int) ($coupon?->extra_days ?? 0);
         [$from, $to] = $this->period($school, $plan, $months, $extra);
 
-        return ['list' => $list, 'amount' => $amount, 'extra_days' => $extra, 'from' => $from, 'to' => $to];
+        return ['list' => $list, 'base' => $base, 'gst' => $gst, 'gst_rate' => self::gstRate(), 'amount' => $base + $gst, 'extra_days' => $extra, 'from' => $from, 'to' => $to];
     }
 
     /**
@@ -67,7 +79,8 @@ class Plans
     {
         $q = $this->quote($school, $plan, $months, $coupon);
         $payment = PlanPayment::create(['school_id' => $school->id, 'plan_id' => $plan->id, 'months' => $months, 'list_amount' => $q['list'], 'amount' => $q['amount'],
-            'coupon_id' => $coupon?->id, 'extra_days' => $q['extra_days'], 'user_id' => $userId]);
+            'base_amount' => $q['base'], 'gst_rate' => $q['gst_rate'], 'gst_amount' => $q['gst'], 'coupon_id' => $coupon?->id, 'extra_days' => $q['extra_days'], 'user_id' => $userId,
+            'buyer_gstin' => $school->gstin, 'buyer_state' => $school->state ?: $school->setting('school_state')]);
         $order = $this->razorpay->createOrder($q['amount'], 'school-'.$school->id.'-pay-'.$payment->id,
             ['school_id' => (string) $school->id, 'school' => mb_substr($school->name, 0, 200), 'plan' => $plan->name, 'months' => (string) $months] + ($coupon ? ['coupon' => $coupon->code] : []));
         $payment->update(['razorpay_order_id' => $order['id']]);
@@ -93,7 +106,7 @@ class Plans
     {
         return DB::transaction(function () use ($school, $plan, $months, $note, $userId) {
             $p = PlanPayment::create(['school_id' => $school->id, 'plan_id' => $plan->id, 'months' => $months, 'list_amount' => $plan->pricePaise($months), 'amount' => 0,
-                'note' => mb_substr($note, 0, 200), 'user_id' => $userId]);
+                'base_amount' => 0, 'note' => mb_substr($note, 0, 200), 'user_id' => $userId]);
 
             return $this->activate($p, null);
         });
@@ -104,6 +117,9 @@ class Plans
         $school = School::whereKey($p->school_id)->lockForUpdate()->first();
         [$from, $to] = $this->period($school, $p->plan, $p->months, (int) $p->extra_days);
         $p->fill(['status' => 'paid', 'razorpay_payment_id' => $paymentId, 'paid_at' => now(), 'period_from' => $from, 'period_to' => $to])->save();
+        if ($p->amount > 0 && ! $p->invoice_no) {
+            $p->update(['invoice_no' => self::nextInvoiceNo()]);
+        }
 
         $school->plan_id = $p->plan_id;
         $school->paid_until = $to; // may shorten nothing: $to is always after the old end, or the converted equivalent
@@ -120,11 +136,21 @@ class Plans
         }
         if ($p->coupon_id && ! CouponRedemption::where('coupon_id', $p->coupon_id)->where('school_id', $school->id)->exists()) {
             CouponRedemption::create(['coupon_id' => $p->coupon_id, 'school_id' => $school->id, 'plan_payment_id' => $p->id,
-                'monthly_before' => $p->list_amount, 'monthly_after' => $p->amount, 'extra_days' => $p->extra_days]);
+                'monthly_before' => $p->list_amount, 'monthly_after' => $p->base_amount, 'extra_days' => $p->extra_days]);
             Coupon::whereKey($p->coupon_id)->increment('used_count');
         }
 
         return $p;
+    }
+
+    /** TDS/2026-27/0001 — numbering restarts every financial year (April). */
+    public static function nextInvoiceNo(): string
+    {
+        $y = now()->month >= 4 ? now()->year : now()->year - 1;
+        $base = (P::get('invoice_prefix') ?: 'INV').'/'.$y.'-'.substr((string) ($y + 1), -2).'/';
+        $last = PlanPayment::where('invoice_no', 'like', $base.'%')->pluck('invoice_no')->map(fn ($v) => (int) substr($v, strlen($base)))->max() ?? 0;
+
+        return $base.str_pad((string) ($last + 1), 4, '0', STR_PAD_LEFT);
     }
 
     /** Can the school add more students / logins? Returns an error message or null. */

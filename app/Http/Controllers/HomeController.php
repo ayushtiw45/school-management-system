@@ -16,6 +16,7 @@ class HomeController extends Controller
             'trialDays' => (int) PlatformSetting::get('trial_days'),
             'plans' => $plans,
             'fromPrice' => number_format((float) ($plans->min('price_monthly') ?? 0)),
+            'gstRate' => \App\Services\Plans::gstRate(),
         ]);
     }
 

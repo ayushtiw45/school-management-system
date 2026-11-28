@@ -2,8 +2,8 @@
 @section('title', 'Packages')
 @section('content')
 <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
-    <div class="small text-muted">Every new school gets all modules free for <strong>{{ \App\Services\Plans::trialDays() }} days</strong> (change in Settings). Then it buys one of these packages for 1, 3, 6 or 12 months.</div>
-    <div class="ms-auto">Package income this month: <strong>₹{{ number_format($revenueMonth) }}</strong></div>
+    <div class="small text-muted">Prices are without GST; {{ \App\Services\Plans::gstRate() + 0 }}% GST is added at checkout. Every new school gets all modules free for <strong>{{ \App\Services\Plans::trialDays() }} days</strong> (change in Settings). Then it buys one of these packages for 1, 3, 6 or 12 months.</div>
+    <div class="ms-auto">This month: <strong>₹{{ number_format($revenueMonth) }}</strong> <span class="small text-muted">(incl. GST ₹{{ number_format($gstMonth) }})</span></div>
 </div>
 <div class="row g-3 mb-3">
     @foreach($plans as $plan)
@@ -35,13 +35,14 @@
 <div class="card">
     <div class="card-header bg-white fw-semibold">Recent package payments</div>
     <div class="table-responsive"><table class="table table-sm mb-0 align-middle">
-        <thead><tr><th>Date</th><th>School</th><th>Package</th><th>Period</th><th class="text-end">Amount</th><th>Details</th></tr></thead>
+        <thead><tr><th>Date</th><th>Invoice</th><th>School</th><th>Package</th><th>Period</th><th class="text-end">Price</th><th class="text-end">GST</th><th class="text-end">Total</th><th>Details</th></tr></thead>
         <tbody>
         @forelse($payments as $p)
-            <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td><a href="{{ route('super.schools.show', $p->school) }}">{{ $p->school->name }}</a></td><td>{{ $p->plan->name }} · {{ $p->durationLabel() }}</td>
-                <td class="small">{{ $p->period_from->format('d M Y') }} – {{ $p->period_to->format('d M Y') }}</td><td class="text-end">₹{{ number_format($p->amount / 100, 2) }}@if($p->coupon)<div class="small text-success">{{ $p->coupon->code }}</div>@endif</td>
+            <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td class="small">@if($p->invoice_no)<a href="{{ route('super.invoice', $p) }}" target="_blank">{{ $p->invoice_no }}</a>@endif</td><td><a href="{{ route('super.schools.show', $p->school) }}">{{ $p->school->name }}</a></td><td>{{ $p->plan->name }} · {{ $p->durationLabel() }}</td>
+                <td class="small">{{ $p->period_from->format('d M Y') }} – {{ $p->period_to->format('d M Y') }}</td><td class="text-end">{{ number_format($p->base_amount / 100, 2) }}@if($p->coupon)<div class="small text-success">{{ $p->coupon->code }}</div>@endif</td>
+                <td class="text-end">{{ $p->gst_amount ? number_format($p->gst_amount / 100, 2) : '—' }}</td><td class="text-end">₹{{ number_format($p->amount / 100, 2) }}</td>
                 <td class="small text-muted">{{ $p->note ?: $p->razorpay_payment_id }}</td></tr>
-        @empty<tr><td colspan="6" class="text-center text-muted py-4">No package payments yet.</td></tr>@endforelse
+        @empty<tr><td colspan="9" class="text-center text-muted py-4">No package payments yet.</td></tr>@endforelse
         </tbody>
     </table></div>
 </div>

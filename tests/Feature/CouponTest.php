@@ -81,10 +81,10 @@ class CouponTest extends SchoolTestCase
 
         $this->postJson(route('billing.quote'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'nope'])->assertStatus(422)->assertJson(['message' => 'This coupon code is not valid.']);
         $this->postJson(route('billing.quote'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'launch100'])->assertOk()
-            ->assertJson(['ok' => true, 'amount' => 699, 'list' => 799, 'coupon' => 'LAUNCH100', 'to' => $trialEnd->copy()->addMonthNoOverflow()->addDays(15)->format('d M Y')]);
+            ->assertJson(['ok' => true, 'base' => 699, 'gst' => 125.82, 'amount' => 824.82, 'list' => 799, 'coupon' => 'LAUNCH100', 'to' => $trialEnd->copy()->addMonthNoOverflow()->addDays(15)->format('d M Y')]);
 
-        $this->postJson(route('billing.order'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'LAUNCH100'])->assertOk()->assertJson(['order_id' => 'order_1', 'amount' => 69900]);
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/orders') && $r['amount'] === 69900 && $r['notes']['coupon'] === 'LAUNCH100');
+        $this->postJson(route('billing.order'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'LAUNCH100'])->assertOk()->assertJson(['order_id' => 'order_1', 'amount' => 82482]);
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/orders') && $r['amount'] === 82482 && $r['notes']['coupon'] === 'LAUNCH100');
         $this->assertSame(0, Coupon::first()->used_count, 'counted only after payment');
 
         $sig = hash_hmac('sha256', 'order_1|pay_1', 'sec');
@@ -103,7 +103,7 @@ class CouponTest extends SchoolTestCase
 
         $this->owner();
         $this->get(route('super.coupons'))->assertSee($school->name);
-        $this->get(route('super.plans'))->assertSee($school->name)->assertSee('699.00');
+        $this->get(route('super.plans'))->assertSee($school->name)->assertSee('699.00')->assertSee('125.82')->assertSee('824.82');
     }
 
     public function test_coupon_rules_expiry_school_only_and_new_schools_only(): void
@@ -139,7 +139,8 @@ class CouponTest extends SchoolTestCase
         // free-days coupon on a package: price unchanged, period longer
         $basic = \App\Models\Plan::where('code', 'basic')->first();
         $q = app(\App\Services\Plans::class)->quote($school, $basic, 1, Coupon::where('code', 'FREEMONTH')->first());
-        $this->assertSame(39900, $q['amount']);
+        $this->assertSame(39900, $q['base']);
+        $this->assertSame(47082, $q['amount'], '₹399 + 18% GST');
         $this->assertSame(30, $q['extra_days']);
     }
 }

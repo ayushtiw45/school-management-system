@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class School extends Model
 {
-    protected $fillable = ['name', 'slug', 'phone', 'email', 'city', 'state'];
+    protected $fillable = ['name', 'slug', 'phone', 'email', 'city', 'state', 'gstin'];
 
     protected function casts(): array
     {
