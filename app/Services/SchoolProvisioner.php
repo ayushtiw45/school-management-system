@@ -21,6 +21,7 @@ class SchoolProvisioner
             $s = School::create($school);
             $user = User::create($admin + ['school_id' => $s->id, 'role' => 'admin', 'is_active' => true]);
             $this->defaults($s);
+            Plans::startTrial($s);
 
             return $user;
         });

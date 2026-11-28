@@ -10,7 +10,7 @@ class SettingController extends Controller
 {
     private const SECRETS = ['razorpay_key_secret', 'razorpay_webhook_secret'];
 
-    private const EDITABLE = ['company_name', 'contact_phone', 'contact_whatsapp', 'contact_email', 'trial_days', 'trial_price', 'monthly_price',
+    private const EDITABLE = ['company_name', 'contact_phone', 'contact_whatsapp', 'contact_email', 'trial_days',
         'razorpay_key_id', 'razorpay_key_secret', 'razorpay_webhook_secret'];
 
     public function edit()
@@ -28,9 +28,7 @@ class SettingController extends Controller
             'contact_phone' => ['nullable', 'string', 'max:30'],
             'contact_whatsapp' => ['nullable', 'regex:/^\d{10,15}$/'],
             'contact_email' => ['nullable', 'email'],
-            'trial_days' => ['required', 'integer', 'min:0', 'max:60'],
-            'trial_price' => ['required', 'numeric', 'min:1', 'max:1000'],
-            'monthly_price' => ['required', 'numeric', 'min:1', 'max:100000'],
+            'trial_days' => ['required', 'integer', 'min:0', 'max:365'],
             'razorpay_key_id' => ['nullable', 'string', 'max:100'],
             'razorpay_key_secret' => ['nullable', 'string', 'max:200'],
             'razorpay_webhook_secret' => ['nullable', 'string', 'max:200'],

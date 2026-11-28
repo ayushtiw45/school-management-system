@@ -10,7 +10,7 @@
                 <a href="{{ route('reports.show', $key) }}" class="card h-100 text-decoration-none text-body">
                     <div class="card-body d-flex gap-3">
                         <div class="stat"><div class="icon bg-primary-subtle text-primary"><i class="bi {{ $icons[$key] ?? 'bi-file-earmark' }}"></i></div></div>
-                        <div><div class="fw-semibold">{{ $title }}</div><div class="small text-muted">{{ $desc }}</div></div>
+                        <div><div class="fw-semibold">{{ $title }} @if(! in_array($key, \App\Http\Controllers\ReportController::BASIC, true) && ! $brandSchool?->hasFeature('all_reports'))<span class="badge text-bg-light border"><i class="bi bi-lock-fill" style="color:#FF4B32"></i> Standard</span>@endif</div><div class="small text-muted">{{ $desc }}</div></div>
                     </div>
                 </a>
             </div>

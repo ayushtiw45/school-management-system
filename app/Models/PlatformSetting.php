@@ -16,7 +16,7 @@ class PlatformSetting extends Model
         'contact_phone' => '+91 92660 14409',
         'contact_whatsapp' => '919266014409',
         'contact_email' => 'director@thedigitalstrokes.in',
-        'trial_days' => '7',
+        'trial_days' => '30',
         'trial_price' => '1',
         'monthly_price' => '599',
         'razorpay_key_id' => '',

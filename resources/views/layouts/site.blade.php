@@ -71,7 +71,7 @@
                     <li class="nav-item"><form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-link nav-link">{{ __('Logout') }}</button></form></li>
                 @else
                     <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a></li>
-                    <li class="nav-item"><a class="btn btn-amber btn-sm px-3" href="{{ route('register') }}">{{ __('Start for ₹1') }}</a></li>
+                    <li class="nav-item"><a class="btn btn-amber btn-sm px-3" href="{{ route('register') }}">{{ __('Start free') }}</a></li>
                 @endauth
             </ul>
         </div>

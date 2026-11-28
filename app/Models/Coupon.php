@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Owner-made discount code for the school plan (not tied to one school's data). */
 class Coupon extends Model
 {
-    public const TYPES = ['percent' => '% off monthly price', 'flat' => '₹ off monthly price', 'none' => 'No price discount (free days only)'];
+    public const TYPES = ['percent' => '% off the package price', 'flat' => '₹ off the package price', 'none' => 'No price discount (free days only)'];
 
     protected $fillable = ['code', 'description', 'discount_type', 'discount_value', 'extra_days', 'max_uses', 'used_count', 'valid_from', 'valid_until',
         'new_schools_only', 'school_id', 'is_active'];
@@ -46,12 +46,12 @@ class Coupon extends Model
     {
         $parts = [];
         if ($this->discount_type === 'percent' && (float) $this->discount_value > 0) {
-            $parts[] = ((float) $this->discount_value + 0).'% off every month';
+            $parts[] = ((float) $this->discount_value + 0).'% off';
         } elseif ($this->discount_type === 'flat' && (float) $this->discount_value > 0) {
-            $parts[] = '₹'.number_format((float) $this->discount_value).' off every month';
+            $parts[] = '₹'.number_format((float) $this->discount_value).' off';
         }
         if ($this->extra_days) {
-            $parts[] = $this->extra_days.' extra free days';
+            $parts[] = $this->extra_days.' extra days';
         }
 
         return implode(' + ', $parts) ?: 'No discount';

@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
             'school' => \App\Http\Middleware\EnsureSchoolAccess::class,
+            'feature' => \App\Http\Middleware\RequireFeature::class,
             'super' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);
         $middleware->validateCsrfTokens(except: ['razorpay/webhook']);

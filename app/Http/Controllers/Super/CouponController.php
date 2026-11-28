@@ -17,7 +17,7 @@ class CouponController extends Controller
             'coupons' => Coupon::with('school')->withCount('redemptions')->latest('id')->get(),
             'coupon' => new Coupon(['discount_type' => 'percent', 'is_active' => true]),
             'schools' => School::orderBy('name')->get(['id', 'name']),
-            'monthly' => Billing::monthlyPaise(),
+            'monthly' => self::examplePaise(),
             'recent' => \App\Models\CouponRedemption::with(['coupon', 'school'])->latest('id')->limit(30)->get(),
         ]);
     }
@@ -31,7 +31,7 @@ class CouponController extends Controller
 
     public function edit(Coupon $coupon)
     {
-        return view('super.coupon-edit', ['coupon' => $coupon->load('redemptions.school'), 'schools' => School::orderBy('name')->get(['id', 'name']), 'monthly' => Billing::monthlyPaise()]);
+        return view('super.coupon-edit', ['coupon' => $coupon->load('redemptions.school'), 'schools' => School::orderBy('name')->get(['id', 'name']), 'monthly' => self::examplePaise()]);
     }
 
     public function update(Request $request, Coupon $coupon)
@@ -58,6 +58,14 @@ class CouponController extends Controller
         return back()->with('success', 'Coupon deleted.');
     }
 
+    /** Price used for the example on the coupon form: 1 month of the most popular package. */
+    private static function examplePaise(): int
+    {
+        $p = \App\Models\Plan::where('is_active', true)->orderByDesc('is_popular')->orderBy('sort_order')->first();
+
+        return $p ? $p->pricePaise(1) : 59900;
+    }
+
     private function validated(Request $request, ?Coupon $coupon = null): array
     {
         $request->merge(['code' => strtoupper(preg_replace('/\s+/', '', (string) $request->code))]);
@@ -78,8 +86,9 @@ class CouponController extends Controller
         if ($data['discount_value'] <= 0 && $data['extra_days'] <= 0) {
             throw \Illuminate\Validation\ValidationException::withMessages(['discount_value' => 'Give a discount or some free days (or both).']);
         }
-        if ($data['discount_type'] === 'flat' && $data['discount_value'] * 100 >= Billing::monthlyPaise()) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['discount_value' => 'The ₹ discount must be less than the monthly price (₹'.(Billing::monthlyPaise() / 100).'). For a free period use extra free days.']);
+        $cheapest = (int) round((float) \App\Models\Plan::where('is_active', true)->min('price_monthly') * 100);
+        if ($data['discount_type'] === 'flat' && $cheapest && $data['discount_value'] * 100 >= $cheapest) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['discount_value' => 'The ₹ discount must be less than the cheapest 1-month package (₹'.($cheapest / 100).'). For a free period use extra days.']);
         }
 
         return $data;

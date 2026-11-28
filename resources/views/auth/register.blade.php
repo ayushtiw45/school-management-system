@@ -6,7 +6,7 @@
     <div class="card p-4 p-md-5 shadow-sm">
         <div class="text-center mb-4">
             <h1 class="h3 fw-bold">{{ __('Register your school') }}</h1>
-            <p class="small text-muted mb-1">{{ __('Your school gets its own private account. Start the 7-day trial for ₹1 after signing up.') }}</p>
+            <p class="small text-muted mb-1">{{ __('Your school gets its own private account. Every module is free for the first month.') }}</p>
             <p class="text-muted mb-0">{{ __('Already have an account?') }} <a href="{{ route('login') }}">{{ __('Log in') }}</a></p>
         </div>
         @include('site.flash')

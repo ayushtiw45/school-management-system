@@ -12,13 +12,23 @@
                 <dt class="col-5 fw-normal text-muted">City</dt><dd class="col-7">{{ $school->city }}{{ $school->state ? ', '.$school->state : '' }}</dd>
                 <dt class="col-5 fw-normal text-muted">Joined</dt><dd class="col-7">{{ $school->created_at->format('d M Y') }}</dd>
                 <dt class="col-5 fw-normal text-muted">Paid until</dt><dd class="col-7">{{ $school->paid_until?->format('d M Y') ?? '—' }}</dd>
-                <dt class="col-5 fw-normal text-muted">₹1 trial used</dt><dd class="col-7">{{ $school->trial_used ? 'Yes' : 'No' }}</dd>
+                <dt class="col-5 fw-normal text-muted">Package</dt><dd class="col-7">{{ $school->planLabel() }}{{ $school->onTrial() && $school->plan ? ' → '.$school->plan->name : '' }}</dd>
+                <dt class="col-5 fw-normal text-muted">Free month till</dt><dd class="col-7">{{ $school->trial_ends_at?->format('d M Y') ?? '—' }}</dd>
                 <dt class="col-5 fw-normal text-muted">Active students</dt><dd class="col-7">{{ $students }}</dd>
                 <dt class="col-5 fw-normal text-muted">Online form</dt><dd class="col-7 text-break"><a href="{{ route('apply', $school) }}" target="_blank">{{ route('apply', $school) }}</a></dd>
             </dl>
         </div>
         <div class="card p-3">
-            <h2 class="h6 fw-bold">Give access manually</h2>
+            <h2 class="h6 fw-bold">Give a package</h2>
+            <p class="small text-muted">Paid by cash / bank transfer, or free. Time is added after the current period.</p>
+            <form method="POST" action="{{ route('super.schools.plan', $school) }}" class="row g-2 mb-3">
+                @csrf
+                <div class="col-6"><select name="plan_id" class="form-select form-select-sm">@foreach($plans as $pl)<option value="{{ $pl->id }}" @selected($school->plan_id === $pl->id)>{{ $pl->name }}</option>@endforeach</select></div>
+                <div class="col-6"><select name="months" class="form-select form-select-sm"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>1 year</option><option value="0">Only change package</option></select></div>
+                <div class="col-8"><input name="note" class="form-control form-control-sm" placeholder="Note, e.g. Paid cash ₹7,999"></div>
+                <div class="col-4"><button class="btn btn-sm btn-navy w-100">Give</button></div>
+            </form>
+            <h2 class="h6 fw-bold">Give extra days</h2>
             <p class="small text-muted">For a school that paid by UPI / cash, or as a goodwill extension.</p>
             <form method="POST" action="{{ route('super.schools.extend', $school) }}" class="d-flex gap-2">
                 @csrf

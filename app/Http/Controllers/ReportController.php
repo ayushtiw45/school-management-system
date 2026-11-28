@@ -21,9 +21,15 @@ class ReportController extends Controller
         return view('reports.index', ['reports' => collect(ReportService::REPORTS)->groupBy(fn ($r) => $r[3], true)]);
     }
 
+    /** Reports in every package; the rest need "all reports". */
+    public const BASIC = ['daily', 'monthly', 'datewise', 'pending'];
+
     public function show(Request $request, string $type, ReportService $service)
     {
         abort_unless(isset(ReportService::REPORTS[$type]), 404);
+        if (! in_array($type, self::BASIC, true) && ! \App\Support\Tenant::school()->hasFeature('all_reports')) {
+            return redirect()->route('billing')->with('error', 'This report comes with the Standard and Premium packages. Upgrade on Plan & Billing.');
+        }
 
         $request->validate([
             'date' => ['nullable', 'date'], 'from' => ['nullable', 'date'], 'to' => ['nullable', 'date'], 'upto' => ['nullable', 'date'],

@@ -71,6 +71,9 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
     Route::get('/schools', [Super\SchoolController::class, 'index'])->name('schools');
     Route::get('/schools/{school}', [Super\SchoolController::class, 'show'])->name('schools.show');
     Route::post('/schools/{school}/extend', [Super\SchoolController::class, 'extend'])->name('schools.extend');
+    Route::post('/schools/{school}/plan', [Super\SchoolController::class, 'givePlan'])->name('schools.plan');
+    Route::get('/packages', [Super\PlanController::class, 'index'])->name('plans');
+    Route::put('/packages/{plan}', [Super\PlanController::class, 'update'])->name('plans.update');
     Route::post('/schools/{school}/block', [Super\SchoolController::class, 'toggleBlock'])->name('schools.block');
     Route::get('/subscriptions', [Super\SubscriptionController::class, 'index'])->name('subscriptions');
     Route::get('/coupons', [Super\CouponController::class, 'index'])->name('coupons');
@@ -93,9 +96,9 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
 Route::middleware(['auth', 'role', 'school'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/billing', [BillingController::class, 'show'])->name('billing');
-    Route::post('/billing/start', [BillingController::class, 'start'])->middleware('throttle:10,1')->name('billing.start');
-    Route::post('/billing/verify', [BillingController::class, 'verify'])->name('billing.verify');
-    Route::post('/billing/coupon', [BillingController::class, 'coupon'])->middleware('throttle:20,1')->name('billing.coupon');
+    Route::post('/billing/quote', [BillingController::class, 'quote'])->middleware('throttle:60,1')->name('billing.quote');
+    Route::post('/billing/order', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('billing.order');
+    Route::post('/billing/paid', [BillingController::class, 'verifyOrder'])->name('billing.paid');
     Route::post('/billing/{subscription}/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
 
     Route::get('/school-signature', [SchoolAssetController::class, 'signature'])->name('school.signature');
@@ -109,13 +112,13 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
 
     // Enquiries, admissions + student records (reception, principal, admin)
     Route::middleware('role:admin,receptionist,principal')->group(function () {
-        Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
-        Route::get('/enquiries/create', [EnquiryController::class, 'create'])->name('enquiries.create');
-        Route::post('/enquiries', [EnquiryController::class, 'store'])->name('enquiries.store');
-        Route::get('/enquiries/report', [EnquiryController::class, 'report'])->name('enquiries.report');
-        Route::get('/enquiries/{enquiry}', [EnquiryController::class, 'show'])->name('enquiries.show');
-        Route::put('/enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('enquiries.update');
-        Route::post('/enquiries/{enquiry}/follow-ups', [EnquiryController::class, 'followUp'])->name('enquiries.followup');
+        Route::get('/enquiries', [EnquiryController::class, 'index'])->middleware('feature:reception')->name('enquiries.index');
+        Route::get('/enquiries/create', [EnquiryController::class, 'create'])->middleware('feature:reception')->name('enquiries.create');
+        Route::post('/enquiries', [EnquiryController::class, 'store'])->middleware('feature:reception')->name('enquiries.store');
+        Route::get('/enquiries/report', [EnquiryController::class, 'report'])->middleware('feature:reception')->name('enquiries.report');
+        Route::get('/enquiries/{enquiry}', [EnquiryController::class, 'show'])->middleware('feature:reception')->name('enquiries.show');
+        Route::put('/enquiries/{enquiry}', [EnquiryController::class, 'update'])->middleware('feature:reception')->name('enquiries.update');
+        Route::post('/enquiries/{enquiry}/follow-ups', [EnquiryController::class, 'followUp'])->middleware('feature:reception')->name('enquiries.followup');
 
         Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions.index');
         Route::get('/admissions/create', [AdmissionController::class, 'create'])->name('admissions.create');
@@ -204,7 +207,7 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
     });
 
     // Staff & teachers (accounts can only view; payroll: admin & accounts, principal views)
-    Route::middleware('role:admin,principal,accountant:read')->prefix('staff')->name('staff.')->group(function () {
+    Route::middleware(['role:admin,principal,accountant:read', 'feature:staff'])->prefix('staff')->name('staff.')->group(function () {
         Route::get('/', H\DashboardController::class)->name('dashboard');
         Route::resource('employees', H\EmployeeController::class)->except(['destroy']);
         Route::post('/employees/{employee}/exit', [H\EmployeeController::class, 'exit'])->name('employees.exit');
@@ -241,7 +244,7 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::get('/reports', [H\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/{type}', [H\ReportController::class, 'show'])->name('reports.show');
     });
-    Route::middleware('role:admin,accountant,principal:read')->prefix('staff')->name('staff.')->group(function () {
+    Route::middleware(['role:admin,accountant,principal:read', 'feature:staff'])->prefix('staff')->name('staff.')->group(function () {
         Route::put('/employees/{employee}/salary', [H\EmployeeController::class, 'salary'])->name('employees.salary');
         Route::get('/payroll', [H\PayrollController::class, 'index'])->name('payroll.index');
         Route::post('/payroll/generate', [H\PayrollController::class, 'generate'])->name('payroll.generate');
@@ -256,10 +259,10 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::post('/advances', [H\PayrollController::class, 'storeAdvance'])->name('advances.store');
         Route::delete('/advances/{advance}', [H\PayrollController::class, 'destroyAdvance'])->name('advances.destroy');
     });
-    Route::middleware('role:admin')->post('/staff/payroll/{payroll}/unpay', [H\PayrollController::class, 'unpay'])->name('staff.payroll.unpay');
+    Route::middleware(['role:admin', 'feature:staff'])->post('/staff/payroll/{payroll}/unpay', [H\PayrollController::class, 'unpay'])->name('staff.payroll.unpay');
 
     // Transport (principal can only view; salaries: admin & accounts)
-    Route::middleware('role:admin,transport,accountant,principal:read')->prefix('transport')->name('transport.')->group(function () {
+    Route::middleware(['role:admin,transport,accountant,principal:read', 'feature:transport'])->prefix('transport')->name('transport.')->group(function () {
         Route::get('/', T\DashboardController::class)->name('dashboard');
         Route::resource('vehicles', T\VehicleController::class)->except(['destroy']);
         Route::post('/vehicles/{vehicle}/toggle', [T\VehicleController::class, 'toggle'])->name('vehicles.toggle');
@@ -306,7 +309,7 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::get('/reports', [T\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/{type}', [T\ReportController::class, 'show'])->name('reports.show');
     });
-    Route::middleware('role:admin,accountant,principal:read')->prefix('transport')->name('transport.')->group(function () {
+    Route::middleware(['role:admin,accountant,principal:read', 'feature:transport'])->prefix('transport')->name('transport.')->group(function () {
         Route::get('/salaries', [T\SalaryController::class, 'index'])->name('salaries.index');
         Route::post('/salaries', [T\SalaryController::class, 'store'])->name('salaries.store');
         Route::get('/salaries/{salary}/slip', [T\SalaryController::class, 'slip'])->name('salaries.slip');

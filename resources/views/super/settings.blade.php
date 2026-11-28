@@ -13,11 +13,9 @@
     <div class="col-lg-6"><div class="card p-3 h-100">
         <h2 class="h6 fw-bold">Plan</h2>
         <div class="row g-2 mt-1">
-            <div class="col-4"><label class="form-label small fw-semibold">Trial price (₹)</label><input type="number" min="1" step="1" name="trial_price" value="{{ old('trial_price', $settings['trial_price']) }}" class="form-control" required></div>
-            <div class="col-4"><label class="form-label small fw-semibold">Trial days</label><input type="number" min="0" max="60" name="trial_days" value="{{ old('trial_days', $settings['trial_days']) }}" class="form-control" required></div>
-            <div class="col-4"><label class="form-label small fw-semibold">Monthly (₹)</label><input type="number" min="1" step="1" name="monthly_price" value="{{ old('monthly_price', $settings['monthly_price']) }}" class="form-control" required></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Free days for new schools</label><input type="number" min="0" max="365" name="trial_days" value="{{ old('trial_days', $settings['trial_days']) }}" class="form-control" required></div>
+            <div class="col-12"><p class="small text-muted mt-2 mb-0">Every module is open during the free days. Package prices and modules are set in <a href="{{ route('super.plans') }}">Packages</a>.</p></div>
         </div>
-        <p class="small text-muted mt-2 mb-0">A new monthly price applies to new subscriptions; existing Autopay keeps its price.</p>
     </div></div>
     <div class="col-12"><div class="card p-3">
         <h2 class="h6 fw-bold">Razorpay</h2>

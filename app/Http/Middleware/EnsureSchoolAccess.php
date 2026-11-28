@@ -36,14 +36,20 @@ class EnsureSchoolAccess
 
             return redirect()->route('login')->withErrors(['email' => 'This school account is blocked. Please contact support.']);
         }
+        // logins the package does not include (after a downgrade) cannot work
+        if (! in_array($user->role, ['admin', 'accountant'], true) && (! $school->hasFeature('all_roles') || ($user->role === 'transport' && ! $school->hasFeature('transport')))) {
+            auth()->logout();
+
+            return redirect()->route('login')->withErrors(['email' => 'Your school\'s package does not include this login. Please ask your school admin.']);
+        }
         if ($request->routeIs(...self::ALWAYS)) {
             return $next($request);
         }
         if ($state === 'locked') {
-            return redirect()->route('billing')->with('error', 'Start your 7-day trial for ₹1 to unlock all features.');
+            return redirect()->route('billing')->with('error', 'Choose a package to unlock the software.');
         }
         if ($state === 'expired' && ! $request->isMethodSafe()) {
-            return redirect()->route('billing')->with('error', 'Your plan has ended. You can still view and print everything; renew to add or change records.');
+            return redirect()->route('billing')->with('error', ($school->trial_ends_at && ! $school->plan_id ? 'Your free month has ended.' : 'Your package has ended.').' You can still view and print everything; choose a package to add or change records.');
         }
 
         return $next($request);

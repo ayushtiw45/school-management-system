@@ -57,6 +57,9 @@ class AdmissionController extends Controller
 
     public function store(Request $request, FeeService $fees, NotificationService $notifier)
     {
+        if ($msg = \App\Services\Plans::limitReached(\App\Support\Tenant::school(), 'students')) {
+            return back()->withInput()->with('error', $msg);
+        }
         $session = AcademicSession::current();
         abort_unless($session, 422, 'No academic session.');
 

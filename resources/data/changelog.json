@@ -2,6 +2,46 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). scripts/build-update.sh refuses to build without it.",
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "2026-11-28",
+      "title": {
+        "en": "Three packages and a free first month",
+        "hi": "तीन पैकेज और पहला महीना मुफ़्त"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "Three packages — Basic, Standard and Premium — so every school pays only for what it needs.",
+          "hi": "तीन पैकेज — Basic, Standard और Premium — हर स्कूल सिर्फ़ उतना दे जितना उसे चाहिए।"
+        },
+        {
+          "type": "new",
+          "en": "The first month is free for every new school, with every module open. No payment or card needed to start.",
+          "hi": "हर नए स्कूल के लिए पहला महीना मुफ़्त, सभी मॉड्यूल खुले। शुरू करने के लिए न पेमेंट, न कार्ड।"
+        },
+        {
+          "type": "new",
+          "en": "Pay once for 1, 3, 6 or 12 months by UPI, card or net banking — no Autopay. The yearly price saves about 2 months.",
+          "hi": "1, 3, 6 या 12 महीने के लिए एक बार पेमेंट — UPI, कार्ड या नेट बैंकिंग से, कोई ऑटोपे नहीं। सालाना कीमत में लगभग 2 महीने की बचत।"
+        },
+        {
+          "type": "improved",
+          "en": "Days you buy are added after your free month or current package, and days left carry over when you change package.",
+          "hi": "खरीदे गए दिन मुफ़्त महीने या मौजूदा पैकेज के बाद जुड़ते हैं, और पैकेज बदलने पर बचे दिन साथ जाते हैं।"
+        },
+        {
+          "type": "improved",
+          "en": "Coupon codes now work on any package and duration.",
+          "hi": "कूपन कोड अब हर पैकेज और हर अवधि पर चलते हैं।"
+        },
+        {
+          "type": "improved",
+          "en": "A reminder shows inside the software 7 days before your package ends; your data always stays safe.",
+          "hi": "पैकेज खत्म होने से 7 दिन पहले सॉफ्टवेयर में रिमाइंडर दिखता है; आपका डेटा हमेशा सुरक्षित रहता है।"
+        }
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-11-28",
       "title": {

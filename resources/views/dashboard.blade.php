@@ -8,7 +8,7 @@
         <div class="text-muted small">{{ now()->format('l, d M Y') }} @if($session)· Session {{ $session->name }}@endif</div>
     </div>
     <div class="ms-auto d-flex gap-2">
-        @if($u->canAdmit())<a href="{{ route('enquiries.create') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chat-left-text"></i> New Enquiry</a>@endif
+        @if($u->canAdmit() && $brandSchool->hasFeature('reception'))<a href="{{ route('enquiries.create') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chat-left-text"></i> New Enquiry</a>@endif
         @if($u->canAdmit())<a href="{{ route('admissions.create') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-plus"></i> New Admission</a>@endif
         @if($u->canManageFees())<a href="{{ route('payments.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-cash-coin"></i> Collect Fee</a>@endif
     </div>
@@ -29,7 +29,7 @@
     <div class="alert alert-warning">Setup is not complete. Create an <a href="{{ route('sessions.index') }}">academic session</a>, add <a href="{{ route('classes.index') }}">classes & sections</a>, then set the <a href="{{ route('fee-structure.index') }}">fee structure</a>.</div>
 @endif
 
-@if($u->canManageStaff())
+@if($u->canManageStaff() && $brandSchool->hasFeature('staff'))
     @php($pendingLeave = \App\Models\Hr\EmployeeLeave::where('status', 'pending')->count())
     @php($bdays = \App\Models\Hr\Employee::active()->whereNotNull('dob')->get()->filter(fn ($e) => $e->dob->format('m-d') === now()->format('m-d')))
     @if($pendingLeave || $bdays->isNotEmpty())
@@ -39,7 +39,7 @@
         </div>
     @endif
 @endif
-@if($u->canSeeTransport() && \App\Models\Transport\Vehicle::exists())
+@if($u->canSeeTransport() && $brandSchool->hasFeature('transport') && \App\Models\Transport\Vehicle::exists())
     @php($tr = app(\App\Services\TransportService::class)->reminders(15))
     @if($tr->isNotEmpty())
         <div class="alert alert-warning d-flex align-items-center gap-2 py-2"><i class="bi bi-bus-front"></i>
@@ -48,7 +48,7 @@
     @endif
 @endif
 
-@if($u->canAdmit())
+@if($u->canAdmit() && $brandSchool->hasFeature('reception'))
     @php($today = now()->toDateString())
     @php($rc = [
         ['New enquiries today', \App\Models\Enquiry::whereDate('created_at', $today)->count(), 'bi-chat-left-text', 'primary', route('enquiries.index', ['view' => 'today'])],

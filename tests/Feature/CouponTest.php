@@ -26,10 +26,7 @@ class CouponTest extends SchoolTestCase
         foreach (['razorpay_key_id' => 'rzp_test_x', 'razorpay_key_secret' => 'sec', 'razorpay_webhook_secret' => 'wh'] as $k => $v) {
             PlatformSetting::put($k, $v);
         }
-        Http::fake([
-            'api.razorpay.com/v1/plans' => Http::sequence()->push(['id' => 'plan_a'])->push(['id' => 'plan_b'])->push(['id' => 'plan_c']),
-            'api.razorpay.com/v1/subscriptions' => Http::sequence()->push(['id' => 'sub_1'])->push(['id' => 'sub_2'])->push(['id' => 'sub_3']),
-        ]);
+        Http::fake(['api.razorpay.com/v1/orders' => Http::sequence()->push(['id' => 'order_1'])->push(['id' => 'order_2'])->push(['id' => 'order_3'])]);
     }
 
     private function signup(string $email = 'meena@stars.test'): User
@@ -37,7 +34,7 @@ class CouponTest extends SchoolTestCase
         Tenant::set(null);
         auth()->logout();
         $this->post('/register', ['school_name' => 'Stars '.$email, 'name' => 'Meena', 'phone' => '9988776655', 'email' => $email,
-            'city' => 'Agra', 'state' => 'Uttar Pradesh', 'password' => 'secret123', 'password_confirmation' => 'secret123'])->assertRedirect(route('billing'));
+            'city' => 'Agra', 'state' => 'Uttar Pradesh', 'password' => 'secret123', 'password_confirmation' => 'secret123'])->assertRedirect(route('dashboard'));
 
         return User::where('email', $email)->first();
     }
@@ -51,7 +48,7 @@ class CouponTest extends SchoolTestCase
         $c = Coupon::firstOrFail();
         $this->assertSame('DIWALI50', $c->code);
         $this->assertSame(29900, $c->apply(59900));
-        $this->assertSame('50% off every month + 10 extra free days', $c->label());
+        $this->assertSame('50% off + 10 extra days', $c->label());
 
         // checks
         $this->post(route('super.coupons.store'), ['code' => 'DIWALI50', 'discount_type' => 'flat', 'discount_value' => 10])->assertSessionHasErrors('code');
@@ -71,50 +68,49 @@ class CouponTest extends SchoolTestCase
         $this->actingAs($this->user('admin'))->get(route('super.coupons'))->assertStatus(403);
     }
 
-    public function test_school_applies_coupon_pays_discounted_price_and_gets_extra_days(): void
+    public function test_school_applies_coupon_on_a_package_and_gets_extra_days(): void
     {
         $this->owner();
-        Coupon::create(['code' => 'LAUNCH100', 'discount_type' => 'flat', 'discount_value' => 100, 'extra_days' => 23, 'max_uses' => 1]);
+        Coupon::create(['code' => 'LAUNCH100', 'discount_type' => 'flat', 'discount_value' => 100, 'extra_days' => 15, 'max_uses' => 1]);
         $this->razorpay();
+        $standard = \App\Models\Plan::where('code', 'standard')->first();
 
         $user = $this->signup();
         $school = $user->school;
-        $this->get(route('billing'))->assertOk()->assertSee('Have a coupon code?');
+        $trialEnd = $school->trial_ends_at;
 
-        $this->postJson(route('billing.coupon'), ['code' => 'nope'])->assertStatus(422)->assertJson(['ok' => false, 'message' => 'This coupon code is not valid.']);
-        $this->postJson(route('billing.coupon'), ['code' => 'launch100'])->assertOk()->assertJson(['ok' => true, 'code' => 'LAUNCH100'])
-            ->assertJsonFragment(['message' => 'Coupon applied: ₹100 off every month + 23 extra free days. Pay ₹1 now, 30 days free, then ₹499 per month instead of ₹599.']);
+        $this->postJson(route('billing.quote'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'nope'])->assertStatus(422)->assertJson(['message' => 'This coupon code is not valid.']);
+        $this->postJson(route('billing.quote'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'launch100'])->assertOk()
+            ->assertJson(['ok' => true, 'amount' => 699, 'list' => 799, 'coupon' => 'LAUNCH100', 'to' => $trialEnd->copy()->addMonthNoOverflow()->addDays(15)->format('d M Y')]);
 
-        $this->postJson(route('billing.start'), ['coupon' => 'LAUNCH100'])->assertOk()->assertJson(['subscription_id' => 'sub_1']);
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/plans') && $r['item']['amount'] === 49900);
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/subscriptions') && abs($r['start_at'] - now()->addDays(30)->timestamp) < 5
-            && $r['addons'][0]['item']['amount'] === 100 && $r['notes']['coupon'] === 'LAUNCH100');
-        $sub = Subscription::where('razorpay_subscription_id', 'sub_1')->firstOrFail();
-        $this->assertSame(49900, $sub->monthly_amount);
+        $this->postJson(route('billing.order'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'LAUNCH100'])->assertOk()->assertJson(['order_id' => 'order_1', 'amount' => 69900]);
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/orders') && $r['amount'] === 69900 && $r['notes']['coupon'] === 'LAUNCH100');
         $this->assertSame(0, Coupon::first()->used_count, 'counted only after payment');
 
-        $sig = hash_hmac('sha256', 'pay_1|sub_1', 'sec');
-        $this->post(route('billing.verify'), ['razorpay_payment_id' => 'pay_1', 'razorpay_subscription_id' => 'sub_1', 'razorpay_signature' => $sig])->assertRedirect(route('dashboard'));
-        $this->assertTrue($school->fresh()->paid_until->isSameDay(now()->addDays(30)));
+        $sig = hash_hmac('sha256', 'order_1|pay_1', 'sec');
+        $this->post(route('billing.paid'), ['razorpay_payment_id' => 'pay_1', 'razorpay_order_id' => 'order_1', 'razorpay_signature' => $sig])->assertRedirect(route('dashboard'));
+        $school->refresh();
+        $this->assertSame($standard->id, $school->plan_id);
+        $this->assertTrue($school->paid_until->isSameDay($trialEnd->copy()->addMonthNoOverflow()->addDays(15)), 'paid time starts after the free month');
         $this->assertSame(1, Coupon::first()->used_count);
         $this->assertSame(1, CouponRedemption::count());
         $this->get(route('billing'))->assertSee('coupon LAUNCH100');
 
         // max uses reached → another school is refused
         $this->signup('other@stars.test');
-        $this->postJson(route('billing.coupon'), ['code' => 'LAUNCH100'])->assertStatus(422)->assertJsonFragment(['message' => 'This coupon has already been used the maximum number of times.']);
-        $this->postJson(route('billing.start'), ['coupon' => 'LAUNCH100'])->assertStatus(422);
+        $this->postJson(route('billing.quote'), ['plan_id' => $standard->id, 'months' => 1, 'coupon' => 'LAUNCH100'])->assertStatus(422)
+            ->assertJsonFragment(['message' => 'This coupon has already been used the maximum number of times.']);
 
-        // owner sees who used it
         $this->owner();
-        $this->get(route('super.coupons'))->assertSee($school->name)->assertSee('₹499');
-        $this->get(route('super.subscriptions'))->assertSee('LAUNCH100');
+        $this->get(route('super.coupons'))->assertSee($school->name);
+        $this->get(route('super.plans'))->assertSee($school->name)->assertSee('699.00');
     }
 
     public function test_coupon_rules_expiry_school_only_and_new_schools_only(): void
     {
         $billing = app(\App\Services\Billing::class);
-        $school = $this->school; // already paid (demo school)
+        $school = $this->school;
+        \App\Models\PlanPayment::create(['school_id' => $school->id, 'plan_id' => \App\Models\Plan::first()->id, 'months' => 1, 'list_amount' => 39900, 'amount' => 39900, 'status' => 'paid']);
         $other = \App\Models\School::create(['name' => 'Fresh', 'email' => 'f@x.test']);
         Coupon::create(['code' => 'OLD', 'discount_type' => 'percent', 'discount_value' => 10, 'valid_until' => now()->subDay()]);
         Coupon::create(['code' => 'SOON', 'discount_type' => 'percent', 'discount_value' => 10, 'valid_from' => now()->addDay()]);
@@ -140,10 +136,10 @@ class CouponTest extends SchoolTestCase
         $this->assertSame('ok', $msg('NEWONLY', $other));
         $this->assertSame('This coupon code is not valid.', $msg('OFF', $school));
 
-        // a paying school renewing with free days: no ₹1 trial, first charge after 30 days
-        $q = $billing->quote($school, Coupon::where('code', 'FREEMONTH')->first());
-        $this->assertFalse($q['trial']);
-        $this->assertSame(30, $q['free_days']);
-        $this->assertSame(59900, $q['monthly']);
+        // free-days coupon on a package: price unchanged, period longer
+        $basic = \App\Models\Plan::where('code', 'basic')->first();
+        $q = app(\App\Services\Plans::class)->quote($school, $basic, 1, Coupon::where('code', 'FREEMONTH')->first());
+        $this->assertSame(39900, $q['amount']);
+        $this->assertSame(30, $q['extra_days']);
     }
 }

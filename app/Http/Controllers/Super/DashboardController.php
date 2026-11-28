@@ -19,9 +19,12 @@ class DashboardController extends Controller
                 'locked' => School::whereNull('paid_until')->count(),
                 'active' => School::where('paid_until', '>', $now)->count(),
                 'expired' => School::where('paid_until', '<=', $now)->count(),
-                'on_trial' => Subscription::where('status', 'authenticated')->count(),
+                'on_trial' => School::where('trial_ends_at', '>', $now)->whereNull('plan_id')->count(),
+                'paying' => School::where('paid_until', '>', $now)->whereNotNull('plan_id')->count(),
                 'autopay' => Subscription::where('status', 'active')->count(),
-                'mrr' => Subscription::where('status', 'active')->sum('monthly_amount') / 100,
+                'income_month' => \App\Models\PlanPayment::where('status', 'paid')->where('paid_at', '>=', $now->copy()->startOfMonth())->sum('amount') / 100
+                    + 0,
+                'by_plan' => \App\Models\Plan::ordered()->withCount(['schools' => fn ($q) => $q->where('paid_until', '>', $now)])->get(),
             ],
             'recent' => School::withCount('users')->latest()->take(10)->get(),
         ]);

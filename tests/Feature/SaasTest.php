@@ -22,6 +22,8 @@ class SaasTest extends SchoolTestCase
         );
         if ($active) {
             $admin->school->extendUntil(now()->addMonth());
+        } else {
+            $admin->school->forceFill(['paid_until' => null, 'trial_ends_at' => null])->save(); // locked
         }
         Tenant::set($this->school);
 
@@ -34,7 +36,7 @@ class SaasTest extends SchoolTestCase
         $this->post('/register', [
             'school_name' => 'Little Stars School', 'name' => 'Meena', 'phone' => '9988776655', 'email' => 'meena@stars.test',
             'city' => 'Agra', 'state' => 'Uttar Pradesh', 'password' => 'secret123', 'password_confirmation' => 'secret123',
-        ])->assertRedirect(route('billing'));
+        ])->assertRedirect(route('dashboard'));
 
         return User::where('email', 'meena@stars.test')->first();
     }
@@ -105,23 +107,30 @@ class SaasTest extends SchoolTestCase
 
     // ---------- sign-up & lock ----------
 
-    public function test_signup_creates_a_locked_school_with_defaults(): void
+    public function test_signup_gives_a_free_month_with_every_module(): void
     {
         $user = $this->signup();
         $school = $user->school;
 
         $this->assertSame('admin', $user->role);
-        $this->assertSame('locked', $school->accessState());
+        $this->assertSame('active', $school->accessState());
+        $this->assertTrue($school->onTrial());
+        $this->assertTrue($school->trial_ends_at->isSameDay(now()->addDays(30)));
+        $this->assertNull($school->currentPlan(), 'all modules during the free month');
         Tenant::set($school);
         $this->assertSame(15, SchoolClass::count());
         $this->assertSame('Little Stars School', \App\Models\Setting::get('school_name'));
 
-        // every function is locked until ₹1 is paid
-        foreach (['/dashboard', '/students', '/admissions/create', '/collect-fee', '/reports', '/settings', '/users'] as $url) {
-            $this->get($url)->assertRedirect(route('billing'));
+        foreach (['/dashboard', '/students', '/admissions/create', '/collect-fee', '/reports', '/enquiries', '/staff', '/transport'] as $url) {
+            $this->get($url)->assertOk();
         }
-        $this->post(route('classes.store'), ['name' => 'Class 9'])->assertRedirect(route('billing'));
-        $this->get(route('billing'))->assertOk()->assertSee('Start your 7-day trial for ₹1')->assertSee('bi-lock-fill', false);
+        $this->get(route('dashboard'))->assertSee('Free month: every module is open');
+        $this->get(route('billing'))->assertOk()->assertSee('Free trial (all modules)')->assertSee('Basic')->assertSee('Standard')->assertSee('Premium');
+
+        // a school that is locked (e.g. free days set to 0) can only open billing
+        $school->forceFill(['paid_until' => null, 'trial_ends_at' => null])->save();
+        $this->get('/students')->assertRedirect(route('billing'));
+        $this->post(route('classes.store'), ['name' => 'Class 13'])->assertRedirect(route('billing'));
     }
 
     public function test_expired_school_is_read_only(): void
@@ -142,56 +151,24 @@ class SaasTest extends SchoolTestCase
 
     // ---------- billing ----------
 
-    public function test_one_rupee_trial_unlocks_and_monthly_charges_extend(): void
+    public function test_old_autopay_subscriptions_keep_renewing_by_webhook(): void
     {
-        foreach (['razorpay_key_id' => 'rzp_test_x', 'razorpay_key_secret' => 'sec', 'razorpay_webhook_secret' => 'wh'] as $k => $v) {
-            PlatformSetting::put($k, $v);
-        }
-        Http::fake([
-            'api.razorpay.com/v1/plans' => Http::response(['id' => 'plan_599']),
-            'api.razorpay.com/v1/subscriptions' => Http::response(['id' => 'sub_1']),
-        ]);
-        $user = $this->signup();
-        $school = $user->school;
-
-        $this->postJson(route('billing.start'))->assertOk()->assertJson(['subscription_id' => 'sub_1', 'key' => 'rzp_test_x']);
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/subscriptions') && $r['addons'][0]['item']['amount'] === 100
-            && abs($r['start_at'] - now()->addDays(7)->timestamp) < 5 && $r['notes']['school_id'] === (string) $school->id);
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/plans') && $r['item']['amount'] === 59900);
-
-        // forged signature does nothing
-        $this->post(route('billing.verify'), ['razorpay_payment_id' => 'pay_1', 'razorpay_subscription_id' => 'sub_1', 'razorpay_signature' => 'x'])->assertSessionHas('error');
-        $this->assertSame('locked', $school->fresh()->accessState());
-
-        // ₹1 paid → unlocked for 7 days
-        $sig = hash_hmac('sha256', 'pay_1|sub_1', 'sec');
-        $this->post(route('billing.verify'), ['razorpay_payment_id' => 'pay_1', 'razorpay_subscription_id' => 'sub_1', 'razorpay_signature' => $sig])->assertRedirect(route('dashboard'));
-        $school->refresh();
-        $this->assertSame('active', $school->accessState());
-        $this->assertTrue($school->trial_used);
-        $this->assertTrue($school->paid_until->isSameDay(now()->addDays(7)));
-        $this->get('/students')->assertOk();
-
-        // day 7: ₹599 charged (webhook) → +1 month + 2 grace days; duplicate webhook is harmless
-        $this->travel(7)->days();
-        $body = json_encode(['event' => 'subscription.charged', 'payload' => ['subscription' => ['entity' => ['id' => 'sub_1', 'status' => 'active', 'current_end' => now()->addMonth()->timestamp]]]]);
+        PlatformSetting::put('razorpay_webhook_secret', 'wh');
+        $sub = $this->school->subscriptions()->create(['razorpay_subscription_id' => 'sub_old', 'razorpay_plan_id' => 'plan_x', 'monthly_amount' => 59900, 'trial_amount' => 0, 'status' => 'active']);
+        $body = json_encode(['event' => 'subscription.charged', 'payload' => ['subscription' => ['entity' => ['id' => 'sub_old', 'status' => 'active', 'current_end' => now()->addMonths(2)->timestamp]]]]);
         $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_X_RAZORPAY_SIGNATURE' => hash_hmac('sha256', $body, 'wh')];
-        $this->call('POST', '/razorpay/webhook', [], [], [], $headers, $body)->assertOk();
+        Tenant::set(null);
         $this->call('POST', '/razorpay/webhook', [], [], [], $headers, $body)->assertOk();
         $this->call('POST', '/razorpay/webhook', [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_RAZORPAY_SIGNATURE' => 'bad'], $body)->assertStatus(400);
-        $this->assertTrue($school->fresh()->paid_until->isSameDay(now()->addMonth()->addDays(2)));
-        $this->assertSame('active', Subscription::first()->status);
-
-        // second subscription for the same school gets no ₹1 trial
-        Subscription::first()->update(['status' => 'cancelled']);
-        $this->assertFalse(app(\App\Services\Billing::class)->trialAvailable($school->fresh()));
+        $this->assertTrue($this->school->fresh()->paid_until->isSameDay(now()->addMonths(2)->addDays(2)));
+        $this->assertSame(1, $sub->fresh()->paid_count);
     }
 
     public function test_only_school_admin_can_start_payment(): void
     {
         PlatformSetting::put('razorpay_key_id', 'k');
         PlatformSetting::put('razorpay_key_secret', 's');
-        $this->actingAs($this->user('accountant'))->postJson(route('billing.start'))->assertForbidden();
+        $this->actingAs($this->user('accountant'))->postJson(route('billing.order'), ['plan_id' => 1, 'months' => 1])->assertForbidden();
     }
 
     // ---------- public website & owner ----------
@@ -199,9 +176,9 @@ class SaasTest extends SchoolTestCase
     public function test_home_page_and_hindi(): void
     {
         Tenant::set(null);
-        $this->get('/')->assertOk()->assertSee('Start for ₹1')->assertSee('₹599')->assertDontSee('Install for Windows');
+        $this->get('/')->assertOk()->assertSee('Start free for 30 days')->assertSee('₹399')->assertSee('₹799')->assertSee('₹1,299')->assertSee('Most popular')->assertDontSee('Install for Windows');
         $this->get('/lang/hi');
-        $this->get('/')->assertOk()->assertSee('नर्सरी से कक्षा 12 तक के लिए');
+        $this->get('/')->assertOk()->assertSee('नर्सरी से कक्षा 12 तक के लिए')->assertSee('तीन आसान पैकेज');
         foreach (['/privacy', '/terms', '/refund-policy', '/contact', '/register', '/login', '/forgot-password'] as $u) {
             $this->get($u)->assertOk();
         }
@@ -213,7 +190,7 @@ class SaasTest extends SchoolTestCase
         Tenant::set(null);
         $this->post('/login', ['email' => 'owner@tds.test', 'password' => 'password'])->assertRedirect(route('super.dashboard'));
 
-        foreach (['/super', '/super/schools', '/super/schools/'.$this->school->id, '/super/subscriptions', '/super/settings', '/super/schools?export=csv'] as $u) {
+        foreach (['/super', '/super/schools', '/super/schools/'.$this->school->id, '/super/subscriptions', '/super/settings', '/super/schools?export=csv', '/super/packages', '/super/coupons'] as $u) {
             $this->get($u)->assertOk();
         }
         $this->get('/dashboard')->assertRedirect(route('super.dashboard'));
@@ -222,8 +199,8 @@ class SaasTest extends SchoolTestCase
         $this->post(route('super.schools.extend', $locked), ['days' => '30'])->assertSessionHas('success');
         $this->assertSame('active', $locked->fresh()->accessState());
 
-        $this->put('/super/settings', ['company_name' => 'TDS', 'trial_days' => 7, 'trial_price' => 1, 'monthly_price' => 599, 'razorpay_key_id' => 'rzp_live_x', 'razorpay_key_secret' => 'top-secret'])->assertSessionHas('success');
-        $this->put('/super/settings', ['company_name' => 'TDS', 'trial_days' => 7, 'trial_price' => 1, 'monthly_price' => 599, 'razorpay_key_secret' => ''])->assertSessionHas('success');
+        $this->put('/super/settings', ['company_name' => 'TDS', 'trial_days' => 30, 'razorpay_key_id' => 'rzp_live_x', 'razorpay_key_secret' => 'top-secret'])->assertSessionHas('success');
+        $this->put('/super/settings', ['company_name' => 'TDS', 'trial_days' => 30, 'razorpay_key_secret' => ''])->assertSessionHas('success');
         $this->assertSame('top-secret', PlatformSetting::get('razorpay_key_secret'));
         $this->get('/super/settings')->assertDontSee('top-secret');
 

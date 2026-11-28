@@ -54,10 +54,10 @@
         <p class="lead fs-5">{{ __('Admissions, student records, fee collection, receipts, reports and parent reminders — online, in one simple software. Open it in any browser on laptop, tablet or phone.') }}</p>
         <p class="tagline">{{ __('No installation. Your school\'s data is private and safe.') }}</p>
         <div class="d-flex flex-wrap gap-3 my-4">
-            <a href="{{ route('register') }}" class="btn btn-amber btn-lg px-4"><i class="bi bi-rocket-takeoff me-2"></i>{{ __('Start for ₹:trial', ['trial' => $trialPrice]) }}</a>
+            <a href="{{ route('register') }}" class="btn btn-amber btn-lg px-4"><i class="bi bi-rocket-takeoff me-2"></i>{{ __('Start free for :days days', ['days' => $trialDays]) }}</a>
             <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg px-4">{{ __('Log in') }}</a>
         </div>
-        <div class="meta">{{ __(':days-day trial for ₹:trial · then ₹:monthly/month · cancel any time', ['days' => $trialDays, 'trial' => $trialPrice, 'monthly' => $monthlyPrice]) }}</div>
+        <div class="meta">{{ __('All modules free for :days days · no card needed · packages from ₹:price/month', ['days' => $trialDays, 'price' => $fromPrice]) }}</div>
         <div class="frame"><div class="dots"><i></i><i></i><i></i></div><img src="{{ asset('assets/shot-dashboard.jpg') }}" alt="{{ __('Dashboard') }}"></div>
     </div>
 </header>
@@ -68,7 +68,7 @@
             @foreach([
                 ['bi-shield-lock', __('Private data for every school'), __('Each school has its own account. Only your logins can see your students, fees and payments.')],
                 ['bi-globe2', __('Works from anywhere'), __('Nothing to install. Principal, accountant and office staff log in from any computer or phone.')],
-                ['bi-clock-history', __(':days days for just ₹:trial', ['days' => $trialDays, 'trial' => $trialPrice]), __('Every feature unlocks after the ₹:trial payment. Then ₹:monthly per month by Autopay — cancel any time.', ['trial' => $trialPrice, 'monthly' => $monthlyPrice])],
+                ['bi-gift', __('First :days days free', ['days' => $trialDays]), __('Every module is open from the day you register — no payment, no card. Then choose the package that fits your school.')],
             ] as [$icon, $title, $text])
                 <div class="col-md-4"><div class="card p-4 h-100 pillar">
                     <div class="ic mb-3"><i class="bi {{ $icon }}"></i></div>
@@ -144,7 +144,7 @@
         <div class="row g-3">
             @foreach([
                 [__('Register your school'), __('Enter your school name, mobile number and create your login.')],
-                [__('Pay ₹:trial', ['trial' => $trialPrice]), __('All features unlock for :days days. Autopay continues at ₹:monthly/month.', ['days' => $trialDays, 'monthly' => $monthlyPrice])],
+                [__('Use everything free'), __('All modules are open for :days days. No payment needed to start.', ['days' => $trialDays])],
                 [__('Set up classes & fees'), __('Nursery to Class 12 are ready. Enter your fee amounts once.')],
                 [__('Add your staff'), __('Create logins for the accountant and admission desk, and start admissions.')],
             ] as $i => [$t, $p])
@@ -159,16 +159,29 @@
     <div class="container">
         <div class="text-center mb-5">
             <div class="eyebrow">{{ __('Pricing') }}</div>
-            <h2 class="fw-bold mt-2">{{ __('One simple plan') }}</h2>
+            <h2 class="fw-bold mt-2">{{ __('Three simple packages') }}</h2>
+            <p class="text-muted">{{ __('Every package is free for the first :days days. Pay once for 1, 3, 6 or 12 months — no Autopay.', ['days' => $trialDays]) }}</p>
         </div>
         <div class="row g-4 justify-content-center">
-            <div class="col-md-8 col-lg-6"><div class="plan best">
-                <h3 class="h5">{{ __('School Plan') }}</h3>
-                <div class="price">₹{{ $monthlyPrice }} <small class="fs-6 text-muted fw-normal">{{ __('per month') }}</small></div>
-                <div class="text-success fw-semibold">{{ __('First :days days for just ₹:trial', ['days' => $trialDays, 'trial' => $trialPrice]) }}</div>
-                <ul><li><i class="bi bi-check-circle-fill"></i>{{ __('All 10 modules') }}</li><li><i class="bi bi-check-circle-fill"></i>{{ __('Unlimited students and staff logins') }}</li><li><i class="bi bi-check-circle-fill"></i>{{ __('Automatic monthly payment by UPI Autopay or card') }}</li><li><i class="bi bi-check-circle-fill"></i>{{ __('Cancel any time, no charge if you cancel during the trial') }}</li><li><i class="bi bi-check-circle-fill"></i>{{ __('Free updates and support') }}</li></ul>
-                <a href="{{ route('register') }}" class="btn btn-amber btn-lg">{{ __('Start for ₹:trial', ['trial' => $trialPrice]) }}</a>
+            @foreach($plans as $plan)
+            <div class="col-md-6 col-lg-4"><div class="plan h-100 {{ $plan->is_popular ? 'best' : '' }}">
+                @if($plan->is_popular)<div class="mb-1"><span class="badge rounded-pill" style="background:#FF4B32">{{ __('Most popular') }}</span></div>@endif
+                <h3 class="h5">{{ $plan->name }}</h3>
+                <div class="small text-muted">{{ __($plan->tagline) }}</div>
+                <div class="price">₹{{ number_format((float) $plan->price_monthly) }} <small class="fs-6 text-muted fw-normal">{{ __('per month') }}</small></div>
+                <div class="small text-muted">{{ __('or ₹:price per year', ['price' => number_format((float) $plan->price_yearly)]) }}@if($plan->yearlySaving() > 0) · <span class="text-success fw-semibold">{{ __('save ₹:amount', ['amount' => number_format($plan->yearlySaving())]) }}</span>@endif</div>
+                <div class="text-success fw-semibold mt-1">{{ __('First :days days free', ['days' => $trialDays]) }}</div>
+                <ul>
+                    <li><i class="bi bi-check-circle-fill"></i>{{ $plan->max_students ? __('Up to :n students', ['n' => number_format($plan->max_students)]) : __('Unlimited students') }}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{ $plan->max_users ? __(':n logins', ['n' => $plan->max_users]) : __('Unlimited logins') }}</li>
+                    <li><i class="bi bi-check-circle-fill"></i>{{ __('Admissions, students, fees & receipts') }}</li>
+                    @foreach(\App\Models\Plan::FEATURES as $k => $label)
+                        @if($plan->has($k))<li><i class="bi bi-check-circle-fill"></i>{{ __($label) }}</li>@endif
+                    @endforeach
+                </ul>
+                <a href="{{ route('register') }}" class="btn {{ $plan->is_popular ? 'btn-amber' : 'btn-outline-dark' }} btn-lg w-100">{{ __('Start free') }}</a>
             </div></div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -182,8 +195,9 @@
         @foreach([
             [__('Do I need to install anything?'), __('No. TDS works in the browser (Chrome, Edge, Safari) on any laptop, tablet or phone. Just log in.')],
             [__('Can other schools see my data?'), __('Never. Every school has its own private account. Only the logins your school creates can see your data.')],
-            [__('How does the ₹1 trial work?'), __('After registering, pay ₹1 and approve Autopay. All features unlock immediately for 7 days. After that the monthly fee is paid automatically; cancel any time before that and nothing more is charged.')],
-            [__('What happens if I cancel or a payment fails?'), __('Your data is not deleted. Your account becomes read-only: you can still view students, print receipts and download reports. Restart the plan any time to add new records again.')],
+            [__('How does the free month work?'), __('Register your school and every module is open for the first month — no payment and no card. Before it ends, choose Basic, Standard or Premium and pay once for 1, 3, 6 or 12 months.')],
+            [__('What happens when my package ends?'), __('Your data is not deleted. Your account becomes read-only: you can still view students, print receipts and download reports. Buy a package any time to add new records again.')],
+            [__('Can I change my package later?'), __('Yes. Upgrade or downgrade any time from Plan & Billing. Days already paid are carried over to the new package.')],
             [__('Can my accountant and office staff use it?'), __('Yes. Create separate logins for the accountant and admission staff; each sees only the screens for their work.')],
             [__('Can I download my data?'), __('Yes. Every report can be downloaded in Excel or PDF at any time.')],
         ] as [$q, $a])
@@ -194,7 +208,7 @@
 
 <section class="text-center">
     <div class="container">
-        <h2 class="fw-bold">{{ __('Start today for ₹:trial', ['trial' => $trialPrice]) }}</h2>
+        <h2 class="fw-bold">{{ __('Start today — first :days days free', ['days' => $trialDays]) }}</h2>
         <p class="text-muted">{{ __('Join schools that manage admissions and fees the easy way.') }}</p>
         <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
             <a href="{{ route('register') }}" class="btn btn-amber btn-lg px-4">{{ __('Register your school') }}</a>

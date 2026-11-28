@@ -5,7 +5,7 @@
     <div class="card-header bg-white">
         <form class="row g-2 align-items-center">
             <div class="col-md-4"><input name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="School, phone, email, city"></div>
-            <div class="col-md-3"><select name="status" class="form-select form-select-sm"><option value="">All</option>@foreach(['locked' => 'Locked (₹1 not paid)', 'active' => 'Active', 'expired' => 'Plan ended'] as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select></div>
+            <div class="col-md-3"><select name="status" class="form-select form-select-sm"><option value="">All</option>@foreach(['locked' => 'Locked', 'active' => 'Active / free month', 'expired' => 'Ended'] as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select></div>
             <div class="col-auto"><button class="btn btn-sm btn-navy">Filter</button></div>
             <div class="col-auto ms-auto"><a class="btn btn-sm btn-outline-success" href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}"><i class="bi bi-download"></i> Export CSV</a></div>
         </form>

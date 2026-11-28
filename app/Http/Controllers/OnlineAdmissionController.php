@@ -32,6 +32,7 @@ class OnlineAdmissionController extends Controller
     public function store(Request $request, School $school)
     {
         $this->open($school);
+        abort_if((bool) \App\Services\Plans::limitReached($school, 'students'), 503, 'The school is not taking online applications right now. Please contact the school.');
         $session = AcademicSession::current();
         abort_unless($session, 503);
 

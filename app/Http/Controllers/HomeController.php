@@ -10,10 +10,12 @@ class HomeController extends Controller
 {
     public function index()
     {
+        $plans = \App\Models\Plan::ordered()->where('is_active', true)->get();
+
         return view('home', [
-            'trialDays' => PlatformSetting::get('trial_days'),
-            'trialPrice' => (float) PlatformSetting::get('trial_price') + 0,
-            'monthlyPrice' => number_format((float) PlatformSetting::get('monthly_price')),
+            'trialDays' => (int) PlatformSetting::get('trial_days'),
+            'plans' => $plans,
+            'fromPrice' => number_format((float) ($plans->min('price_monthly') ?? 0)),
         ]);
     }
 

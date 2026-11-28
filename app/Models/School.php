@@ -17,6 +17,7 @@ class School extends Model
             'is_blocked' => 'boolean',
             'paid_until' => 'datetime',
             'activated_at' => 'datetime',
+            'trial_ends_at' => 'datetime',
         ];
     }
 
@@ -52,10 +53,52 @@ class School extends Model
         return $this->paid_until->isFuture() ? 'active' : 'expired';
     }
 
-    /** After the school has paid (plan active), the software shows only the school's own name and logo. */
+    /** After the school has paid (plan active), the software shows only the school's own name and logo (packages with branding). */
     public function isWhiteLabel(): bool
     {
-        return $this->accessState() === 'active';
+        return $this->accessState() === 'active' && $this->hasFeature('branding');
+    }
+
+    public function plan(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    public function planPayments(): HasMany
+    {
+        return $this->hasMany(PlanPayment::class)->latest('id');
+    }
+
+    /** Free month after sign-up: every module is open. */
+    public function onTrial(): bool
+    {
+        return $this->trial_ends_at && $this->trial_ends_at->isFuture();
+    }
+
+    /**
+     * The package whose modules and limits apply now. Null = everything open
+     * (free trial, or a school that never bought a package — it is read-only once the trial ends).
+     */
+    public function currentPlan(): ?Plan
+    {
+        return $this->onTrial() ? null : $this->plan;
+    }
+
+    public function hasFeature(string $feature): bool
+    {
+        $plan = $this->currentPlan();
+
+        return ! $plan || $plan->has($feature);
+    }
+
+    public function limit(string $what): ?int
+    {
+        return $this->currentPlan()?->{'max_'.$what};
+    }
+
+    public function planLabel(): string
+    {
+        return $this->onTrial() ? 'Free trial (all modules)' : ($this->plan?->name ?? 'No package');
     }
 
     /** A school setting read directly (works without the tenant being set). */

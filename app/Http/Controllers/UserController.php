@@ -22,7 +22,11 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        User::create($this->validated($request) + ['school_id' => Tenant::id()]);
+        $data = $this->validated($request);
+        if ($data['is_active'] && ($msg = \App\Services\Plans::limitReached(Tenant::school(), 'users'))) {
+            return back()->withInput()->with('error', $msg);
+        }
+        User::create($data + ['school_id' => Tenant::id()]);
 
         return redirect()->route('users.index')->with('success', 'User account created.');
     }
@@ -45,6 +49,9 @@ class UserController extends Controller
         }
         if (empty($data['password'])) {
             unset($data['password']);
+        }
+        if ($data['is_active'] && ! $user->is_active && ($msg = \App\Services\Plans::limitReached(Tenant::school(), 'users'))) {
+            return back()->withInput()->with('error', $msg);
         }
         $user->update($data);
 
@@ -79,6 +86,13 @@ class UserController extends Controller
             'password' => [$user ? 'nullable' : 'required', 'confirmed', Password::min(8)],
         ]);
         $data['is_active'] = $request->boolean('is_active');
+        $school = Tenant::school();
+        if (! in_array($data['role'], ['admin', 'accountant'], true) && ! $school->hasFeature('all_roles')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['role' => 'Your '.$school->plan?->name.' package has Admin and Accounts logins only. Upgrade to add Principal, Reception or Transport logins.']);
+        }
+        if ($data['role'] === 'transport' && ! $school->hasFeature('transport')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['role' => 'Transport Manager login comes with the Transport module (Premium package).']);
+        }
 
         return $data;
     }

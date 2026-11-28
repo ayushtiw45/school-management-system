@@ -47,6 +47,9 @@ class NotificationService
     public function toStudent(Student $student, string $type, string $message, ?string $channel = null, ?int $userId = null): int
     {
         $count = 0;
+        if (! (\App\Support\Tenant::school()?->hasFeature('sms') ?? true)) {
+            return 0; // SMS / WhatsApp gateway messages are not in this package (manual WhatsApp links still work)
+        }
         foreach ($this->channels($channel) as $ch) {
             $to = MessageGateway::normalize($student->parent_phone, $ch);
             if (! $to) {

@@ -21,6 +21,7 @@
         .sidebar a.nav-link.active { color:#fff; background:rgba(255,75,50,.12); border-left-color:var(--amber); }
         .sidebar a.nav-link i { width:1.5rem; display:inline-block; }
         .sidebar.locked a.nav-link:not(.billing-link) { opacity:.55; }
+        .sidebar a.plan-lock { opacity:.6; } .sidebar .lock-tag { float:right; font-size:.62rem; background:#FF4B32; color:#fff; border-radius:999px; padding:.1rem .45rem; margin-top:.15rem; }
         .sidebar.locked a.nav-link:not(.billing-link)::after { content:'\F47B'; font-family:'bootstrap-icons'; float:right; color:var(--amber); }
         .main { margin-left:250px; }
         .topbar { background:#fff; border-bottom:1px solid #e5e7eb; }
@@ -68,11 +69,15 @@
 
         @if($u->canAdmit())
             <div class="nav-head">Reception</div>
+            @if($brandSchool->hasFeature('reception'))
             <a class="nav-link {{ request()->routeIs('enquiries.create') ? 'active' : '' }}" href="{{ route('enquiries.create') }}"><i class="bi bi-chat-square-text"></i>New Enquiry</a>
             <a class="nav-link {{ request()->routeIs('enquiries.index', 'enquiries.show') ? 'active' : '' }}" href="{{ route('enquiries.index') }}"><i class="bi bi-telephone-forward"></i>Enquiries & Follow-ups</a>
+            @else
+            <a class="nav-link plan-lock" href="{{ route('billing') }}"><i class="bi bi-telephone-forward"></i>Enquiries <span class="lock-tag">Standard</span></a>
+            @endif
             <a class="nav-link {{ request()->routeIs('admissions.create') ? 'active' : '' }}" href="{{ route('admissions.create') }}"><i class="bi bi-person-plus"></i>New Admission</a>
             <a class="nav-link {{ request()->routeIs('admissions.index') ? 'active' : '' }}" href="{{ route('admissions.index') }}"><i class="bi bi-inboxes"></i>Admission List</a>
-            <a class="nav-link {{ request()->routeIs('enquiries.report') ? 'active' : '' }}" href="{{ route('enquiries.report') }}"><i class="bi bi-calendar-day"></i>Daily Report</a>
+            @if($brandSchool->hasFeature('reception'))<a class="nav-link {{ request()->routeIs('enquiries.report') ? 'active' : '' }}" href="{{ route('enquiries.report') }}"><i class="bi bi-calendar-day"></i>Daily Report</a>@endif
         @endif
 
         <div class="nav-head">Students</div>
@@ -81,7 +86,10 @@
             <a class="nav-link {{ request()->routeIs('students.promote') ? 'active' : '' }}" href="{{ route('students.promote') }}"><i class="bi bi-arrow-up-circle"></i>Promote Students</a>
         @endif
 
-        @if($u->canSeeStaff())
+        @if($u->canSeeStaff() && ! $brandSchool->hasFeature('staff'))
+            <div class="nav-head">Staff & Teachers</div>
+            <a class="nav-link plan-lock" href="{{ route('billing') }}"><i class="bi bi-person-workspace"></i>Staff, attendance, payroll <span class="lock-tag">Standard</span></a>
+        @elseif($u->canSeeStaff())
             <div class="nav-head">Staff & Teachers @if(! $u->canManageStaff())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
             <a class="nav-link {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}" href="{{ route('staff.dashboard') }}"><i class="bi bi-person-workspace"></i>Staff Dashboard</a>
             <a class="nav-link {{ request()->routeIs('staff.employees.*', 'staff.letter', 'staff.idcards') ? 'active' : '' }}" href="{{ route('staff.employees.index') }}"><i class="bi bi-people-fill"></i>All Staff</a>
@@ -109,7 +117,10 @@
             <div class="nav-head">Notifications</div>
             <a class="nav-link {{ request()->routeIs('notifications.index') ? 'active' : '' }}" href="{{ route('notifications.index') }}"><i class="bi bi-chat-dots"></i>Message Log</a>
         @endif
-        @if($u->canSeeTransport())
+        @if($u->canSeeTransport() && ! $brandSchool->hasFeature('transport'))
+            <div class="nav-head">Transport</div>
+            <a class="nav-link plan-lock" href="{{ route('billing') }}"><i class="bi bi-bus-front"></i>Transport <span class="lock-tag">Premium</span></a>
+        @elseif($u->canSeeTransport())
             <div class="nav-head">Transport @if(! $u->canManageTransport())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
             <a class="nav-link {{ request()->routeIs('transport.dashboard') ? 'active' : '' }}" href="{{ route('transport.dashboard') }}"><i class="bi bi-bus-front"></i>Transport Dashboard</a>
             <a class="nav-link {{ request()->routeIs('transport.routes.*', 'transport.student.*') ? 'active' : '' }}" href="{{ route('transport.routes.index') }}"><i class="bi bi-signpost-split"></i>Routes & Students</a>
@@ -170,18 +181,23 @@
     @isset($access)
         @if($access['state'] === 'locked')
             <div class="px-3 py-2 small d-flex align-items-center gap-2 text-white no-print" style="background:#17191C">
-                <i class="bi bi-lock-fill"></i> All features are locked. Start your 7-day trial for just ₹1 to unlock everything.
-                <a href="{{ route('billing') }}" class="ms-auto btn btn-sm fw-semibold" style="background:#FF4B32;color:#fff">Start trial for ₹1</a>
+                <i class="bi bi-lock-fill"></i> All features are locked. Choose a package to unlock the software.
+                <a href="{{ route('billing') }}" class="ms-auto btn btn-sm fw-semibold" style="background:#FF4B32;color:#fff">See packages</a>
             </div>
         @elseif($access['state'] === 'expired')
             <div class="px-3 py-2 small d-flex align-items-center gap-2 text-white bg-danger no-print">
-                <i class="bi bi-lock"></i> Your plan has ended. Read-only mode: you can view and print, but new entries are disabled.
-                <a href="{{ route('billing') }}" class="ms-auto text-white fw-semibold">Renew</a>
+                <i class="bi bi-lock"></i> {{ $access['school']->plan_id ? 'Your package has ended.' : 'Your free month has ended.' }} Read-only mode: you can view and print, but new entries are disabled.
+                <a href="{{ route('billing') }}" class="ms-auto text-white fw-semibold">Choose a package</a>
             </div>
-        @elseif($access['days'] !== null && $access['days'] <= 3)
+        @elseif($access['school']->onTrial() && ! $access['school']->plan_id)
+            <div class="px-3 py-2 small d-flex align-items-center gap-2 no-print" style="background:#FFEEEB;border-bottom:1px solid #ffd2c9">
+                <i class="bi bi-gift"></i> Free month: every module is open. <strong>{{ $access['days'] }} day(s)</strong> left.
+                <a href="{{ route('billing') }}" class="ms-auto fw-semibold">See packages</a>
+            </div>
+        @elseif($access['days'] !== null && $access['days'] <= 7)
             <div class="px-3 py-2 small d-flex align-items-center gap-2 no-print" style="background:#fff7e6;border-bottom:1px solid #f5d9a6">
-                <i class="bi bi-hourglass-split"></i> Your plan renews or ends in <strong>{{ $access['days'] }} day(s)</strong>.
-                <a href="{{ route('billing') }}" class="ms-auto">Plan & Billing</a>
+                <i class="bi bi-hourglass-split"></i> Your {{ $access['school']->plan?->name }} package ends in <strong>{{ $access['days'] }} day(s)</strong>{{ $access['school']->liveSubscription() ? ' (Autopay renews it)' : '' }}.
+                <a href="{{ route('billing') }}" class="ms-auto fw-semibold">Renew</a>
             </div>
         @endif
     @endisset

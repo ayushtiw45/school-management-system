@@ -2,95 +2,172 @@
 @section('title', 'Plan & Billing')
 @section('content')
 @php($isAdmin = auth()->user()->isAdmin())
+@php($P = \App\Models\Plan::class)
+@php($current = $school->currentPlan())
 
-@if($state === 'locked')
-    <div class="card mb-3 border-2" style="border-color:#FF4B32">
-        <div class="card-body p-4 p-md-5 text-center">
-            <div class="display-6" style="color:#FF4B32"><i class="bi bi-lock-fill"></i></div>
-            <h2 class="h3 fw-bold mt-2">{{ $trial ? "Start your {$trialDays}-day trial for ₹".($trialPrice + 0) : 'Activate your school for ₹'.number_format($monthlyPrice).' per month' }}</h2>
-            <p class="text-muted mb-4" style="max-width:620px;margin:0 auto">
-                @if($trial)
-                    Pay ₹{{ $trialPrice + 0 }} now and every feature unlocks immediately for {{ $trialDays }} days. After that ₹{{ number_format($monthlyPrice) }} per month is paid automatically by UPI Autopay or card. Cancel any time — no charge if you cancel during the trial.
+<div class="row g-3 mb-3">
+    <div class="col-lg-7">
+        <div class="card h-100"><div class="card-body d-flex flex-wrap gap-4 align-items-center">
+            <div>
+                <div class="small text-muted">Your package</div>
+                <div class="fs-4 fw-bold" style="font-family:'Bricolage Grotesque',sans-serif">{{ $school->planLabel() }}</div>
+                @if($state === 'active')
+                    <div class="small">{{ $school->onTrial() && ! $school->plan_id ? 'Free till' : 'Active till' }} <strong>{{ $school->paid_until->format('d M Y') }}</strong> · {{ $school->daysLeft() }} day(s) left
+                        @if($school->onTrial() && $school->plan_id)<br><span class="text-muted">Free month till {{ $school->trial_ends_at->format('d M Y') }}, then {{ $school->plan->name }}</span>@endif</div>
+                @elseif($state === 'expired')
+                    <div class="small text-danger fw-semibold">Ended on {{ $school->paid_until->format('d M Y') }} — read-only until you choose a package.</div>
                 @else
-                    Pay monthly by Autopay. Cancel any time.
+                    <div class="small text-danger fw-semibold">Choose a package to unlock the software.</div>
                 @endif
-            </p>
-            @include('billing-button')
-        </div>
+            </div>
+            <div class="ms-auto small">
+                <div>Students: <strong>{{ number_format($students) }}</strong> / {{ $current?->max_students ? number_format($current->max_students) : 'unlimited' }}</div>
+                <div>Logins: <strong>{{ $users }}</strong> / {{ $current?->max_users ?? 'unlimited' }}</div>
+            </div>
+        </div></div>
     </div>
-    <div class="card">
-        <div class="card-header">What unlocks</div>
-        <div class="card-body">
-            <div class="row g-2">
-                @foreach([
-                    ['bi-person-plus', 'Enquiries, admissions & online admission form'], ['bi-people', 'Student records, ID cards, promotion, TC'],
-                    ['bi-diagram-3', 'Classes, sections & sessions'], ['bi-grid-3x3', 'Fee structure & automatic dues'],
-                    ['bi-cash-coin', 'Fee collection & printable receipts'], ['bi-hourglass-split', 'Pending fees & WhatsApp reminders'],
-                    ['bi-bar-chart-line', 'Reports in Excel & PDF'], ['bi-wallet', 'Expenses & salary records'],
-                    ['bi-bus-front', 'Transport: buses, routes, fuel, maintenance & profit'], ['bi-person-workspace', 'Staff & teachers: attendance, leave, timetable, payroll'], ['bi-shield-lock', 'Staff logins (principal, reception, accounts, transport)'], ['bi-chat-dots', 'SMS / WhatsApp messages to parents'],
-                ] as [$icon, $label])
-                    <div class="col-md-6"><div class="d-flex align-items-center gap-2 p-2 border rounded-3 text-muted">
-                        <i class="bi {{ $icon }}"></i><span>{{ $label }}</span><i class="bi bi-lock-fill ms-auto" style="color:#FF4B32"></i>
-                    </div></div>
-                @endforeach
-            </div>
-        </div>
+    <div class="col-lg-5">
+        <div class="card h-100"><div class="card-body small">
+            <div class="fw-semibold mb-1">How it works</div>
+            New schools get <strong>every module free for the first month</strong>. Then pick a package and pay once for 1, 3, 6 or 12 months by UPI, card or net banking — no Autopay.
+            Time you buy is added after your free month / current package, so you never lose days. If the package ends, your data stays safe in read-only mode.
+            @if($whatsapp)<div class="mt-2"><a href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hello, I need help with my package. School: '.$school->name) }}" target="_blank" rel="noopener" class="btn btn-success btn-sm"><i class="bi bi-whatsapp"></i> Help on WhatsApp</a></div>@endif
+        </div></div>
     </div>
-@else
-    <div class="row g-3">
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-header">Your plan</div>
-                <div class="card-body">
-                    @if($state === 'active')
-                        <span class="badge text-bg-success fs-6">Active</span>
-                        <p class="mt-3 mb-1">Unlocked till <strong>{{ $school->paid_until->format('d M Y') }}</strong> ({{ $school->daysLeft() }} day(s) left).</p>
-                        @if($live)
-                            <p class="text-muted small">{{ $live->label() }} · ₹{{ number_format($live->monthly_amount / 100) }} per month is charged automatically, and access extends by itself.</p>
-                        @else
-                            <p class="text-muted small">Autopay is not active. Start it before the date above to keep using every feature.</p>
-                        @endif
-                    @else
-                        <span class="badge text-bg-danger fs-6">Plan ended</span>
-                        <p class="mt-3 mb-1">Ended on <strong>{{ $school->paid_until->format('d M Y') }}</strong>.</p>
-                        <p class="text-muted small">Read-only mode: you can still view, print and download reports. Renew to add or change records.</p>
-                    @endif
-                    @if(! $live)
-                        <div class="mt-3">@include('billing-button')</div>
-                    @endif
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="card h-100">
-                <div class="card-header">Help</div>
-                <div class="card-body small">
-                    <p>Payments are processed securely by Razorpay. Your bank may ask once to approve Autopay, and informs you before each monthly debit.</p>
-                    @if($whatsapp)<a href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hello, I need help with my plan. School: '.$school->name) }}" target="_blank" rel="noopener" class="btn btn-success btn-sm"><i class="bi bi-whatsapp"></i> WhatsApp support</a>@endif
-                    <a href="{{ route('refund') }}" target="_blank" class="ms-2">Refund & cancellation policy</a>
-                </div>
-            </div>
-        </div>
+</div>
+
+@if($live)
+    <div class="alert alert-light border d-flex flex-wrap align-items-center gap-2">
+        <i class="bi bi-arrow-repeat"></i> Your old Autopay ({{ $live->label() }}, ₹{{ number_format($live->monthly_amount / 100) }}/month) is still running and keeps renewing your access. You can keep it, or buy a package below — Autopay is then stopped automatically.
+        @if($isAdmin)<form method="POST" action="{{ route('billing.cancel', $live) }}" class="ms-auto" data-confirm="Cancel Autopay? The software keeps working until the paid period ends.">@csrf<button class="btn btn-sm btn-outline-danger">Cancel Autopay</button></form>@endif
     </div>
 @endif
 
-@if($subscriptions->count())
-    <div class="card mt-3">
-        <div class="card-header">Autopay history</div>
-        <div class="table-responsive"><table class="table table-sm mb-0 align-middle">
-            <thead><tr><th>Started</th><th>Status</th><th>Monthly</th><th>Trial ends</th><th>Paid till</th><th>Payments</th><th></th></tr></thead>
-            <tbody>
-            @foreach($subscriptions as $sub)
-                <tr>
-                    <td>{{ $sub->created_at->format('d M Y') }}</td><td>{{ $sub->label() }}</td><td>₹{{ number_format($sub->monthly_amount / 100) }}@if($sub->coupon)<div class="small text-success">coupon {{ $sub->coupon->code }}</div>@endif</td>
-                    <td>{{ $sub->trial_ends_at?->format('d M Y') }}</td><td>{{ $sub->current_end?->format('d M Y') }}</td><td>{{ $sub->paid_count }}</td>
-                    <td class="text-end">@if($sub->isLive() && $isAdmin)
-                        <form method="POST" action="{{ route('billing.cancel', $sub) }}" data-confirm="Cancel Autopay? The software keeps working until the paid period ends.">@csrf<button class="btn btn-sm btn-outline-danger">Cancel Autopay</button></form>
-                    @endif</td>
-                </tr>
+<div class="row g-3 mb-3">
+    @foreach($plans as $plan)
+        @php($isCurrent = $school->plan_id === $plan->id && ! ($school->onTrial() && ! $school->plan_id))
+        <div class="col-md-4">
+            <div class="card h-100 plan-card {{ $plan->is_popular ? 'border-2' : '' }}" style="{{ $plan->is_popular ? 'border-color:#FF4B32' : '' }}">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center gap-2">
+                        <h3 class="h5 fw-bold mb-0">{{ $plan->name }}</h3>
+                        @if($plan->is_popular)<span class="badge rounded-pill" style="background:#FF4B32">Most popular</span>@endif
+                        @if($isCurrent)<span class="badge text-bg-success ms-auto">Your package</span>@endif
+                    </div>
+                    <div class="small text-muted">{{ $plan->tagline }}</div>
+                    <div class="mt-2"><span class="fs-3 fw-bold">₹{{ number_format((float) $plan->price_monthly) }}</span><span class="text-muted">/month</span></div>
+                    <div class="small text-muted">or ₹{{ number_format((float) $plan->price_yearly) }}/year @if($plan->yearlySaving() > 0)<span class="text-success fw-semibold">· save ₹{{ number_format($plan->yearlySaving()) }}</span>@endif</div>
+                    <ul class="list-unstyled small mt-3 mb-3">
+                        <li><i class="bi bi-people text-muted"></i> {{ $plan->limitLabel($plan->max_students, 'students') }}</li>
+                        <li><i class="bi bi-person-badge text-muted"></i> {{ $plan->limitLabel($plan->max_users, 'logins') }}</li>
+                        @foreach($P::CORE as $c)<li><i class="bi bi-check2 text-success"></i> {{ $c }}</li>@endforeach
+                        @foreach($P::FEATURES as $k => $label)
+                            <li class="{{ $plan->has($k) ? '' : 'text-muted text-decoration-line-through' }}"><i class="bi {{ $plan->has($k) ? 'bi-check2 text-success' : 'bi-x' }}"></i> {{ $label }}</li>
+                        @endforeach
+                    </ul>
+                    @if($isAdmin && $ready)
+                        <button type="button" class="btn mt-auto fw-semibold choose-plan {{ $plan->is_popular ? 'text-white' : 'btn-outline-dark' }}" style="{{ $plan->is_popular ? 'background:#FF4B32' : '' }}"
+                            data-plan="{{ $plan->id }}" data-name="{{ $plan->name }}" data-monthly="{{ (float) $plan->price_monthly }}" data-yearly="{{ (float) $plan->price_yearly }}">
+                            {{ $isCurrent ? 'Renew '.$plan->name : 'Choose '.$plan->name }}</button>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+@if(! $ready)
+    <div class="alert alert-warning">Online payment is being set up. @if($whatsapp)<a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">Contact us on WhatsApp</a> to buy a package.@endif</div>
+@elseif(! $isAdmin)
+    <div class="alert alert-light border">Only the school admin can buy or renew a package.</div>
+@else
+<div class="card mb-3 d-none" id="checkout">
+    <div class="card-header bg-white fw-semibold">Buy <span id="coName"></span> package</div>
+    <div class="card-body">
+        <div class="btn-group flex-wrap mb-3" role="group" id="coMonths">
+            @foreach($P::DURATIONS as $m => $label)
+                <input type="radio" class="btn-check" name="co_months" id="m{{ $m }}" value="{{ $m }}" @checked($m === 12)>
+                <label class="btn btn-outline-dark" for="m{{ $m }}">{{ $label }}<div class="small" data-price="{{ $m }}"></div></label>
             @endforeach
-            </tbody>
-        </table></div>
+        </div>
+        <div class="row g-2 align-items-start">
+            <div class="col-md-5">
+                <div class="input-group"><input id="coCoupon" class="form-control text-uppercase" placeholder="Coupon code (optional)" autocomplete="off"><button class="btn btn-outline-secondary" type="button" id="coApply">Apply</button></div>
+                <div class="small mt-1" id="coCouponMsg"></div>
+            </div>
+            <div class="col-md-7">
+                <div class="border rounded-3 p-3">
+                    <div class="d-flex"><span>Total</span><span class="ms-auto fs-4 fw-bold" id="coAmount">—</span></div>
+                    <div class="small text-muted text-end" id="coList"></div>
+                    <div class="small mt-1" id="coPeriod"></div>
+                    <div class="alert alert-danger d-none mt-2 mb-0 py-2 small" id="coErr"></div>
+                    <button type="button" class="btn btn-lg w-100 text-white fw-semibold mt-2" style="background:#FF4B32" id="coPay"><i class="bi bi-shield-lock"></i> Pay securely</button>
+                    <div class="small text-muted text-center mt-1">Razorpay · UPI, card, net banking · one-time payment</div>
+                </div>
+            </div>
+        </div>
     </div>
+</div>
+<form method="POST" action="{{ route('billing.paid') }}" id="paidForm" class="d-none">@csrf<input name="razorpay_payment_id"><input name="razorpay_order_id"><input name="razorpay_signature"></form>
+@push('scripts')
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+    const csrf = document.querySelector('meta[name=csrf-token]').content, box = document.getElementById('checkout');
+    let plan = null, coupon = '';
+    const inr = n => '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2});
+    const months = () => parseInt(document.querySelector('input[name=co_months]:checked').value);
+    const post = (url, body) => fetch(url, {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf}, body: JSON.stringify(body)}).then(async r => ({ok: r.ok, data: await r.json()}));
+
+    async function refresh() {
+        const r = await post(@json(route('billing.quote')), {plan_id: plan.plan, months: months(), coupon: coupon});
+        coErr.classList.add('d-none');
+        if (!r.ok) { coErr.textContent = r.data.message; coErr.classList.remove('d-none'); if (coupon) { coupon = ''; coCouponMsg.className = 'small mt-1 text-danger'; coCouponMsg.textContent = r.data.message; refresh(); } return; }
+        coAmount.textContent = inr(r.data.amount);
+        coList.textContent = r.data.list > r.data.amount ? 'instead of ' + inr(r.data.list) : '';
+        coPeriod.innerHTML = 'Package runs <strong>' + r.data.from + '</strong> to <strong>' + r.data.to + '</strong>';
+        if (r.data.message) { coCouponMsg.className = 'small mt-1 text-success fw-semibold'; coCouponMsg.textContent = r.data.message; }
+    }
+    document.querySelectorAll('.choose-plan').forEach(b => b.addEventListener('click', () => {
+        plan = b.dataset; coName.textContent = plan.name; box.classList.remove('d-none');
+        document.querySelectorAll('[data-price]').forEach(el => { const m = parseInt(el.dataset.price); el.textContent = inr(m === 12 ? plan.yearly : plan.monthly * m); });
+        refresh(); box.scrollIntoView({behavior: 'smooth'});
+    }));
+    document.querySelectorAll('input[name=co_months]').forEach(r => r.addEventListener('change', refresh));
+    coApply.addEventListener('click', () => { coupon = coCoupon.value.trim(); coCouponMsg.textContent = ''; refresh(); });
+    coCoupon.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); coApply.click(); } });
+    coPay.addEventListener('click', async () => {
+        coPay.disabled = true; coErr.classList.add('d-none');
+        const r = await post(@json(route('billing.order')), {plan_id: plan.plan, months: months(), coupon: coupon});
+        if (!r.ok) { coErr.textContent = r.data.message || 'Error'; coErr.classList.remove('d-none'); coPay.disabled = false; return; }
+        const d = r.data;
+        const rzp = new Razorpay({key: d.key, order_id: d.order_id, amount: d.amount, currency: d.currency, name: d.name, description: d.description, prefill: d.prefill, theme: {color: '#17191C'},
+            handler: function (res) { paidForm.razorpay_payment_id.value = res.razorpay_payment_id; paidForm.razorpay_order_id.value = res.razorpay_order_id; paidForm.razorpay_signature.value = res.razorpay_signature; paidForm.submit(); },
+            modal: {ondismiss: () => { coPay.disabled = false; }}});
+        rzp.on('payment.failed', e => { coErr.textContent = e.error.description; coErr.classList.remove('d-none'); coPay.disabled = false; });
+        rzp.open();
+    });
+})();
+</script>
+@endpush
+@endif
+
+@if($payments->count() || $subscriptions->count())
+<div class="card">
+    <div class="card-header bg-white">Payment history</div>
+    <div class="table-responsive"><table class="table table-sm mb-0 align-middle">
+        <thead><tr><th>Date</th><th>Package</th><th>Period</th><th>Amount</th><th>Details</th></tr></thead>
+        <tbody>
+        @foreach($payments as $p)
+            <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td>{{ $p->plan->name }} · {{ $p->durationLabel() }}</td><td class="small">{{ $p->period_from->format('d M Y') }} – {{ $p->period_to->format('d M Y') }}</td>
+                <td>₹{{ number_format($p->amount / 100, 2) }}@if($p->coupon)<div class="small text-success">coupon {{ $p->coupon->code }}</div>@endif</td><td class="small text-muted">{{ $p->note ?: $p->razorpay_payment_id }}</td></tr>
+        @endforeach
+        @foreach($subscriptions as $sub)
+            <tr><td>{{ $sub->created_at->format('d M Y') }}</td><td>Autopay · {{ $sub->label() }}</td><td class="small">{{ $sub->current_end ? 'paid till '.$sub->current_end->format('d M Y') : '' }}</td>
+                <td>₹{{ number_format($sub->monthly_amount / 100) }}/month @if($sub->coupon)<div class="small text-success">coupon {{ $sub->coupon->code }}</div>@endif</td><td class="small text-muted">{{ $sub->paid_count }} payment(s)</td></tr>
+        @endforeach
+        </tbody>
+    </table></div>
+</div>
 @endif
 @endsection

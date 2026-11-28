@@ -22,6 +22,7 @@
         @if($admin)
             <div class="alert alert-light border small mb-3"><strong>How to import:</strong> 1) download the template → 2) fill one row per student / staff in Excel (keep the heading row) → 3) upload it → 4) check the preview: rows with a problem are shown in red and skipped → 5) click Import. Dates can be written as DD-MM-YYYY.</div>
             @foreach($imports as $k => [$title, $desc, $cols])
+                @continue($k === 'staff' && ! $brandSchool->hasFeature('staff'))
                 <div class="card mb-3">
                     <div class="card-header d-flex align-items-center"><span><i class="bi bi-upload"></i> Import {{ strtolower($title) }}</span>
                         <a href="{{ route('data.template', $k) }}" class="btn btn-sm btn-outline-secondary ms-auto"><i class="bi bi-file-earmark-arrow-down"></i> Template</a></div>

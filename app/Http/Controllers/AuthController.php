@@ -63,7 +63,7 @@ class AuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect()->route('billing')->with('success', __('Welcome! Your school account is ready. Start your trial to unlock all features.'));
+        return redirect()->route('dashboard')->with('success', __('Welcome! Your school account is ready. Every module is free for the first month.'));
     }
 
     public function showForgot()

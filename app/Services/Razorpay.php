@@ -71,6 +71,24 @@ class Razorpay
         return $res->json();
     }
 
+    /** One-time payment order (package purchase). */
+    public function createOrder(int $amountPaise, string $receipt, array $notes): array
+    {
+        $res = $this->api()->post('https://api.razorpay.com/v1/orders', ['amount' => $amountPaise, 'currency' => 'INR', 'receipt' => mb_substr($receipt, 0, 40), 'notes' => $notes]);
+        if (! $res->successful() || ! $res->json('id')) {
+            throw new RuntimeException('Razorpay order failed: '.($res->json('error.description') ?? $res->status()));
+        }
+
+        return $res->json();
+    }
+
+    public function validPaymentSignature(string $orderId, string $paymentId, string $signature): bool
+    {
+        $secret = (string) P::get('razorpay_key_secret');
+
+        return $secret !== '' && hash_equals(hash_hmac('sha256', $orderId.'|'.$paymentId, $secret), $signature);
+    }
+
     public function cancelSubscription(string $subscriptionId): void
     {
         $res = $this->api()->post("https://api.razorpay.com/v1/subscriptions/{$subscriptionId}/cancel", ['cancel_at_cycle_end' => 0]);

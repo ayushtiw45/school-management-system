@@ -7,10 +7,10 @@
 <div class="row g-3 mb-3">
     @foreach([
         ['Schools registered', $stats['schools'], '+'.$stats['new_month'].' this month'],
-        ['Locked (₹1 not paid)', $stats['locked'], 'signed up, not started'],
-        ['Active', $stats['active'], $stats['on_trial'].' on ₹1 trial · '.$stats['autopay'].' paying'],
-        ['Plan ended', $stats['expired'], 'read-only'],
-        ['Monthly revenue (Autopay)', '₹'.number_format($stats['mrr']), 'from active subscriptions'],
+        ['On free month', $stats['on_trial'], 'all modules open'],
+        ['Paying', $stats['paying'], $stats['by_plan']->map(fn ($p) => $p->name.' '.$p->schools_count)->implode(' · ').($stats['autopay'] ? ' · '.$stats['autopay'].' old Autopay' : '')],
+        ['Ended', $stats['expired'], 'read-only, need a package'],
+        ['Package income this month', '₹'.number_format($stats['income_month']), 'one-time payments'],
     ] as [$l, $v, $s])
         <div class="col-6 col-xl"><div class="card stat p-3 h-100"><div class="text-muted small">{{ $l }}</div><div class="v">{{ $v }}</div><div class="small text-muted">{{ $s }}</div></div></div>
     @endforeach

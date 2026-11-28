@@ -39,7 +39,7 @@ class Billing
 
     public function ready(): bool
     {
-        return $this->razorpay->configured() && self::monthlyPaise() > 0;
+        return $this->razorpay->configured();
     }
 
     /** The ₹1 trial is available once per school. */
@@ -75,7 +75,8 @@ class Billing
         if ($c->school_id && $c->school_id !== $school->id) {
             $fail('This coupon is not for your school.');
         }
-        if ($c->new_schools_only && ($school->paid_until || $school->subscriptions()->where('paid_count', '>', 0)->exists())) {
+        if ($c->new_schools_only && ($school->planPayments()->where('status', 'paid')->where('amount', '>', 0)->exists()
+            || $school->subscriptions()->where('paid_count', '>', 0)->exists())) {
             $fail('This coupon is only for new schools.');
         }
         if (CouponRedemption::where('coupon_id', $c->id)->where('school_id', $school->id)->exists()) {

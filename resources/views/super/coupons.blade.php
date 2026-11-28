@@ -10,9 +10,8 @@
             <div class="card-footer bg-white text-end"><button class="btn text-white" style="background:#FF4B32;border-radius:999px">Create coupon</button></div>
         </form>
         <div class="alert alert-light border small mt-3">
-            Schools enter the code on <strong>Plan & Billing</strong> before paying. The discount applies to every monthly Autopay charge as long as that Autopay runs.
-            "Extra free days" push the first monthly charge further away (added to the ₹{{ \App\Services\Billing::trialPaise() / 100 }} trial for new schools).
-            Each school can use a coupon once. Changing a coupon later does not change the price of schools that already used it.
+            Schools enter the code on <strong>Plan & Billing</strong> when buying a package. The discount is taken off that payment (any package, any duration) and
+            "extra days" are added to the package period. Each school can use a coupon once.
         </div>
     </div>
     <div class="col-lg-7">
@@ -24,7 +23,7 @@
                 @forelse($coupons as $c)
                     <tr>
                         <td><strong>{{ $c->code }}</strong><div class="small text-muted">{{ $c->description }}</div></td>
-                        <td class="small">{{ $c->label() }}<div class="text-muted">₹{{ number_format($c->apply($monthly) / 100) }}/month{{ $c->school ? ' · only '.$c->school->name : '' }}{{ $c->new_schools_only ? ' · new schools' : '' }}</div></td>
+                        <td class="small">{{ $c->label() }}<div class="text-muted">e.g. ₹{{ number_format($c->apply($monthly) / 100) }} for 1 month{{ $c->school ? ' · only '.$c->school->name : '' }}{{ $c->new_schools_only ? ' · new schools' : '' }}</div></td>
                         <td class="small text-nowrap">{{ $c->valid_from?->format('d M') ?? 'now' }} – {{ $c->valid_until?->format('d M Y') ?? 'no end' }}</td>
                         <td>{{ $c->used_count }}{{ $c->max_uses ? ' / '.$c->max_uses : '' }}</td>
                         <td><span class="badge {{ $c->status() === 'Active' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $c->status() }}</span></td>

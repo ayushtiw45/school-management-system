@@ -69,6 +69,12 @@ class DataController extends Controller
     {
         $import = $this->load($token);
         abort_if(empty($import['valid']), 422, 'There are no correct rows to import.');
+        if ($import['type'] === 'students' && ($msg = \App\Services\Plans::limitReached(Tenant::school(), 'students', count($import['valid'])))) {
+            return back()->with('error', $msg);
+        }
+        if ($import['type'] === 'staff' && ! Tenant::school()->hasFeature('staff')) {
+            return back()->with('error', 'Staff & teachers is not in your package.');
+        }
         $n = $data->save($import['type'], $import['valid'], $request->only(['status', 'fees', 'one_time']), $fees);
         Storage::delete($this->path($token));
         $where = ['students' => 'students.index', 'staff' => 'staff.employees.index', 'dues' => 'fees.pending'][$import['type']];
