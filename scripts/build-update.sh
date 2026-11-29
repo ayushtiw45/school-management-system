@@ -32,7 +32,7 @@ path, version, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
 rel = next((r for r in json.load(open(path, encoding='utf-8'))['releases'] if r['version'] == version), None)
 if rel is None:
     sys.exit(f"No entry for version {version} in resources/data/changelog.json - add the release notes first (they appear on the website).")
-print(json.dumps([c['en'] for c in rel['changes']] + extra))
+print(json.dumps([('[Owner] ' if c.get('audience') == 'owner' else '') + c['en'] for c in rel['changes']] + extra))
 PY
 )"
 cat > "$WORK/update.json" <<JSON

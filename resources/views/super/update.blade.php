@@ -60,6 +60,15 @@
     </div>
 
     <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header bg-white d-flex">Release notes <span class="small text-muted ms-2">schools and the website see only the items without the Owner tag</span></div>
+            <div class="card-body small" style="max-height:340px;overflow:auto">
+                @foreach(array_slice(\App\Support\Changelog::all(), 0, 6) as $r)
+                    <div class="mb-2"><span class="badge text-bg-dark">v{{ $r['version'] }}</span> <strong>{{ $r['title']['en'] }}</strong> <span class="text-muted">{{ $r['date'] }}</span>
+                        <ul class="mb-1 ps-3">@foreach($r['changes'] as $c)<li>@if(! \App\Support\Changelog::isPublic($c))<span class="badge" style="background:#FF4B32">Owner</span> @endif{{ $c['en'] }}</li>@endforeach</ul></div>
+                @endforeach
+            </div>
+        </div>
         <div class="card">
             <div class="card-header bg-white">Update history</div>
             <div class="table-responsive"><table class="table table-sm mb-0 align-middle">

@@ -10,12 +10,12 @@ class WhatsNewTest extends SchoolTestCase
     public function test_every_version_has_release_notes(): void
     {
         $version = trim(file_get_contents(base_path('VERSION')));
-        $latest = Changelog::latest();
-        $this->assertSame($version, $latest['version'], 'Add an entry for '.$version.' at the top of resources/data/changelog.json');
-        foreach (Changelog::releases() as $r) {
+        $this->assertSame($version, Changelog::all()[0]['version'], 'Add an entry for '.$version.' at the top of resources/data/changelog.json');
+        foreach (Changelog::all() as $r) {
             $this->assertNotEmpty($r['changes'], "v{$r['version']} has no changes");
             foreach ($r['changes'] as $c) {
                 $this->assertArrayHasKey($c['type'], Changelog::TYPES);
+                $this->assertContains($c['audience'] ?? 'school', ['school', 'owner']);
                 $this->assertNotEmpty($c['en']);
                 $this->assertNotEmpty($c['hi']);
             }
@@ -33,5 +33,20 @@ class WhatsNewTest extends SchoolTestCase
         $this->get('/')->assertOk()->assertSee('v'.$latest['version'])->assertSee(route('whats-new'));
         $this->get('/lang/hi');
         $this->get(route('whats-new'))->assertOk()->assertSee('नया क्या है')->assertSee($latest['changes'][0]['hi']);
+    }
+
+    public function test_owner_panel_changes_never_show_publicly(): void
+    {
+        Tenant::set(null);
+        $owner = collect(Changelog::all())->flatMap(fn ($r) => $r['changes'])->first(fn ($c) => ! Changelog::isPublic($c));
+        $this->assertNotNull($owner);
+        $this->get(route('whats-new'))->assertOk()->assertDontSee($owner['en'])->assertDontSee('Owner panel');
+        $this->get('/')->assertDontSee('Owner-only');
+        $this->assertTrue(collect(Changelog::releases())->flatMap(fn ($r) => $r['changes'])->every(fn ($c) => Changelog::isPublic($c)));
+        // a release with only owner changes is skipped: the latest public one is shown instead
+        $this->assertNotSame(Changelog::all()[0]['version'], Changelog::latest()['version']);
+
+        $this->actingAs(\App\Models\User::where('email', 'owner@tds.test')->first())->get(route('super.update'))->assertOk()->assertSee($owner['en'])->assertSee('Owner');
+        $this->actingAs($this->user('admin'))->get(route('dashboard'))->assertOk();
     }
 }

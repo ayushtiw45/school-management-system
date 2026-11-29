@@ -1,6 +1,28 @@
 {
-  "_how": "Add a new entry at the top for every release (same version as the VERSION file). scripts/build-update.sh refuses to build without it.",
+  "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
+    {
+      "version": "1.7.2",
+      "date": "2026-11-29",
+      "title": {
+        "en": "Owner-only release notes",
+        "hi": "सिर्फ़ ओनर के लिए रिलीज़ नोट्स"
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "en": "Changes to the owner panel are no longer shown on the public \"What's new\" page or to schools — only school software updates are public.",
+          "hi": "ओनर पैनल के बदलाव अब वेबसाइट के \"नया क्या है\" पेज पर या स्कूलों को नहीं दिखते — सिर्फ़ स्कूल सॉफ्टवेयर के अपडेट पब्लिक हैं।",
+          "audience": "owner"
+        },
+        {
+          "type": "new",
+          "en": "Software Update page shows the release notes of recent versions, with owner-only items marked.",
+          "hi": "सॉफ्टवेयर अपडेट पेज पर हाल के वर्ज़न के रिलीज़ नोट्स, ओनर वाले बदलाव अलग निशान के साथ।",
+          "audience": "owner"
+        }
+      ]
+    },
     {
       "version": "1.7.1",
       "date": "2026-11-28",
@@ -18,6 +40,12 @@
           "type": "new",
           "en": "A GST tax invoice (CGST + SGST, or IGST for other states) for every package payment — download it from Plan & Billing. Add your school's GSTIN at checkout if you have one.",
           "hi": "हर पैकेज पेमेंट का GST टैक्स इनवॉइस (CGST + SGST, या दूसरे राज्य के लिए IGST) — प्लान और बिलिंग से डाउनलोड करें। स्कूल का GSTIN हो तो पेमेंट के समय डालें।"
+        },
+        {
+          "type": "new",
+          "en": "Owner settings for GST rate, GSTIN, state, invoice address, SAC code and invoice prefix; GST and invoice numbers shown in the package payments list.",
+          "hi": "GST दर, GSTIN, राज्य, इनवॉइस पता, SAC कोड और इनवॉइस प्रीफ़िक्स की ओनर सेटिंग; पैकेज पेमेंट सूची में GST और इनवॉइस नंबर।",
+          "audience": "owner"
         }
       ]
     },
@@ -58,6 +86,18 @@
           "type": "improved",
           "en": "A reminder shows inside the software 7 days before your package ends; your data always stays safe.",
           "hi": "पैकेज खत्म होने से 7 दिन पहले सॉफ्टवेयर में रिमाइंडर दिखता है; आपका डेटा हमेशा सुरक्षित रहता है।"
+        },
+        {
+          "type": "new",
+          "en": "Owner panel → Packages: edit names, prices, student and login limits and modules of each package; see all package payments.",
+          "hi": "ओनर पैनल → पैकेज: हर पैकेज का नाम, कीमत, छात्र व लॉगिन सीमा और मॉड्यूल बदलें; सभी पैकेज पेमेंट देखें।",
+          "audience": "owner"
+        },
+        {
+          "type": "new",
+          "en": "Give a package to a school by hand (cash / bank transfer / free) from its page; dashboard shows free-month, paying and ended schools and package income.",
+          "hi": "स्कूल के पेज से हाथ से पैकेज दें (नकद / बैंक / मुफ़्त); डैशबोर्ड पर मुफ़्त महीने, भुगतान करने वाले, खत्म हुए स्कूल और पैकेज की आय।",
+          "audience": "owner"
         }
       ]
     },
@@ -78,6 +118,12 @@
           "type": "improved",
           "en": "The new price is shown before you pay, and the coupon is shown in your Autopay history.",
           "hi": "पेमेंट से पहले नई कीमत दिखती है, और कूपन आपके ऑटोपे इतिहास में दिखता है।"
+        },
+        {
+          "type": "new",
+          "en": "Owner panel → Coupons: create codes with % or ₹ off, extra days, dates, max uses, new schools only or one school; see who used them.",
+          "hi": "ओनर पैनल → कूपन: % या ₹ छूट, अतिरिक्त दिन, तारीख, अधिकतम उपयोग, सिर्फ़ नए स्कूल या एक स्कूल वाले कोड बनाएँ; किसने इस्तेमाल किया देखें।",
+          "audience": "owner"
         }
       ]
     },
@@ -350,14 +396,15 @@
       "version": "1.1.0",
       "date": "2026-11-27",
       "title": {
-        "en": "Automatic, safe updates",
-        "hi": "अपने आप, सुरक्षित अपडेट"
+        "en": "New look, Hindi and English",
+        "hi": "नया डिज़ाइन, हिंदी और अंग्रेज़ी"
       },
       "changes": [
         {
           "type": "improved",
           "en": "New features reach every school without any work on your side. A full backup is taken before every update.",
-          "hi": "नए फीचर हर स्कूल तक बिना आपकी किसी मेहनत के पहुँचते हैं। हर अपडेट से पहले पूरा बैकअप लिया जाता है।"
+          "hi": "नए फीचर हर स्कूल तक बिना आपकी किसी मेहनत के पहुँचते हैं। हर अपडेट से पहले पूरा बैकअप लिया जाता है।",
+          "audience": "owner"
         },
         {
           "type": "improved",
