@@ -40,6 +40,7 @@ Route::get('/install/finish', [InstallController::class, 'finish'])->name('insta
 Route::post('/razorpay/webhook', [BillingController::class, 'webhook'])->name('razorpay.webhook');
 
 Route::view('/whats-new', 'site.whats-new')->name('whats-new');
+Route::view('/catalog', 'site.catalog')->name('catalog');
 Route::get('/logo/{school:slug}', [SchoolAssetController::class, 'logo'])->name('school.logo');
 
 // Public online admission form of a school: /apply/{school-slug}

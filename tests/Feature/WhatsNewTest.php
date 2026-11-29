@@ -44,7 +44,9 @@ class WhatsNewTest extends SchoolTestCase
         $this->get('/')->assertDontSee('Owner-only');
         $this->assertTrue(collect(Changelog::releases())->flatMap(fn ($r) => $r['changes'])->every(fn ($c) => Changelog::isPublic($c)));
         // a release with only owner changes is skipped: the latest public one is shown instead
-        $this->assertNotSame(Changelog::all()[0]['version'], Changelog::latest()['version']);
+        $ownerOnly = collect(Changelog::all())->first(fn ($r) => collect($r['changes'])->every(fn ($c) => ! Changelog::isPublic($c)));
+        $this->assertNotNull($ownerOnly);
+        $this->assertNotContains($ownerOnly['version'], collect(Changelog::releases())->pluck('version'));
 
         $this->actingAs(\App\Models\User::where('email', 'owner@tds.test')->first())->get(route('super.update'))->assertOk()->assertSee($owner['en'])->assertSee('Owner');
         $this->actingAs($this->user('admin'))->get(route('dashboard'))->assertOk();
