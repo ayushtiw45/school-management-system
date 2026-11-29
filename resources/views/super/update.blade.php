@@ -41,6 +41,28 @@
             </div>
         @endif
 
+        <div class="card p-3 mb-3">
+            <h2 class="h6 fw-bold">Clean up</h2>
+            <p class="small text-muted mb-2">Updates already clear the cache and remove old code automatically. Use these buttons any time the site feels slow or after a manual upload.</p>
+            <div class="small text-muted mb-2">Logs {{ number_format($usage['logs'] / 1048576, 1) }} MB · compiled pages {{ number_format($usage['views'] / 1048576, 1) }} MB · backups {{ number_format($usage['backups'] / 1048576, 1) }} MB · school uploads {{ number_format($usage['uploads'] / 1048576, 1) }} MB (never touched)</div>
+            <form method="POST" action="{{ route('super.maintenance.cache') }}" class="mb-3">@csrf
+                <button class="btn btn-outline-dark w-100" style="border-radius:999px"><i class="bi bi-stars"></i> Clear cache</button>
+                <div class="form-text">Data cache, compiled pages, PHP cache, logs older than 14 days, unfinished imports and temporary files. School data is not touched.</div>
+            </form>
+            @if(! $hasList)
+                <div class="small text-muted">Old-file check starts after the next update.</div>
+            @elseif(count($obsolete))
+                <div class="small mb-1"><strong>{{ count($obsolete) }}</strong> file(s) from older versions are no longer used:</div>
+                <ul class="small text-muted mb-2" style="max-height:120px;overflow:auto">@foreach(array_slice($obsolete, 0, 50) as $f)<li>{{ $f }}</li>@endforeach @if(count($obsolete) > 50)<li>…</li>@endif</ul>
+                <form method="POST" action="{{ route('super.maintenance.oldfiles') }}" class="input-group input-group-sm">@csrf
+                    <input type="password" name="password" class="form-control" placeholder="Your owner password" required><button class="btn btn-danger">Remove old files</button>
+                </form>
+                <div class="form-text">Only code folders are checked. A code backup is saved first.</div>
+            @else
+                <div class="small text-success"><i class="bi bi-check-circle"></i> No old code files — everything is clean.</div>
+            @endif
+        </div>
+
         <div class="card p-3">
             <h2 class="h6 fw-bold">Backups</h2>
             <p class="small text-muted">The last 3 code and database backups are kept on the server. Download them to keep a copy on your computer.</p>
@@ -83,7 +105,7 @@
                             @if($log->message)<div class="small text-muted" style="max-width:260px;white-space:pre-line">{{ \Illuminate\Support\Str::limit($log->message, 200) }}</div>@endif</td>
                         <td class="small">{{ $log->user?->name }}</td>
                         <td>
-                            @if($log->action === 'update' && $log->status === 'success' && $log->code_backup && is_file(\App\Services\Updater::backupDir().'/'.$log->code_backup))
+                            @if(in_array($log->action, ['update', 'cleanup'], true) && $log->status === 'success' && $log->code_backup && is_file(\App\Services\Updater::backupDir().'/'.$log->code_backup))
                                 <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#rb{{ $log->id }}">Undo</button>
                                 <form method="POST" action="{{ route('super.update.rollback', $log) }}" class="collapse mt-2" id="rb{{ $log->id }}">
                                     @csrf

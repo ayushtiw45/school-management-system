@@ -25,7 +25,9 @@ class UpdaterTest extends SchoolTestCase
         $this->write('resources/views/old.blade.php', 'old view');
         $this->write('.env', "DB_PASSWORD=secret\n");
         $this->write('storage/app/private/students/photo.jpg', 'PHOTO');
+        $this->write('public/google-verify.html', 'mine');              // owner's own file outside code folders
         $this->app->instance(Updater::class, new Updater($this->root));
+        $this->app->instance(\App\Services\Maintenance::class, new \App\Services\Maintenance($this->root));
     }
 
     protected function tearDown(): void
@@ -95,12 +97,47 @@ class UpdaterTest extends SchoolTestCase
         $this->assertFileDoesNotExist($this->root.'/public/install.php');
         $this->assertFileExists(Updater::backupDir().'/'.$log->code_backup);
         $this->assertFalse(app()->isDownForMaintenance(), 'site must be back online');
+        // old code the new version does not have is removed; the owner's own files and data are not
+        $this->assertFileDoesNotExist($this->root.'/resources/views/old.blade.php');
+        $this->assertStringContainsString('1 old file(s) from earlier versions removed', $log->message);
+        $this->assertFileExists($this->root.'/public/google-verify.html');
 
         // undo → old code again
         $updater->rollback($log);
         $this->assertSame('1.0.0', $updater->currentVersion());
         $this->assertSame('<?php // old routes', file_get_contents($this->root.'/routes/web.php'));
         $this->assertSame("DB_PASSWORD=secret\n", file_get_contents($this->root.'/.env'));
+        $this->assertFileExists($this->root.'/resources/views/old.blade.php', 'undo brings removed files back');
+    }
+
+    public function test_owner_clears_cache_and_removes_old_files_from_the_release_list(): void
+    {
+        $this->write('release-files.txt', "VERSION\nroutes/web.php\napp/Providers/AppServiceProvider.php\nrelease-files.txt\n");
+        $this->write('app/Http/Controllers/OldController.php', '<?php // gone in this version');
+        $this->write('bootstrap/cache/packages.php', '<?php return [];');
+        $this->write('vendor/some/lib.php', '<?php // libraries are not checked by a code-only list');
+        $this->write('database/database.sqlite', 'DB');
+        $m = app(\App\Services\Maintenance::class);
+        $this->assertEqualsCanonicalizing(['app/Http/Controllers/OldController.php', 'resources/views/old.blade.php'], $m->obsoleteFiles());
+
+        $owner = $this->owner();
+        $this->actingAs($owner)->get('/super/update')->assertOk()->assertSee('Clear cache')->assertSee('OldController.php')->assertSee('2</strong> file(s)', false);
+        $this->post(route('super.maintenance.cache'))->assertSessionHas('success');
+        $this->assertFileDoesNotExist(base_path('bootstrap/cache/nonexistent-check.php'));
+        $this->post(route('super.maintenance.oldfiles'), ['password' => 'wrong'])->assertSessionHasErrors('password');
+        $this->post(route('super.maintenance.oldfiles'), ['password' => 'password'])->assertSessionHas('success');
+
+        $this->assertFileDoesNotExist($this->root.'/app/Http/Controllers/OldController.php');
+        $this->assertFileDoesNotExist($this->root.'/app/Http/Controllers', 'empty folder removed');
+        foreach (['.env', 'storage/app/private/students/photo.jpg', 'vendor/some/lib.php', 'database/database.sqlite', 'public/google-verify.html', 'routes/web.php'] as $f) {
+            $this->assertFileExists($this->root.'/'.$f, "$f must stay");
+        }
+        $log = UpdateLog::where('action', 'cleanup')->firstOrFail();
+        $this->assertFileExists(Updater::backupDir().'/'.$log->code_backup);
+        $this->get('/super/update')->assertSee('everything is clean');
+
+        // school admins cannot use it
+        $this->actingAs($this->user('admin'))->post(route('super.maintenance.cache'))->assertForbidden();
     }
 
     public function test_rejects_wrong_or_unsafe_packages(): void

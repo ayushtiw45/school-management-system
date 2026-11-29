@@ -114,6 +114,12 @@ class Updater
             if ($migrate) {
                 Artisan::call('migrate', ['--force' => true]);
             }
+            // old code the new version no longer has
+            $removed = (new Maintenance($this->root))->removeObsolete($this->packageFiles($zipPath));
+            try {
+                Artisan::call('cache:clear');
+            } catch (\Throwable) {
+            }
         } catch (\Throwable $e) {
             // put the previous code back so the site keeps working
             try {
@@ -132,7 +138,8 @@ class Updater
         $this->pruneBackups();
 
         return UpdateLog::create(['action' => 'update', 'from_version' => $from, 'to_version' => $m['version'], 'status' => 'success',
-            'message' => implode("\n", (array) $m['notes']), 'code_backup' => $code, 'db_backup' => $db, 'user_id' => $userId]);
+            'message' => implode("\n", (array) $m['notes']).($removed['files'] ? "\n".$removed['files'].' old file(s) from earlier versions removed.' : ''),
+            'code_backup' => $code, 'db_backup' => $db, 'user_id' => $userId]);
     }
 
     /** Put back the code saved before an update (the database is not changed). */
@@ -158,6 +165,23 @@ class Updater
     }
 
     // ------------------------------------------------------------------
+
+    /** Every file path in a package (what the new version consists of). */
+    private function packageFiles(string $zipPath): array
+    {
+        $zip = new ZipArchive();
+        $zip->open($zipPath);
+        $files = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            if (! str_ends_with($name, '/')) {
+                $files[] = $name;
+            }
+        }
+        $zip->close();
+
+        return $files;
+    }
 
     private function safePath(string $name): bool
     {

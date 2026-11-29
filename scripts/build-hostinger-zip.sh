@@ -19,6 +19,7 @@ composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction -
 find vendor -name .git -type d -prune -exec rm -rf {} +
 find storage -type f ! -name .gitignore -delete
 rm -f bootstrap/cache/*.php
+find . -type f | sed 's|^\./||' | sort > release-files.txt && echo release-files.txt >> release-files.txt
 
 cat > READ-ME-FIRST.txt <<'TXT'
 TDS School Management Software - install on schoolapp.thedigitalstrokes.in (Hostinger)

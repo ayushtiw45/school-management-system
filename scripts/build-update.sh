@@ -26,6 +26,9 @@ if [[ $WITH_VENDOR == 1 ]]; then
 fi
 
 # What's new: from resources/data/changelog.json (the same text the website shows). Extra arguments are added after it.
+# list of every file in this release: the server removes old code files that are not in it
+(cd "$WORK" && find . -type f ! -name update.json | sed 's|^\./||' | sort > release-files.txt && echo release-files.txt >> release-files.txt)
+
 NOTES_JSON="$(python3 - "$ROOT/resources/data/changelog.json" "$VERSION" "$@" <<'PY'
 import json, sys
 path, version, extra = sys.argv[1], sys.argv[2], sys.argv[3:]

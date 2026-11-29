@@ -90,6 +90,8 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
     Route::post('/update/apply', [Super\UpdateController::class, 'apply'])->name('update.apply');
     Route::post('/update/cancel', [Super\UpdateController::class, 'cancel'])->name('update.cancel');
     Route::post('/update/{log}/rollback', [Super\UpdateController::class, 'rollback'])->name('update.rollback');
+    Route::post('/maintenance/clear-cache', [Super\UpdateController::class, 'clearCache'])->name('maintenance.cache');
+    Route::post('/maintenance/remove-old-files', [Super\UpdateController::class, 'removeOldFiles'])->name('maintenance.oldfiles');
     Route::get('/backups/{file}', [Super\UpdateController::class, 'download'])->where('file', '[A-Za-z0-9._-]+')->name('backups.download');
 });
 

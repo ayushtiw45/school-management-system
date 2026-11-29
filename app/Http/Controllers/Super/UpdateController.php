@@ -40,7 +40,34 @@ class UpdateController extends Controller
             'logs' => UpdateLog::with('user')->latest('id')->take(20)->get(),
             'backups' => $backups,
             'limits' => ['upload' => ini_get('upload_max_filesize'), 'post' => ini_get('post_max_size')],
+            'obsolete' => ($m = app(\App\Services\Maintenance::class))->obsoleteFiles(),
+            'hasList' => (bool) $m->releaseFiles(),
+            'usage' => $m->usage(),
         ]);
+    }
+
+    /** Clear caches, old logs and leftover temporary files. */
+    public function clearCache(\App\Services\Maintenance $m)
+    {
+        $r = $m->clearCaches();
+
+        return back()->with('success', 'Cache cleared. '.implode(' ', $r['steps']).($r['freed'] > 1024 ? ' Freed '.number_format($r['freed'] / 1048576, 1).' MB.' : ''));
+    }
+
+    /** Remove code files left from earlier versions (a code backup is made first). */
+    public function removeOldFiles(Request $request, \App\Services\Maintenance $m, Updater $updater)
+    {
+        $request->validate(['password' => ['required', 'current_password']], ['password.current_password' => 'Wrong password.']);
+        if (! $m->obsoleteFiles()) {
+            return back()->with('success', 'No old files found. Everything is clean.');
+        }
+        $backup = $updater->backupCode(false);
+        $r = $m->removeObsolete();
+        $m->clearCaches();
+        UpdateLog::create(['action' => 'cleanup', 'from_version' => $updater->currentVersion(), 'to_version' => $updater->currentVersion(), 'status' => 'success',
+            'message' => $r['files'].' old file(s) removed.', 'code_backup' => $backup, 'user_id' => $request->user()->id]);
+
+        return back()->with('success', $r['files'].' old file(s) removed ('.number_format($r['bytes'] / 1024, 1).' KB). A code backup was saved first.');
     }
 
     /** Step 1: upload and check the package (nothing changes yet). */

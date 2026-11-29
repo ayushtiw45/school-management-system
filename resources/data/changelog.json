@@ -2,6 +2,34 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.7.3",
+      "date": "2026-11-29",
+      "title": {
+        "en": "Clean-up tools",
+        "hi": "सफ़ाई के टूल"
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "en": "Every update now removes code files from older versions that the new version no longer uses, and clears the data cache.",
+          "hi": "हर अपडेट अब पुराने वर्ज़न की वे फ़ाइलें हटाता है जिनका नया वर्ज़न इस्तेमाल नहीं करता, और डेटा कैश साफ़ करता है।",
+          "audience": "owner"
+        },
+        {
+          "type": "new",
+          "en": "Owner panel → Software Update → Clean up: \"Clear cache\" (data cache, compiled pages, PHP cache, old logs, unfinished imports, temporary files, expired sessions) and \"Remove old files\" with a list, password and backup first.",
+          "hi": "ओनर पैनल → सॉफ्टवेयर अपडेट → क्लीन अप: \"Clear cache\" (डेटा कैश, कंपाइल पेज, PHP कैश, पुराने लॉग, अधूरे इम्पोर्ट, अस्थायी फ़ाइलें, खत्म सेशन) और \"Remove old files\" — सूची, पासवर्ड और पहले बैकअप के साथ।",
+          "audience": "owner"
+        },
+        {
+          "type": "improved",
+          "en": "School data, uploads, .env, the database and your own files outside the code folders are never touched.",
+          "hi": "स्कूल का डेटा, अपलोड, .env, डेटाबेस और कोड फ़ोल्डर के बाहर की आपकी फ़ाइलें कभी नहीं छुई जातीं।",
+          "audience": "owner"
+        }
+      ]
+    },
+    {
       "version": "1.7.2",
       "date": "2026-11-29",
       "title": {
