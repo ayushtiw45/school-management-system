@@ -2,6 +2,22 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.7.5",
+      "date": "2026-11-29",
+      "title": {
+        "en": "Catalog page content",
+        "hi": "कैटलॉग पेज का कंटेंट"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "The website Catalog page now shows all 10 catalog pages and 13 modules with a scrolling laptop that changes to real software screenshots (split-screen layout, works on phone and PC). Contact number and email come from Owner panel → Settings.",
+          "hi": "वेबसाइट के कैटलॉग पेज पर अब सभी 10 पेज और 13 मॉड्यूल दिखते हैं; स्क्रॉल करने पर लैपटॉप में सॉफ़्टवेयर के असली स्क्रीनशॉट बदलते हैं (फ़ोन और कंप्यूटर दोनों पर)। संपर्क नंबर और ईमेल ओनर पैनल → सेटिंग्स से आते हैं।"
+        }
+      ]
+    },
+    {
       "version": "1.7.4",
       "date": "2026-11-29",
       "title": {
