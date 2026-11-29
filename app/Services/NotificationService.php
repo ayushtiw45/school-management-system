@@ -35,40 +35,87 @@ class NotificationService
             'student' => $student->full_name,
             'class' => $student->class_label,
             'admission_no' => $student->admission_no,
+            'student_id' => $student->student_code ?: $student->admission_no,
             'father' => $student->father_name,
         ];
+    }
+
+    /** Messages not queued in the last calls, and why. */
+    public int $noCredits = 0;
+
+    public int $notSetUp = 0;
+
+    /** A real gateway sends this channel (so the message costs credits). */
+    public static function live(string $channel): bool
+    {
+        return ($channel === 'sms' && Sms::ready()) || (config("services.$channel.driver") === 'http' && config("services.$channel.url"));
     }
 
     /**
      * Queue a message to a student's parent on each channel.
      *
+     * By SMS through Fast2SMS the approved DLT template of $smsType (default: $type) is used, filled with $values.
+     * Every message sent through a real gateway costs SMS credits; without credits it is not sent.
+     *
+     * @param  array<string, string|int|float|null>  $values  template values (amount, student, school, date …)
      * @return int number of messages queued
      */
-    public function toStudent(Student $student, string $type, string $message, ?string $channel = null, ?int $userId = null): int
+    public function toStudent(Student $student, string $type, string $message, ?string $channel = null, ?int $userId = null, array $values = [], ?string $smsType = null): int
     {
         $count = 0;
-        if (! (\App\Support\Tenant::school()?->hasFeature('sms') ?? true)) {
-            return 0; // SMS / WhatsApp gateway messages are not in this package (manual WhatsApp links still work)
-        }
+        $values += $this->studentVars($student) + ['school' => Setting::get('school_name')];
+
         foreach ($this->channels($channel) as $ch) {
             $to = MessageGateway::normalize($student->parent_phone, $ch);
             if (! $to) {
                 continue;
             }
-            $log = NotificationLog::create([
-                'student_id' => $student->id,
-                'channel' => $ch,
-                'type' => $type,
-                'recipient' => $to,
-                'message' => $message,
-                'status' => 'queued',
-                'sent_by' => $userId,
-            ]);
+            $row = ['student_id' => $student->id, 'channel' => $ch, 'type' => $type, 'recipient' => $to, 'message' => $message, 'status' => 'queued', 'sent_by' => $userId];
+
+            if ($ch === 'sms' && Sms::ready()) {
+                $tplType = $smsType ?? $type;
+                if (! Sms::canSend($tplType)) {
+                    $this->notSetUp++;
+                    NotificationLog::create(['status' => 'failed', 'response' => 'SMS for "'.(Sms::TYPES[$tplType] ?? 'this message').'" is not set up yet. Use WhatsApp, or ask The Digital Strokes.'] + $row);
+
+                    continue;
+                }
+                $slots = Sms::slotValues($tplType, $values);
+                $row['message'] = Sms::render($tplType, $slots);
+                $row['sms_vars'] = ['t' => $tplType, 'v' => $slots];
+            }
+
+            if (self::live($ch)) {
+                $credits = Sms::parts($row['message']);
+                if (! Sms::take($student->school_id, $credits)) {
+                    $this->noCredits++;
+                    NotificationLog::create(['status' => 'failed', 'response' => 'No SMS credits left. Buy an SMS pack on Plan & Billing.'] + $row);
+
+                    continue;
+                }
+                $row['credits'] = $credits;
+            }
+
+            $log = NotificationLog::create($row);
             SendNotification::dispatch($log->id)->afterCommit();
             $count++;
         }
 
         return $count;
+    }
+
+    /** Short note for staff after sending, e.g. "3 not sent: no SMS credits left." */
+    public function problems(): ?string
+    {
+        $parts = [];
+        if ($this->noCredits) {
+            $parts[] = "{$this->noCredits} not sent: no SMS credits left (buy an SMS pack on Plan & Billing)";
+        }
+        if ($this->notSetUp) {
+            $parts[] = "{$this->notSetUp} not sent: this SMS is not set up yet";
+        }
+
+        return $parts ? implode('. ', $parts).'.' : null;
     }
 
     public function paymentReceived(Payment $payment): void
@@ -83,7 +130,11 @@ class NotificationService
             'date' => $payment->payment_date->format('d-m-Y'),
             'balance' => number_format($student->totalDue(), 2),
         ]);
-        $this->toStudent($student, 'payment', $msg, null, $payment->received_by);
+        $this->toStudent($student, 'payment', $msg, null, $payment->received_by, [
+            'amount' => (int) round((float) $payment->amount),
+            'receipt' => $payment->receipt_no,
+            'date' => $payment->payment_date->format('d-m-Y'),
+        ]);
     }
 
     public function admissionConfirmed(Student $student): void
@@ -129,7 +180,7 @@ class NotificationService
                 'amount' => number_format($amount, 2),
                 'due_date' => $oldest?->format('d-m-Y'),
             ]);
-            if ($this->toStudent($student, 'fee_due', $msg, $channel, $userId)) {
+            if ($this->toStudent($student, 'fee_due', $msg, $channel, $userId, ['amount' => (int) round($amount), 'due_date' => $oldest?->format('d-m-Y')])) {
                 $reminded++;
             }
         }

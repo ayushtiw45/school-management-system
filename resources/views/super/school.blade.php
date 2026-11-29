@@ -15,6 +15,7 @@
                 <dt class="col-5 fw-normal text-muted">Package</dt><dd class="col-7">{{ $school->planLabel() }}{{ $school->onTrial() && $school->plan ? ' → '.$school->plan->name : '' }}</dd>
                 <dt class="col-5 fw-normal text-muted">Free month till</dt><dd class="col-7">{{ $school->trial_ends_at?->format('d M Y') ?? '—' }}</dd>
                 <dt class="col-5 fw-normal text-muted">Active students</dt><dd class="col-7">{{ $students }}</dd>
+                <dt class="col-5 fw-normal text-muted">SMS credits</dt><dd class="col-7">{{ number_format($school->sms_credits) }} <a href="{{ route('super.sms') }}" class="small">give / remove</a></dd>
                 <dt class="col-5 fw-normal text-muted">Online form</dt><dd class="col-7 text-break"><a href="{{ route('apply', $school) }}" target="_blank">{{ route('apply', $school) }}</a></dd>
             </dl>
         </div>

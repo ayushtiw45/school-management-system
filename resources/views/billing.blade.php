@@ -117,8 +117,10 @@
     </div>
 </div>
 <form method="POST" action="{{ route('billing.paid') }}" id="paidForm" class="d-none">@csrf<input name="razorpay_payment_id"><input name="razorpay_order_id"><input name="razorpay_signature"></form>
-@push('scripts')
+@pushOnce('scripts', 'razorpay-checkout')
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+@endPushOnce
+@push('scripts')
 <script>
 (function () {
     const csrf = document.querySelector('meta[name=csrf-token]').content, box = document.getElementById('checkout');
@@ -164,6 +166,60 @@
 @endpush
 @endif
 
+@if($smsReady)
+<div class="card mb-4" id="sms">
+    <div class="card-header bg-white d-flex align-items-center gap-2"><i class="bi bi-chat-text"></i> SMS credits <span class="text-muted small">— bought separately, not part of any package</span></div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-4 align-items-end mb-3">
+            <div><div class="small text-muted">Credits left</div><div class="fs-3 fw-bold {{ $smsCredits <= 50 ? 'text-danger' : '' }}">{{ number_format($smsCredits) }}</div></div>
+            <div><div class="small text-muted">Used this month</div><div class="fs-5 fw-semibold">{{ number_format($smsUsedMonth) }}</div></div>
+            <div class="small text-muted ms-md-auto" style="max-width:420px">1 credit = 1 SMS (up to 160 characters). Credits never expire. Fee reminders, fee receipts, admission messages and announcements to parents use credits. The WhatsApp button stays free.</div>
+        </div>
+        @if(count($smsPacks))
+        <div class="row g-3">
+            @foreach($smsPacks as $i => $pk)
+                @php($gst = round($pk['price'] * $gstRate / 100, 2))
+                <div class="col-sm-6 col-lg-4">
+                    <div class="border rounded-3 p-3 h-100 d-flex flex-column gap-1">
+                        <div class="fw-bold fs-5">{{ number_format($pk['qty']) }} SMS</div>
+                        <div>₹{{ number_format($pk['price'], 2) }} <span class="small text-muted">+ {{ $gstRate + 0 }}% GST = ₹{{ number_format($pk['price'] + $gst, 2) }}</span></div>
+                        <div class="small text-muted">₹{{ number_format($pk['price'] / $pk['qty'], 2) }} per SMS</div>
+                        @if(auth()->user()->isAdmin() && $ready)
+                            <button type="button" class="btn btn-primary btn-sm mt-auto buy-sms" data-pack="{{ $i }}"><i class="bi bi-cart-plus"></i> Buy</button>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        <div class="alert alert-danger small mt-3 d-none" id="smsErr"></div>
+        @if(! auth()->user()->isAdmin())<div class="small text-muted mt-2">Only the school admin can buy SMS packs.</div>@elseif(! $ready)<div class="small text-muted mt-2">Online payment is not available right now. Please contact us to buy SMS credits.</div>@endif
+        @endif
+    </div>
+</div>
+<form method="POST" action="{{ route('billing.paid') }}" id="smsPaidForm" class="d-none">@csrf<input name="razorpay_payment_id"><input name="razorpay_order_id"><input name="razorpay_signature"></form>
+@pushOnce('scripts', 'razorpay-checkout')
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+@endPushOnce
+@push('scripts')
+<script>
+(function () {
+    const csrf = document.querySelector('meta[name=csrf-token]').content, err = document.getElementById('smsErr'), form = document.getElementById('smsPaidForm');
+    document.querySelectorAll('.buy-sms').forEach(b => b.addEventListener('click', async () => {
+        b.disabled = true; err.classList.add('d-none');
+        const r = await fetch(@json(route('billing.sms-order')), {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf}, body: JSON.stringify({pack: parseInt(b.dataset.pack)})});
+        const d = await r.json();
+        if (!r.ok) { err.textContent = d.message || 'Error'; err.classList.remove('d-none'); b.disabled = false; return; }
+        const rzp = new Razorpay({key: d.key, order_id: d.order_id, amount: d.amount, currency: d.currency, name: d.name, description: d.description, prefill: d.prefill, theme: {color: '#17191C'},
+            handler: function (res) { form.razorpay_payment_id.value = res.razorpay_payment_id; form.razorpay_order_id.value = res.razorpay_order_id; form.razorpay_signature.value = res.razorpay_signature; form.submit(); },
+            modal: {ondismiss: () => { b.disabled = false; }}});
+        rzp.on('payment.failed', e => { err.textContent = e.error.description; err.classList.remove('d-none'); b.disabled = false; });
+        rzp.open();
+    }));
+})();
+</script>
+@endpush
+@endif
+
 @if($payments->count() || $subscriptions->count())
 <div class="card">
     <div class="card-header bg-white">Payment history</div>
@@ -171,7 +227,7 @@
         <thead><tr><th>Date</th><th>Package</th><th>Period</th><th>Amount</th><th>Details</th><th></th></tr></thead>
         <tbody>
         @foreach($payments as $p)
-            <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td>{{ $p->plan->name }} · {{ $p->durationLabel() }}</td><td class="small">{{ $p->period_from->format('d M Y') }} – {{ $p->period_to->format('d M Y') }}</td>
+            <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td>{{ $p->itemLabel() }}</td><td class="small">@if($p->period_from){{ $p->period_from->format('d M Y') }} – {{ $p->period_to->format('d M Y') }}@endif</td>
                 <td>₹{{ number_format($p->amount / 100, 2) }}@if($p->gst_amount)<div class="small text-muted">incl. GST ₹{{ number_format($p->gst_amount / 100, 2) }}</div>@endif @if($p->coupon)<div class="small text-success">coupon {{ $p->coupon->code }}</div>@endif</td><td class="small text-muted">{{ $p->note ?: $p->razorpay_payment_id }}</td>
                 <td>@if($p->invoice_no)<a href="{{ route('billing.invoice', $p) }}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-receipt"></i> Invoice</a>@endif</td></tr>
         @endforeach

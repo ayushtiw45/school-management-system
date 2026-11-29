@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\Services\Billing;
 use App\Services\Plans;
 use App\Services\Razorpay;
+use App\Services\Sms;
 use App\Support\Tenant;
 use Illuminate\Http\Request;
 
@@ -29,6 +30,11 @@ class BillingController extends Controller
             'students' => \App\Models\Student::whereIn('status', ['pending', 'active'])->count(),
             'users' => $school->users()->where('is_active', true)->count(),
             'whatsapp' => preg_replace('/\D/', '', (string) PlatformSetting::get('contact_whatsapp')),
+            'smsReady' => Sms::ready(),
+            'smsPacks' => Sms::packs(),
+            'smsCredits' => Sms::credits($school),
+            'smsUsedMonth' => \App\Models\NotificationLog::where('created_at', '>=', now()->startOfMonth())->where('status', 'sent')->sum('credits'),
+            'gstRate' => Plans::gstRate(),
         ]);
     }
 
@@ -81,6 +87,35 @@ class BillingController extends Controller
         ]);
     }
 
+    /** Razorpay order for an SMS pack. */
+    public function smsOrder(Request $request, Plans $plans, Billing $billing, Razorpay $razorpay)
+    {
+        abort_unless($request->user()->isAdmin(), 403, 'Only the school admin can buy SMS packs.');
+        if (! $billing->ready() || ! Sms::ready()) {
+            return response()->json(['message' => 'SMS packs are not on sale right now. Please contact us.'], 503);
+        }
+        $pack = (int) $request->input('pack');
+        if (! $plans->smsQuote($pack)) {
+            return response()->json(['message' => 'Choose an SMS pack.'], 422);
+        }
+        $school = Tenant::school();
+        try {
+            $p = $plans->smsOrder($school, $pack, $request->user()->id);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'Could not start the payment. Please try again in a minute.'], 502);
+        }
+        $user = $request->user();
+
+        return response()->json([
+            'key' => $razorpay->keyId(), 'order_id' => $p->razorpay_order_id, 'amount' => $p->amount, 'currency' => 'INR',
+            'name' => PlatformSetting::get('company_name'),
+            'description' => 'SMS pack · '.number_format($p->sms_qty).' SMS'.($p->gst_amount ? ' · incl. '.($p->gst_rate + 0).'% GST' : ''),
+            'prefill' => ['name' => $user->name, 'email' => $user->email, 'contact' => $school->phone ?: $user->phone],
+        ]);
+    }
+
     public function verifyOrder(Request $request, Razorpay $razorpay, Plans $plans)
     {
         $data = $request->validate(['razorpay_payment_id' => ['required', 'string'], 'razorpay_order_id' => ['required', 'string'], 'razorpay_signature' => ['required', 'string']]);
@@ -89,6 +124,9 @@ class BillingController extends Controller
             return redirect()->route('billing')->with('error', 'Payment could not be verified. If money was deducted, contact us with your payment ID.');
         }
         $p = $plans->paid($p->razorpay_order_id, $data['razorpay_payment_id']);
+        if ($p->isSmsPack()) {
+            return redirect()->route('billing')->with('success', 'Payment successful! '.number_format($p->sms_qty).' SMS credits added. You now have '.number_format(Sms::credits($p->school_id)).' credits.');
+        }
 
         return redirect()->route('dashboard')->with('success', 'Payment successful! '.$p->plan->name.' package is active till '.$p->period_to->format('d M Y').'.');
     }

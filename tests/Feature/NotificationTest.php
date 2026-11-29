@@ -31,6 +31,7 @@ class NotificationTest extends SchoolTestCase
     {
         config(['services.sms.driver' => 'http', 'services.sms.url' => 'https://sms.example.test/send?to={to}&msg={message}']);
         Http::fake(['sms.example.test/*' => Http::response('OK', 200)]);
+        $this->school->forceFill(['sms_credits' => 10])->save();
 
         $this->admit();
 
@@ -43,13 +44,16 @@ class NotificationTest extends SchoolTestCase
     {
         config(['services.sms.driver' => 'http', 'services.sms.url' => 'https://sms.example.test/send?to={to}&msg={message}']);
         Http::fakeSequence('sms.example.test/*')->push('error', 500)->push('ok', 200);
+        $this->school->forceFill(['sms_credits' => 10])->save();
 
         $this->admit();
         $log = NotificationLog::first();
         $this->assertSame('failed', $log->status);
+        $this->assertSame(10, $this->school->fresh()->sms_credits); // credit given back
 
         $this->actingAs($this->user('accountant'))->post(route('notifications.retry', $log))->assertRedirect();
         $this->assertSame('sent', $log->fresh()->status);
+        $this->assertSame(9, $this->school->fresh()->sms_credits);
     }
 
     public function test_switching_off_payment_messages(): void

@@ -137,11 +137,11 @@ class PackageTest extends SchoolTestCase
         $this->get(route('super.schools.show', $s))->assertOk()->assertSee('Give a package');
 
         // owner edits a package
-        $this->put(route('super.plans.update', $this->plan('basic')), ['name' => 'Starter', 'price_monthly' => 499, 'price_yearly' => 4999, 'max_students' => 200, 'max_users' => 2, 'features' => ['sms'], 'is_active' => 1])
+        $this->put(route('super.plans.update', $this->plan('basic')), ['name' => 'Starter', 'price_monthly' => 499, 'price_yearly' => 4999, 'max_students' => 200, 'max_users' => 2, 'features' => ['branding'], 'is_active' => 1])
             ->assertSessionHas('success');
         $b = $this->plan('basic');
         $this->assertSame('Starter', $b->name);
-        $this->assertTrue($b->has('sms'));
+        $this->assertTrue($b->has('branding'));
         $this->get(route('super.plans'))->assertOk()->assertSee('Starter');
     }
 

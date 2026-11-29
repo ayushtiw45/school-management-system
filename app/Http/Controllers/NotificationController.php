@@ -8,6 +8,8 @@ use App\Models\SchoolClass;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Services\NotificationService;
+use App\Services\Sms;
+use App\Support\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -28,14 +30,35 @@ class NotificationController extends Controller
         return view('notifications.index', [
             'logs' => $logs,
             'counts' => $counts,
-            'gateway' => ['sms' => config('services.sms.driver'), 'whatsapp' => config('services.whatsapp.driver')],
+            'gateway' => self::gateway(),
         ]);
+    }
+
+    /** What the screens need to know about sending. */
+    public static function gateway(): array
+    {
+        return [
+            'sms' => NotificationService::live('sms') ? 'http' : config('services.sms.driver'),
+            'whatsapp' => config('services.whatsapp.driver'),
+            'fast2sms' => Sms::ready(),
+            'credits' => Tenant::id() ? Sms::credits(Tenant::id()) : 0,
+        ];
     }
 
     public function retry(NotificationLog $log)
     {
         abort_unless(in_array($log->status, ['failed', 'logged'], true), 422);
-        $log->update(['status' => 'queued', 'response' => null]);
+        $credits = 0;
+        if ($log->channel === 'sms' && Sms::ready() && ! $log->sms_vars) {
+            return back()->with('error', 'This old message cannot go by SMS. Send it again from the Pending Fees or Announcement screen.');
+        }
+        if (NotificationService::live($log->channel) && $log->credits === 0) {
+            $credits = Sms::parts($log->message);
+            if (! Sms::take(Tenant::id(), $credits)) {
+                return back()->with('error', 'No SMS credits left. Buy an SMS pack on Plan & Billing.');
+            }
+        }
+        $log->update(['status' => 'queued', 'response' => null] + ($credits ? ['credits' => $credits] : []));
         SendNotification::dispatch($log->id);
 
         return back()->with('success', 'Message queued again.');
@@ -44,17 +67,34 @@ class NotificationController extends Controller
     /** Announcement to all / a class / a section. */
     public function announceForm()
     {
-        return view('notifications.announce', ['classes' => SchoolClass::ordered()->with('sections')->get()]);
+        return view('notifications.announce', [
+            'classes' => SchoolClass::ordered()->with('sections')->get(),
+            'gateway' => self::gateway(),
+            'smsTypes' => Sms::announcementTypes(),
+            'templates' => Sms::templates(),
+        ]);
     }
 
     public function announce(Request $request, NotificationService $notifier)
     {
+        $kinds = array_merge(['custom'], Sms::ANNOUNCEMENTS);
         $data = $request->validate([
-            'class_id' => ['nullable', \App\Support\Tenant::exists('school_classes')],
-            'section_id' => ['nullable', \App\Support\Tenant::exists('sections')->where('school_class_id', $request->class_id)],
+            'class_id' => ['nullable', Tenant::exists('school_classes')],
+            'section_id' => ['nullable', Tenant::exists('sections')->where('school_class_id', $request->class_id)],
             'channel' => ['required', Rule::in(['sms', 'whatsapp', 'both'])],
-            'message' => ['required', 'string', 'max:1000'],
-        ]);
+            'kind' => ['nullable', Rule::in($kinds)],
+            'message' => ['required_if:kind,custom', 'nullable', 'string', 'max:1000'],
+            'date' => ['required_if:kind,holiday,ptm,exam', 'nullable', 'date'],
+            'reason' => ['required_if:kind,holiday', 'nullable', 'string', 'max:30'],
+            'time' => ['required_if:kind,ptm', 'nullable', 'string', 'max:20'],
+            'exam' => ['required_if:kind,exam', 'nullable', 'string', 'max:30'],
+        ], ['message.required_if' => 'Write the message.', 'date.required_if' => 'Choose the date.', 'reason.required_if' => 'Write the reason (e.g. Diwali).',
+            'time.required_if' => 'Write the time (e.g. 10:00 AM).', 'exam.required_if' => 'Write the exam name (e.g. Half Yearly).']);
+        $kind = $data['kind'] ?? 'custom';
+
+        if ($kind === 'custom' && $data['channel'] !== 'whatsapp' && Sms::ready()) {
+            return back()->withInput()->withErrors(['kind' => 'By SMS only approved formats can be sent (holiday, PTM, exam). Choose one, or send your own text by WhatsApp.']);
+        }
 
         $students = Student::with(['schoolClass', 'section'])->where('status', 'active')
             ->when($data['class_id'] ?? null, fn ($q, $id) => $q->where('school_class_id', $id))
@@ -63,14 +103,22 @@ class NotificationController extends Controller
             // one message per parent mobile (siblings share a number)
             ->unique(fn ($s) => preg_replace('/\D/', '', (string) $s->parent_phone));
 
+        $values = [
+            'date' => ! empty($data['date']) ? \Carbon\Carbon::parse($data['date'])->format('d-m-Y') : null,
+            'reason' => $data['reason'] ?? null, 'time' => $data['time'] ?? null, 'exam' => $data['exam'] ?? null,
+        ];
         $queued = 0;
         foreach ($students as $s) {
-            $msg = $notifier->render($data['message'], $notifier->studentVars($s));
-            $queued += $notifier->toStudent($s, 'announcement', $msg, $data['channel'], $request->user()->id);
+            $vars = $notifier->studentVars($s) + ['school' => Setting::get('school_name')] + array_filter($values);
+            $msg = $kind === 'custom'
+                ? $notifier->render($data['message'], $notifier->studentVars($s))
+                : Sms::render($kind, Sms::slotValues($kind, $vars));
+            $queued += $notifier->toStudent($s, 'announcement', $msg, $data['channel'], $request->user()->id, $vars, $kind === 'custom' ? null : $kind);
         }
 
         return redirect()->route('notifications.index', ['type' => 'announcement'])
-            ->with('success', "Announcement queued: {$queued} message(s) to {$students->count()} parent(s).");
+            ->with('success', "Announcement queued: {$queued} message(s) to {$students->count()} parent(s).")
+            ->with('error', $notifier->problems());
     }
 
     /** Fee-due reminders from the Pending Fees screen. */
@@ -95,7 +143,7 @@ class NotificationController extends Controller
 
         $count = $notifier->feeDueReminders($students, $upto, $data['channel'], $request->user()->id);
 
-        return back()->with('success', "Fee reminders queued for {$count} student(s).");
+        return back()->with('success', "Fee reminders queued for {$count} student(s).")->with('error', $notifier->problems());
     }
 
     public function settings()
@@ -104,7 +152,7 @@ class NotificationController extends Controller
 
         return view('notifications.settings', [
             'settings' => collect($keys)->mapWithKeys(fn ($k) => [$k => Setting::get($k)]),
-            'gateway' => ['sms' => config('services.sms.driver'), 'whatsapp' => config('services.whatsapp.driver')],
+            'gateway' => self::gateway(),
         ]);
     }
 

@@ -75,7 +75,7 @@ class Billing
         if ($c->school_id && $c->school_id !== $school->id) {
             $fail('This coupon is not for your school.');
         }
-        if ($c->new_schools_only && ($school->planPayments()->where('status', 'paid')->where('amount', '>', 0)->exists()
+        if ($c->new_schools_only && ($school->planPayments()->where('status', 'paid')->whereNull('sms_qty')->where('amount', '>', 0)->exists()
             || $school->subscriptions()->where('paid_count', '>', 0)->exists())) {
             $fail('This coupon is only for new schools.');
         }

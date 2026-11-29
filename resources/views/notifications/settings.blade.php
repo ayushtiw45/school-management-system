@@ -26,6 +26,7 @@
     </div>
     <div class="card-header border-top">Message templates</div>
     <div class="card-body row g-3">
+        @if($gateway['fast2sms'] ?? false)<div class="col-12"><div class="alert alert-info small mb-0">SMS use the formats approved by the telecom operators (DLT), so these texts are used only for WhatsApp messages. The SMS text is shown in the Message Log.</div></div>@endif
         <div class="col-12 small text-muted">Placeholders: {student} {class} {admission_no} {father} {school} · Fee due: {amount} {due_date} · Payment: {amount} {receipt} {date} {balance}</div>
         <div class="col-12"><label class="form-label">Fee due reminder</label><textarea name="tpl_fee_due" rows="2" class="form-control">{{ $settings['tpl_fee_due'] }}</textarea></div>
         <div class="col-12"><label class="form-label">Payment confirmation</label><textarea name="tpl_payment" rows="2" class="form-control">{{ $settings['tpl_payment'] }}</textarea></div>

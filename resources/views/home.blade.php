@@ -183,6 +183,7 @@
             </div></div>
             @endforeach
         </div>
+        <p class="text-center text-muted small mt-4 mb-0"><i class="bi bi-chat-text"></i> {{ __('SMS to parents: buy SMS packs separately, any package. The WhatsApp reminder button is free in every package.') }}</p>
     </div>
 </section>
 

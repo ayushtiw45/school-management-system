@@ -84,6 +84,11 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
     Route::put('/coupons/{coupon}', [Super\CouponController::class, 'update'])->name('coupons.update');
     Route::post('/coupons/{coupon}/toggle', [Super\CouponController::class, 'toggle'])->name('coupons.toggle');
     Route::delete('/coupons/{coupon}', [Super\CouponController::class, 'destroy'])->name('coupons.destroy');
+    Route::get('/sms', [Super\SmsController::class, 'index'])->name('sms');
+    Route::put('/sms', [Super\SmsController::class, 'update'])->name('sms.update');
+    Route::post('/sms/test', [Super\SmsController::class, 'test'])->middleware('throttle:10,1')->name('sms.test');
+    Route::post('/sms/balance', [Super\SmsController::class, 'balance'])->middleware('throttle:20,1')->name('sms.balance');
+    Route::post('/sms/give', [Super\SmsController::class, 'give'])->name('sms.give');
     Route::get('/settings', [Super\SettingController::class, 'edit'])->name('settings');
     Route::put('/settings', [Super\SettingController::class, 'update'])->name('settings.update');
     Route::get('/update', [Super\UpdateController::class, 'index'])->name('update');
@@ -102,6 +107,7 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
     Route::get('/billing', [BillingController::class, 'show'])->name('billing');
     Route::post('/billing/quote', [BillingController::class, 'quote'])->middleware('throttle:60,1')->name('billing.quote');
     Route::post('/billing/order', [BillingController::class, 'order'])->middleware('throttle:10,1')->name('billing.order');
+    Route::post('/billing/sms-order', [BillingController::class, 'smsOrder'])->middleware('throttle:10,1')->name('billing.sms-order');
     Route::post('/billing/paid', [BillingController::class, 'verifyOrder'])->name('billing.paid');
     Route::get('/billing/invoice/{payment}', [BillingController::class, 'invoice'])->name('billing.invoice');
     Route::post('/billing/{subscription}/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');

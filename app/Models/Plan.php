@@ -14,14 +14,13 @@ class Plan extends Model
         'transport' => 'Transport: buses, routes, fuel, maintenance & profit',
         'all_roles' => 'Principal & reception logins',
         'all_reports' => 'All reports in Excel & PDF',
-        'sms' => 'SMS / WhatsApp messages through your gateway',
         'branding' => 'Your school name & logo (no TDS branding)',
         'priority_support' => 'Priority support on WhatsApp & call',
     ];
 
     /** Shown in every package. */
     public const CORE = ['Admissions & online admission form', 'Student records, ID cards, promotion, TC', 'Fee structure, fee collection & receipts',
-        'Pending fees & free WhatsApp reminders', 'Expenses', 'Fee collection reports', 'Excel import & export'];
+        'Pending fees & free WhatsApp reminders', 'SMS to parents with SMS packs (bought separately)', 'Expenses', 'Fee collection reports', 'Excel import & export'];
 
     public const DURATIONS = [1 => '1 month', 3 => '3 months', 6 => '6 months', 12 => '1 year'];
 

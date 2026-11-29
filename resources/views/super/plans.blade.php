@@ -38,7 +38,7 @@
         <thead><tr><th>Date</th><th>Invoice</th><th>School</th><th>Package</th><th>Period</th><th class="text-end">Price</th><th class="text-end">GST</th><th class="text-end">Total</th><th>Details</th></tr></thead>
         <tbody>
         @forelse($payments as $p)
-            <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td class="small">@if($p->invoice_no)<a href="{{ route('super.invoice', $p) }}" target="_blank">{{ $p->invoice_no }}</a>@endif</td><td><a href="{{ route('super.schools.show', $p->school) }}">{{ $p->school->name }}</a></td><td>{{ $p->plan->name }} · {{ $p->durationLabel() }}</td>
+            <tr><td>{{ $p->paid_at->format('d M Y') }}</td><td class="small">@if($p->invoice_no)<a href="{{ route('super.invoice', $p) }}" target="_blank">{{ $p->invoice_no }}</a>@endif</td><td><a href="{{ route('super.schools.show', $p->school) }}">{{ $p->school->name }}</a></td><td>{{ $p->itemLabel() }}</td>
                 <td class="small">{{ $p->period_from->format('d M Y') }} – {{ $p->period_to->format('d M Y') }}</td><td class="text-end">{{ number_format($p->base_amount / 100, 2) }}@if($p->coupon)<div class="small text-success">{{ $p->coupon->code }}</div>@endif</td>
                 <td class="text-end">{{ $p->gst_amount ? number_format($p->gst_amount / 100, 2) : '—' }}</td><td class="text-end">₹{{ number_format($p->amount / 100, 2) }}</td>
                 <td class="small text-muted">{{ $p->note ?: $p->razorpay_payment_id }}</td></tr>

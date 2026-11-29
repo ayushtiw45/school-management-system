@@ -49,7 +49,11 @@
     <table class="table table-bordered table-sm">
         <thead class="table-light"><tr><th>Description</th><th>SAC</th><th class="text-end">Amount (₹)</th></tr></thead>
         <tbody>
+            @if($p->isSmsPack())
+            <tr><td><strong>SMS pack</strong> — {{ number_format($p->sms_qty) }} SMS credits for parent messages<br><span class="small text-muted">1 credit = 1 SMS of up to 160 characters · credits do not expire</span></td>
+            @else
             <tr><td><strong>{{ $p->plan->name }} package</strong> — school management software subscription<br><span class="small text-muted">{{ $p->durationLabel() }} · {{ $p->period_from?->format('d M Y') }} to {{ $p->period_to?->format('d M Y') }}</span></td>
+            @endif
                 <td>{{ $S::get('sac_code') }}</td><td class="text-end">{{ number_format($p->list_amount / 100, 2) }}</td></tr>
             @if($p->list_amount > $p->base_amount)<tr><td>Discount{{ $p->coupon ? ' (coupon '.$p->coupon->code.')' : '' }}</td><td></td><td class="text-end">- {{ number_format(($p->list_amount - $p->base_amount) / 100, 2) }}</td></tr>@endif
             <tr><th colspan="2" class="text-end">Taxable value</th><th class="text-end">{{ number_format($p->base_amount / 100, 2) }}</th></tr>

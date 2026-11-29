@@ -88,6 +88,47 @@ class Plans
         return $payment;
     }
 
+    /** Price of an SMS pack (pack index from Sms::packs()). */
+    public function smsQuote(int $pack): ?array
+    {
+        $p = Sms::packs()[$pack] ?? null;
+        if (! $p) {
+            return null;
+        }
+        $base = (int) round($p['price'] * 100);
+        $gst = self::gst($base);
+
+        return ['qty' => $p['qty'], 'base' => $base, 'gst' => $gst, 'gst_rate' => self::gstRate(), 'amount' => $base + $gst];
+    }
+
+    public function smsOrder(School $school, int $pack, ?int $userId): PlanPayment
+    {
+        $q = $this->smsQuote($pack);
+        abort_unless($q, 422, 'Choose an SMS pack.');
+        $payment = PlanPayment::create(['school_id' => $school->id, 'plan_id' => null, 'months' => 0, 'sms_qty' => $q['qty'], 'list_amount' => $q['base'], 'amount' => $q['amount'],
+            'base_amount' => $q['base'], 'gst_rate' => $q['gst_rate'], 'gst_amount' => $q['gst'], 'user_id' => $userId,
+            'buyer_gstin' => $school->gstin, 'buyer_state' => $school->state ?: $school->setting('school_state')]);
+        $order = $this->razorpay->createOrder($q['amount'], 'school-'.$school->id.'-sms-'.$payment->id,
+            ['school_id' => (string) $school->id, 'school' => mb_substr($school->name, 0, 200), 'sms_pack' => (string) $q['qty']]);
+        $payment->update(['razorpay_order_id' => $order['id']]);
+
+        return $payment;
+    }
+
+    /** Owner adds (or removes, with a negative number) SMS credits by hand. */
+    public function giveSms(School $school, int $qty, string $note, ?int $userId): PlanPayment
+    {
+        return DB::transaction(function () use ($school, $qty, $note, $userId) {
+            $p = PlanPayment::create(['school_id' => $school->id, 'plan_id' => null, 'months' => 0, 'sms_qty' => abs($qty), 'list_amount' => 0, 'amount' => 0, 'base_amount' => 0,
+                'note' => mb_substr(($qty < 0 ? 'Removed by owner: ' : '').$note, 0, 200), 'user_id' => $userId, 'status' => 'paid', 'paid_at' => now()]);
+            $qty < 0
+                ? DB::table('schools')->where('id', $school->id)->update(['sms_credits' => DB::raw('CASE WHEN sms_credits > '.abs($qty).' THEN sms_credits - '.abs($qty).' ELSE 0 END')])
+                : Sms::refund($school, $qty);
+
+            return $p;
+        });
+    }
+
     /** Payment confirmed: add the package period. Safe to call twice (browser + webhook). */
     public function paid(string $orderId, ?string $paymentId): ?PlanPayment
     {
@@ -114,6 +155,16 @@ class Plans
 
     private function activate(PlanPayment $p, ?string $paymentId): PlanPayment
     {
+        if ($p->isSmsPack()) {
+            $p->fill(['status' => 'paid', 'razorpay_payment_id' => $paymentId, 'paid_at' => now()])->save();
+            if ($p->amount > 0 && ! $p->invoice_no) {
+                $p->update(['invoice_no' => self::nextInvoiceNo()]);
+            }
+            Sms::refund($p->school_id, (int) $p->sms_qty); // adds the credits
+
+            return $p;
+        }
+
         $school = School::whereKey($p->school_id)->lockForUpdate()->first();
         [$from, $to] = $this->period($school, $p->plan, $p->months, (int) $p->extra_days);
         $p->fill(['status' => 'paid', 'razorpay_payment_id' => $paymentId, 'paid_at' => now(), 'period_from' => $from, 'period_to' => $to])->save();

@@ -17,7 +17,12 @@ class NotificationLog extends Model
         'announcement' => 'Announcement',
     ];
 
-    protected $fillable = ['school_id', 'student_id', 'channel', 'type', 'recipient', 'message', 'status', 'response', 'sent_by'];
+    protected $fillable = ['school_id', 'student_id', 'channel', 'type', 'recipient', 'message', 'status', 'response', 'sent_by', 'sms_vars', 'credits'];
+
+    protected function casts(): array
+    {
+        return ['sms_vars' => 'array', 'credits' => 'integer'];
+    }
 
     public function student(): BelongsTo
     {

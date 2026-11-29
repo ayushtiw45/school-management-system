@@ -2,6 +2,47 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.8.0",
+      "date": "2026-11-29",
+      "title": {
+        "en": "SMS to parents with SMS packs",
+        "hi": "SMS पैक के साथ अभिभावकों को SMS"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "SMS to parents: fee reminders, fee receipts, admission confirmation and announcements go by SMS in formats approved by the telecom operators (DLT).",
+          "hi": "अभिभावकों को SMS: फ़ीस रिमाइंडर, फ़ीस रसीद, प्रवेश की पुष्टि और घोषणाएँ अब टेलीकॉम ऑपरेटर (DLT) से मंज़ूर फ़ॉर्मेट में SMS से जाती हैं।"
+        },
+        {
+          "type": "new",
+          "en": "SMS packs: buy SMS credits on Plan & Billing (500, 1,000 or 5,000 SMS) with a GST invoice. 1 credit = 1 SMS, credits never expire, and a failed SMS gives its credit back.",
+          "hi": "SMS पैक: प्लान और बिलिंग पेज से SMS क्रेडिट खरीदें (500, 1,000 या 5,000 SMS), GST बिल के साथ। 1 क्रेडिट = 1 SMS, क्रेडिट कभी ख़त्म नहीं होते, और फ़ेल हुए SMS का क्रेडिट वापस मिल जाता है।"
+        },
+        {
+          "type": "improved",
+          "en": "Announcements: ready formats for Holiday, Parent-Teacher Meeting and Exam with a preview of the exact SMS. Your own text can still go by WhatsApp.",
+          "hi": "घोषणाएँ: छुट्टी, पैरेंट-टीचर मीटिंग और परीक्षा के लिए तैयार फ़ॉर्मेट, SMS का पूरा प्रीव्यू भी दिखता है। अपना लिखा मैसेज WhatsApp से भेज सकते हैं।"
+        },
+        {
+          "type": "improved",
+          "en": "Message Log shows SMS credits left with a \"Buy SMS pack\" button.",
+          "hi": "मैसेज लॉग में बचे हुए SMS क्रेडिट और \"SMS पैक खरीदें\" बटन दिखता है।"
+        },
+        {
+          "type": "improved",
+          "en": "SMS is now bought separately and is no longer part of any package. The WhatsApp reminder button stays free in every package.",
+          "hi": "SMS अब अलग से खरीदे जाते हैं, किसी पैकेज में शामिल नहीं हैं। WhatsApp रिमाइंडर बटन हर पैकेज में मुफ़्त रहेगा।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Owner panel → SMS: Fast2SMS API key, sender ID, approved templates with Message IDs, SMS pack prices, test SMS, Fast2SMS balance, give or remove credits, and usage of every school.",
+          "hi": "ओनर पैनल → SMS: Fast2SMS API key, सेंडर ID, Message ID के साथ मंज़ूर टेम्पलेट, SMS पैक के दाम, टेस्ट SMS, Fast2SMS बैलेंस, क्रेडिट देना/हटाना और हर स्कूल का हिसाब।"
+        }
+      ]
+    },
+    {
       "version": "1.7.5",
       "date": "2026-11-29",
       "title": {
