@@ -2,15 +2,22 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Student extends Model
 {
-    use BelongsToSchool;
+    use Audited, BelongsToSchool;
+
+    public function auditLabel(): string
+    {
+        return $this->full_name.' ('.($this->student_code ?: $this->admission_no).')';
+    }
 
     public const STATUSES = [
         'pending' => 'Pending (fee not paid)',
@@ -96,7 +103,7 @@ class Student extends Model
         });
     }
 
-    public function enquiry(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function enquiry(): HasOne
     {
         return $this->hasOne(Enquiry::class);
     }

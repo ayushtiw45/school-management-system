@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,9 +11,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StudentFee extends Model
 {
-    use BelongsToSchool;
+    use Audited, BelongsToSchool;
 
-    protected $fillable = ['school_id', 
+    public function auditLabel(): string
+    {
+        return ($this->title ?: 'Fee').($this->student ? ' · '.$this->student->full_name : '');
+    }
+
+    protected $fillable = ['school_id',
         'student_id', 'academic_session_id', 'fee_head_id', 'title', 'due_date',
         'amount', 'discount', 'fine', 'paid', 'status', 'transport_route_id',
     ];

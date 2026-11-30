@@ -2,15 +2,21 @@
 
 namespace App\Models\Hr;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToSchool;
+use App\Models\Section;
+/** A teacher or non-teaching staff member. */
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** A teacher or non-teaching staff member. */
 class Employee extends Model
 {
-    use BelongsToSchool;
+    use Audited, BelongsToSchool;
+
+    public function auditLabel(): string
+    {
+        return 'Staff '.$this->name.($this->employee_id ? ' ('.$this->employee_id.')' : '');
+    }
 
     public const TYPES = ['teaching' => 'Teaching', 'non_teaching' => 'Non-teaching'];
 
@@ -108,6 +114,6 @@ class Employee extends Model
 
     public function classTeacherOf(): HasMany
     {
-        return $this->hasMany(\App\Models\Section::class, 'class_teacher_id');
+        return $this->hasMany(Section::class, 'class_teacher_id');
     }
 }

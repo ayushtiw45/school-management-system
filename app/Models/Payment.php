@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Payment extends Model
 {
-    use BelongsToSchool;
+    use Audited, BelongsToSchool;
+
+    /** @var array<int, string> */
+    protected array $auditEvents = ['created', 'updated', 'deleted'];
+
+    public function auditLabel(): string
+    {
+        return 'Receipt '.$this->receipt_no.' · ₹'.number_format((float) $this->amount, 2).($this->student ? ' · '.$this->student->full_name : '');
+    }
 
     public const METHODS = [
         'cash' => 'Cash',
@@ -22,7 +31,7 @@ class Payment extends Model
     /** set by FeeService::collect when this payment confirmed a pending admission */
     public bool $confirmedAdmission = false;
 
-    protected $fillable = ['school_id', 
+    protected $fillable = ['school_id',
         'receipt_no', 'student_id', 'payment_date', 'amount', 'method', 'reference_no',
         'bank_name', 'cheque_date', 'remarks', 'received_by',
     ];

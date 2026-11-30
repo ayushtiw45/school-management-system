@@ -160,6 +160,7 @@
         @endif
         @if($u->hasRole('admin', 'principal'))
             <a class="nav-link {{ request()->routeIs('data.*') ? 'active' : '' }}" href="{{ route('data.index') }}"><i class="bi bi-arrow-down-up"></i>Import & Export</a>
+            <a class="nav-link {{ request()->routeIs('activity.*') ? 'active' : '' }}" href="{{ route('activity.index') }}"><i class="bi bi-clock-history"></i>Activity Log</a>
         @endif
         <div class="nav-head">Plan</div>
         <a class="nav-link billing-link {{ request()->routeIs('billing') ? 'active' : '' }}" href="{{ route('billing') }}"><i class="bi bi-credit-card"></i>Plan & Billing</a>

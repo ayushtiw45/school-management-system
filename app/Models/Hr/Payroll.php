@@ -2,14 +2,20 @@
 
 namespace App\Models\Hr;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToSchool;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Payroll extends Model
 {
-    use BelongsToSchool;
+    use Audited, BelongsToSchool;
+
+    public function auditLabel(): string
+    {
+        return 'Salary '.$this->month.' · '.($this->employee?->name ?? 'staff #'.$this->employee_id);
+    }
 
     protected $guarded = ['id'];
 
@@ -20,7 +26,7 @@ class Payroll extends Model
 
     public function monthLabel(): string
     {
-        return \Carbon\Carbon::createFromFormat('Y-m-d', $this->month.'-01')->format('F Y');
+        return Carbon::createFromFormat('Y-m-d', $this->month.'-01')->format('F Y');
     }
 
     /** Work out gross, deductions and net from the line amounts. */

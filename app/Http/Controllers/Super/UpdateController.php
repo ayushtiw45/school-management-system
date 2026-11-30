@@ -93,6 +93,78 @@ class UpdateController extends Controller
         return redirect()->route('super.update')->with('success', "Package checked: version {$m['version']} with {$m['files']} files. Review below and click Update now.");
     }
 
+    /**
+     * Step 1 in small parts (1 MB each) so any server upload limit works. The browser sends part 0 with the password,
+     * then the other parts; after the last part the file is put together and checked.
+     */
+    public function uploadChunk(Request $request, Updater $updater)
+    {
+        $data = $request->validate([
+            'token' => ['required', 'regex:/^[a-f0-9]{32}$/'],
+            'index' => ['required', 'integer', 'min:0'],
+            'total' => ['required', 'integer', 'min:1', 'max:300'],
+            'chunk' => ['required', 'file', 'max:2048'],
+        ], ['chunk.uploaded' => 'A part of the file could not be uploaded. Please try again.']);
+        $index = (int) $data['index'];
+        $total = (int) $data['total'];
+        abort_if($index >= $total, 422);
+
+        if ($index === 0) {
+            $request->validate(['password' => ['required', 'current_password']], ['password.current_password' => 'Wrong password.']);
+            $request->session()->put('update_upload_token', $data['token']);
+        } elseif ($request->session()->get('update_upload_token') !== $data['token']) {
+            return response()->json(['message' => 'Upload expired. Please choose the file again.'], 422);
+        }
+
+        $dir = dirname($this->pendingPath()).'/chunks/'.$data['token'];
+        if (! is_dir($dir)) {
+            mkdir($dir, 0700, true);
+        }
+        $request->file('chunk')->move($dir, (string) $index);
+
+        if ($index < $total - 1) {
+            return response()->json(['ok' => true]);
+        }
+
+        // last part: put the file together
+        $out = fopen($this->pendingPath(), 'wb');
+        for ($i = 0; $i < $total; $i++) {
+            $part = $dir.'/'.$i;
+            if (! is_file($part)) {
+                fclose($out);
+                @unlink($this->pendingPath());
+                $this->removeDir($dir);
+
+                return response()->json(['message' => 'A part of the file is missing. Please try again.'], 422);
+            }
+            $in = fopen($part, 'rb');
+            stream_copy_to_stream($in, $out);
+            fclose($in);
+        }
+        fclose($out);
+        $this->removeDir($dir);
+        $request->session()->forget('update_upload_token');
+
+        try {
+            $m = $updater->inspect($this->pendingPath());
+        } catch (\Throwable $e) {
+            @unlink($this->pendingPath());
+
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+        $request->session()->flash('success', "Package checked: version {$m['version']} with {$m['files']} files. Review below and click Update now.");
+
+        return response()->json(['done' => true, 'redirect' => route('super.update')]);
+    }
+
+    private function removeDir(string $dir): void
+    {
+        foreach (glob($dir.'/*') ?: [] as $f) {
+            @unlink($f);
+        }
+        @rmdir($dir);
+    }
+
     /** Step 2: apply the checked package. */
     public function apply(Request $request, Updater $updater)
     {

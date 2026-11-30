@@ -91,8 +91,12 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
     Route::post('/sms/give', [Super\SmsController::class, 'give'])->name('sms.give');
     Route::get('/settings', [Super\SettingController::class, 'edit'])->name('settings');
     Route::put('/settings', [Super\SettingController::class, 'update'])->name('settings.update');
+    Route::get('/health', [Super\HealthController::class, 'index'])->name('health');
+    Route::post('/health/backup', [Super\HealthController::class, 'backupNow'])->middleware('throttle:5,1')->name('health.backup');
+    Route::get('/activity', [Super\ActivityController::class, 'index'])->name('activity');
     Route::get('/update', [Super\UpdateController::class, 'index'])->name('update');
     Route::post('/update/upload', [Super\UpdateController::class, 'upload'])->middleware('throttle:10,1')->name('update.upload');
+    Route::post('/update/upload-chunk', [Super\UpdateController::class, 'uploadChunk'])->middleware('throttle:400,1')->name('update.chunk');
     Route::post('/update/apply', [Super\UpdateController::class, 'apply'])->name('update.apply');
     Route::post('/update/cancel', [Super\UpdateController::class, 'cancel'])->name('update.cancel');
     Route::post('/update/{log}/rollback', [Super\UpdateController::class, 'rollback'])->name('update.rollback');
@@ -326,6 +330,9 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::get('/salaries/{salary}/slip', [T\SalaryController::class, 'slip'])->name('salaries.slip');
         Route::delete('/salaries/{salary}', [T\SalaryController::class, 'destroy'])->name('salaries.destroy');
     });
+
+    // Who changed what
+    Route::middleware('role:admin,principal')->get('/activity', [\App\Http\Controllers\ActivityController::class, 'index'])->name('activity.index');
 
     // Admin only
     Route::middleware('role:admin')->group(function () {

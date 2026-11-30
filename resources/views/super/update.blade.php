@@ -31,13 +31,49 @@
             <div class="card p-4 mb-3">
                 <h2 class="h6 fw-bold">Upload an update file</h2>
                 <p class="small text-muted">Choose the <code>tds-update-x.y.z.zip</code> file you received, enter your password and click Check. Nothing changes until you confirm on the next step.</p>
-                <form method="POST" action="{{ route('super.update.upload') }}" enctype="multipart/form-data" class="row g-2">
+                <form method="POST" action="{{ route('super.update.upload') }}" enctype="multipart/form-data" class="row g-2" id="upForm">
                     @csrf
                     <div class="col-12"><input type="file" name="package" accept=".zip" class="form-control" required></div>
                     <div class="col-12"><input type="password" name="password" class="form-control" placeholder="Your owner password" required autocomplete="current-password"></div>
                     <div class="col-12"><button class="btn btn-navy w-100"><i class="bi bi-shield-check"></i> Upload & check</button></div>
+                    <div class="col-12"><div class="progress d-none" id="upProgress" style="height:8px"><div class="progress-bar" style="width:0;background:#FF4B32"></div></div></div>
+                    <div class="col-12"><div class="alert alert-danger small d-none mb-0" id="upErr"></div></div>
                 </form>
-                <p class="small text-muted mt-3 mb-0">Server upload limit: {{ $limits['upload'] }} (post {{ $limits['post'] }}). If a file is bigger, raise <code>upload_max_filesize</code> and <code>post_max_size</code> in hPanel → PHP Configuration → PHP options.</p>
+                <p class="small text-muted mt-3 mb-0">The file is sent in small parts, so it works whatever the server's upload limit ({{ $limits['upload'] }}) is.</p>
+                @push('scripts')
+                <script>
+                (function () {
+                    const f = document.getElementById('upForm');
+                    if (!f || !window.fetch || !window.crypto || !crypto.getRandomValues) return;
+                    f.addEventListener('submit', async e => {
+                        const file = f.package.files[0];
+                        if (!file) return;
+                        e.preventDefault();
+                        const btn = f.querySelector('button'), bar = document.querySelector('#upProgress .progress-bar'), err = document.getElementById('upErr');
+                        const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+                        const size = 1024 * 1024, total = Math.max(1, Math.ceil(file.size / size));
+                        btn.disabled = true; err.classList.add('d-none'); document.getElementById('upProgress').classList.remove('d-none');
+                        try {
+                            for (let i = 0; i < total; i++) {
+                                const body = new FormData();
+                                body.append('_token', f._token.value); body.append('token', token); body.append('index', i); body.append('total', total);
+                                if (i === 0) body.append('password', f.password.value);
+                                body.append('chunk', file.slice(i * size, (i + 1) * size), 'part');
+                                btn.textContent = 'Uploading… ' + Math.round(i / total * 100) + '%';
+                                const r = await fetch(@json(route('super.update.chunk')), {method: 'POST', headers: {'Accept': 'application/json'}, body});
+                                const d = await r.json().catch(() => ({}));
+                                if (!r.ok) throw new Error(d.message || (d.errors ? Object.values(d.errors).flat().join(' ') : 'Upload failed (' + r.status + ').'));
+                                bar.style.width = Math.round((i + 1) / total * 100) + '%';
+                                if (d.done) { btn.textContent = 'Checking…'; location.href = d.redirect; return; }
+                            }
+                        } catch (x) {
+                            err.textContent = x.message; err.classList.remove('d-none');
+                            btn.disabled = false; btn.innerHTML = '<i class="bi bi-shield-check"></i> Upload & check';
+                        }
+                    });
+                })();
+                </script>
+                @endpush
             </div>
         @endif
 

@@ -2,13 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FeeHead extends Model
 {
-    use BelongsToSchool;
+    use Audited, BelongsToSchool;
+
+    public function auditLabel(): string
+    {
+        return 'Fee category '.$this->name;
+    }
 
     public const FREQUENCIES = [
         'one_time' => 'One Time (at admission)',

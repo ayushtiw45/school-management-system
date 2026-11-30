@@ -2,15 +2,25 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Audited, HasFactory, Notifiable;
+
+    /** @var array<int, string> */
+    protected array $auditEvents = ['created', 'updated', 'deleted'];
+
+    public function auditLabel(): string
+    {
+        return 'Login '.$this->name.' ('.$this->email.')';
+    }
 
     public const ROLES = [
         'admin' => 'Admin',
@@ -43,7 +53,7 @@ class User extends Authenticatable
         ];
     }
 
-    public function school(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function school(): BelongsTo
     {
         return $this->belongsTo(School::class);
     }

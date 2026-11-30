@@ -2,6 +2,44 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.9.0",
+      "date": "2026-11-30",
+      "title": {
+        "en": "Activity Log and nightly backups",
+        "hi": "एक्टिविटी लॉग और रोज़ बैकअप"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "Activity Log: every change and deletion of fee receipts, student fees, fee structure, students, expenses, salaries, staff and logins is recorded with who did it, when, and the old and new values. Admin and principal can see it; nobody can edit it.",
+          "hi": "एक्टिविटी लॉग: फ़ीस रसीद, स्टूडेंट फ़ीस, फ़ीस स्ट्रक्चर, स्टूडेंट, खर्च, सैलरी, स्टाफ़ और लॉगिन में हर बदलाव और डिलीट का रिकॉर्ड, किसने किया, कब, और पहले क्या था, के साथ। एडमिन और प्रिंसिपल देख सकते हैं; कोई इसे बदल नहीं सकता।"
+        },
+        {
+          "type": "improved",
+          "en": "Your data is backed up automatically every night.",
+          "hi": "आपका डेटा हर रात अपने आप बैकअप होता है।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Owner panel → Health & Backups: live setup checklist (cron job, debug off, https, Razorpay keys and webhook, GSTIN, SMS, email), nightly database backup kept 15 days, weekly uploads backup, Backup now and download.",
+          "hi": "ओनर पैनल → Health & Backups: लाइव सेटअप चेकलिस्ट, रोज़ रात डेटाबेस बैकअप (15 दिन), हर हफ़्ते अपलोड का बैकअप, अभी बैकअप लें और डाउनलोड करें।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Owner panel → Activity: the activity log of every school.",
+          "hi": "ओनर पैनल → Activity: हर स्कूल का एक्टिविटी लॉग।"
+        },
+        {
+          "type": "improved",
+          "audience": "owner",
+          "en": "Software Update sends the file in small parts, so the server upload limit no longer matters.",
+          "hi": "सॉफ़्टवेयर अपडेट अब फ़ाइल छोटे हिस्सों में भेजता है, इसलिए सर्वर की अपलोड सीमा से फ़र्क नहीं पड़ता।"
+        }
+      ]
+    },
+    {
       "version": "1.8.1",
       "date": "2026-11-30",
       "title": {

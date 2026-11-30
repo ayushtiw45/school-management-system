@@ -2,15 +2,24 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\BelongsToSchool;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Expense extends Model
 {
-    use BelongsToSchool;
+    use Audited, BelongsToSchool;
 
-    protected $fillable = ['school_id', 
+    /** @var array<int, string> */
+    protected array $auditEvents = ['created', 'updated', 'deleted'];
+
+    public function auditLabel(): string
+    {
+        return 'Expense '.($this->title ?: '#'.$this->id).' · ₹'.number_format((float) $this->amount, 2);
+    }
+
+    protected $fillable = ['school_id',
         'expense_category_id', 'expense_date', 'amount', 'title', 'paid_to', 'salary_month',
         'payment_method', 'reference_no', 'bill_path', 'notes', 'created_by', 'payroll_id',
     ];

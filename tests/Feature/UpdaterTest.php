@@ -191,6 +191,33 @@ class UpdaterTest extends SchoolTestCase
         $this->assertFileDoesNotExist(storage_path('app/updates/pending.zip'));
     }
 
+    public function test_update_file_can_be_sent_in_small_parts(): void
+    {
+        $owner = $this->owner();
+        $this->actingAs($owner);
+        $bytes = file_get_contents($this->package());
+        $half = intdiv(strlen($bytes), 2);
+        $parts = [substr($bytes, 0, $half), substr($bytes, $half)];
+        $token = str_repeat('ab', 16);
+        $part = function (int $i) use ($parts) {
+            $tmp = tempnam(sys_get_temp_dir(), 'part');
+            file_put_contents($tmp, $parts[$i]);
+
+            return new UploadedFile($tmp, 'part', 'application/octet-stream', null, true);
+        };
+
+        // wrong password on the first part
+        $this->postJson(route('super.update.chunk'), ['token' => $token, 'index' => 0, 'total' => 2, 'chunk' => $part(0), 'password' => 'wrong'])->assertStatus(422);
+        // a later part without a started upload is refused
+        $this->postJson(route('super.update.chunk'), ['token' => str_repeat('cd', 16), 'index' => 1, 'total' => 2, 'chunk' => $part(1)])->assertStatus(422);
+
+        $this->postJson(route('super.update.chunk'), ['token' => $token, 'index' => 0, 'total' => 2, 'chunk' => $part(0), 'password' => 'password'])->assertOk()->assertJson(['ok' => true]);
+        $this->postJson(route('super.update.chunk'), ['token' => $token, 'index' => 1, 'total' => 2, 'chunk' => $part(1)])->assertOk()->assertJson(['done' => true]);
+        $this->assertSame($bytes, file_get_contents(storage_path('app/updates/pending.zip')));
+        $this->get('/super/update')->assertSee('Ready to update: 1.0.0 → 1.2.0');
+        $this->assertDirectoryDoesNotExist(storage_path('app/updates/chunks/'.$token));
+    }
+
     public function test_school_admins_cannot_update(): void
     {
         $this->actingAs($this->user())->get('/super/update')->assertForbidden();
