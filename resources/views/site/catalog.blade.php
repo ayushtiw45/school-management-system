@@ -10,7 +10,7 @@
     $wa = preg_replace('/\D/', '', (string) \App\Models\PlatformSetting::get('contact_whatsapp'));
     $phone = \App\Models\PlatformSetting::get('contact_phone');
     $email = \App\Models\PlatformSetting::get('contact_email');
-    $demoUrl = $wa ? 'https://wa.me/'.$wa.'?text='.rawurlencode('Hello, I would like a free demo of the TDS School Management Software.') : route('contact');
+    $demoUrl = route('demo', ['from' => 'catalog']);
     $shot = fn ($k) => asset('assets/catalog/'.$k.'.webp');
     $two = fn ($n) => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
     $moduleIcons = ['bi-person-plus', 'bi-people', 'bi-diagram-3', 'bi-cash-coin', 'bi-receipt', 'bi-bar-chart-line', 'bi-speedometer2', 'bi-wallet2', 'bi-shield-lock', 'bi-bus-front', 'bi-person-badge', 'bi-telephone-inbound', 'bi-whatsapp'];
@@ -194,7 +194,7 @@
                             <div class="cat-tri">SMART <i>•</i> SIMPLE <i>•</i> CONNECTED</div>
                             <p class="cat-strong">One Software. Complete School Management.</p>
                             <div class="cat-btns">
-                                <a class="btn btn-amber btn-lg" href="{{ $demoUrl }}" @if($wa) target="_blank" rel="noopener" @endif><i class="bi bi-calendar-check"></i> Book a free demo</a>
+                                <a class="btn btn-amber btn-lg" href="{{ $demoUrl }}"><i class="bi bi-calendar-check"></i> Book a free demo</a>
                                 <a class="btn btn-outline-dark btn-lg" href="{{ route('register') }}">Start free</a>
                             </div>
                             <div class="cat-powered"><span>Powered by <b>The Digital Strokes</b></span><span>schoolapp.thedigitalstrokes.in</span></div>
@@ -246,7 +246,7 @@
                                 <div class="cat-cta">
                                     <h3>Ready to Digitise Your School?</h3>
                                     <p>Discover how our School Management Software can simplify your institution's daily operations and administrative responsibilities.</p>
-                                    <a class="btn btn-lg" href="{{ $demoUrl }}" @if($wa) target="_blank" rel="noopener" @endif>BOOK YOUR FREE DEMO TODAY</a>
+                                    <a class="btn btn-lg" href="{{ $demoUrl }}">BOOK YOUR FREE DEMO TODAY</a>
                                 </div>
                                 <dl class="cat-contact">
                                     <div><dt>Company Website</dt><dd><a href="https://www.thedigitalstrokes.in" target="_blank" rel="noopener">www.thedigitalstrokes.in</a></dd></div>

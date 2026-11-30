@@ -2,6 +2,59 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.13.0",
+      "date": "2026-11-30",
+      "title": {
+        "en": "Hindi menu, free WhatsApp to all, referral offer",
+        "hi": "हिंदी मेन्यू, सबको मुफ़्त WhatsApp, रेफ़रल ऑफ़र"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "Hindi: switch the software menu to हिन्दी from your name menu (top right). The parent portal is also in Hindi.",
+          "hi": "हिंदी: ऊपर दाईं ओर अपने नाम वाले मेन्यू से सॉफ़्टवेयर का मेन्यू हिन्दी में करें। पैरेंट पोर्टल भी हिंदी में है।"
+        },
+        {
+          "type": "new",
+          "en": "WhatsApp all (free) on Pending Fees: one list of every parent with dues and a Send button each, with a count of how many are done.",
+          "hi": "बकाया फ़ीस पर \"WhatsApp all (free)\": बकाया वाले सभी अभिभावकों की एक सूची, हर एक के लिए Send बटन, और कितने भेज दिए उसकी गिनती।"
+        },
+        {
+          "type": "new",
+          "en": "Concession & Scholarship Report: students with a concession, the concession given, paid and balance.",
+          "hi": "कंसेशन और स्कॉलरशिप रिपोर्ट: कंसेशन वाले छात्र, दिया गया कंसेशन, जमा और बकाया।"
+        },
+        {
+          "type": "new",
+          "en": "Refer a school: share your link from Plan & Billing; when that school buys its first package, both schools get 1 month free.",
+          "hi": "स्कूल रेफ़र करें: प्लान और बिलिंग से अपना लिंक भेजें; वह स्कूल पहला पैकेज खरीदे तो दोनों स्कूलों को 1 महीना मुफ़्त।"
+        },
+        {
+          "type": "improved",
+          "en": "Reminder emails 7, 3 and 1 day(s) before your package ends.",
+          "hi": "पैकेज ख़त्म होने से 7, 3 और 1 दिन पहले रिमाइंडर ईमेल।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Owner dashboard: monthly recurring revenue, income of the last 6 months, renewals due this week, trials ending, schools that left, with one-tap WhatsApp.",
+          "hi": "ओनर डैशबोर्ड: मासिक आमदनी (MRR), पिछले 6 महीने की आय, इस हफ़्ते के रिन्यूअल, ख़त्म होते ट्रायल और छोड़ने वाले स्कूल, एक टैप WhatsApp के साथ।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Website \"Book a free demo\" form and Owner panel → Leads with status, follow-up date and notes.",
+          "hi": "वेबसाइट पर \"मुफ़्त डेमो बुक करें\" फ़ॉर्म और ओनर पैनल → Leads (स्टेटस, फ़ॉलो-अप तारीख़, नोट्स)।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Owner panel → Security: two-step login with Google Authenticator and recovery codes.",
+          "hi": "ओनर पैनल → Security: Google Authenticator से दो-चरण लॉगिन और रिकवरी कोड।"
+        }
+      ]
+    },
+    {
       "version": "1.12.0",
       "date": "2026-11-30",
       "title": {

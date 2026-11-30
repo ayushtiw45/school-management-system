@@ -26,7 +26,8 @@
         <select name="channel" class="form-select form-select-sm" style="width:auto"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="both">SMS + WhatsApp</option></select>
         <button class="btn btn-sm btn-outline-primary" onclick="return confirm(document.querySelectorAll('.rpick:checked').length ? 'Send reminder to the selected students?' : 'No student selected: send reminder to ALL students in this list (all pages)?')"><i class="bi bi-send"></i> Send Reminder</button>
         <span class="small text-muted">(tick students to send only to them)</span>
-        <a href="{{ route('reports.show', ['pending', 'upto' => $upto->format('Y-m-d'), 'class_id' => request('class_id'), 'section_id' => request('section_id')]) }}" class="btn btn-sm btn-outline-secondary ms-auto"><i class="bi bi-download"></i> Excel / PDF</a>
+        <a href="{{ route('fees.whatsapp', ['upto' => $upto->format('Y-m-d'), 'class_id' => request('class_id'), 'section_id' => request('section_id')]) }}" class="btn btn-sm btn-success ms-auto"><i class="bi bi-whatsapp"></i> WhatsApp all (free)</a>
+        <a href="{{ route('reports.show', ['pending', 'upto' => $upto->format('Y-m-d'), 'class_id' => request('class_id'), 'section_id' => request('section_id')]) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i> Excel / PDF</a>
     </div>
     <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">

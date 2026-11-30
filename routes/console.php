@@ -18,3 +18,6 @@ Schedule::command('backup:run')->dailyAt('02:30')->withoutOverlapping();
 
 // Heartbeat: Owner panel → Health shows whether the cron job is running
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('scheduler:last_run', now()->toIso8601String()))->everyMinute()->name('heartbeat');
+
+// Package renewal emails to schools 7, 3 and 1 day(s) before the end
+Schedule::command('schools:remind-renewals')->dailyAt('09:40')->withoutOverlapping();

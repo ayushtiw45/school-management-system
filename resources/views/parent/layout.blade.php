@@ -33,8 +33,9 @@
     <div class="p-wrap px-0">
         <div class="d-flex align-items-center gap-2">
             @if($school->logoUrl())<img src="{{ $school->logoUrl() }}" alt="">@endif
-            <div class="me-auto" style="min-width:0"><div class="small" style="opacity:.7">Parent portal</div><div class="fw-bold text-truncate">{{ $school->displayName() }}</div></div>
-            @isset($student)<form method="POST" action="{{ route('parent.logout', $school) }}">@csrf<button class="btn btn-sm btn-outline-light" style="border-radius:999px">Logout</button></form>@endisset
+            <div class="me-auto" style="min-width:0"><div class="small" style="opacity:.7">{{ __('Parent portal') }}</div><div class="fw-bold text-truncate">{{ $school->displayName() }}</div></div>
+            <div class="d-flex gap-1 me-1">@foreach(\App\Http\Middleware\SetLocale::LOCALES as $code => $label)<a href="{{ route('locale', $code) }}" class="btn btn-sm {{ app()->getLocale() === $code ? 'btn-light' : 'btn-outline-light' }} py-0 px-2" style="border-radius:999px;font-size:.75rem">{{ $code === 'hi' ? 'हि' : 'EN' }}</a>@endforeach</div>
+            @isset($student)<form method="POST" action="{{ route('parent.logout', $school) }}">@csrf<button class="btn btn-sm btn-outline-light" style="border-radius:999px">{{ __('Logout') }}</button></form>@endisset
         </div>
         @if(isset($children) && $children->count() > 1)
             <div class="d-flex flex-wrap gap-2 mt-3">
@@ -51,7 +52,7 @@
 @isset($student)
 <nav class="p-nav">
     @foreach(['parent.home' => ['bi-house', 'Home'], 'parent.fees' => ['bi-wallet2', 'Fees'], 'parent.attendance' => ['bi-calendar-check', 'Attendance'], 'parent.results' => ['bi-journal-check', 'Results']] as $r => [$ic, $lb])
-        <a href="{{ route($r, $school) }}" class="{{ request()->routeIs($r.'*') ? 'on' : '' }}"><i class="bi {{ $ic }}"></i>{{ $lb }}</a>
+        <a href="{{ route($r, $school) }}" class="{{ request()->routeIs($r.'*') ? 'on' : '' }}"><i class="bi {{ $ic }}"></i>{{ __($lb) }}</a>
     @endforeach
 </nav>
 @endisset

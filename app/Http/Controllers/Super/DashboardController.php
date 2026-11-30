@@ -27,6 +27,14 @@ class DashboardController extends Controller
                 'by_plan' => \App\Models\Plan::ordered()->withCount(['schools' => fn ($q) => $q->where('paid_until', '>', $now)])->get(),
             ],
             'recent' => School::withCount('users')->latest()->take(10)->get(),
+            'mrr' => \App\Services\Growth::mrr(),
+            'renewals' => \App\Services\Growth::renewalsDue(7),
+            'trialsEnding' => \App\Services\Growth::trialsEnding(7),
+            'lostTrials' => \App\Services\Growth::lostTrials(30),
+            'churned' => \App\Services\Growth::churned(30),
+            'revenue' => \App\Services\Growth::revenueByMonth(6),
+            'newLeads' => \App\Models\Lead::where('status', 'new')->count(),
+            'leadsDue' => \App\Models\Lead::whereNotIn('status', ['won', 'lost'])->whereDate('follow_up', '<=', today())->count(),
         ]);
     }
 }

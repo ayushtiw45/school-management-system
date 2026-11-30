@@ -70,120 +70,120 @@
         @endif
     </div>
     <div class="nav flex-column py-2">
-        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2"></i>{{ __('Dashboard') }}</a>
 
         @if($u->canAdmit())
-            <div class="nav-head">Reception</div>
+            <div class="nav-head">{{ __('Reception') }}</div>
             @if($brandSchool->hasFeature('reception'))
-            <a class="nav-link {{ request()->routeIs('enquiries.create') ? 'active' : '' }}" href="{{ route('enquiries.create') }}"><i class="bi bi-chat-square-text"></i>New Enquiry</a>
-            <a class="nav-link {{ request()->routeIs('enquiries.index', 'enquiries.show') ? 'active' : '' }}" href="{{ route('enquiries.index') }}"><i class="bi bi-telephone-forward"></i>Enquiries & Follow-ups</a>
+            <a class="nav-link {{ request()->routeIs('enquiries.create') ? 'active' : '' }}" href="{{ route('enquiries.create') }}"><i class="bi bi-chat-square-text"></i>{{ __('New Enquiry') }}</a>
+            <a class="nav-link {{ request()->routeIs('enquiries.index', 'enquiries.show') ? 'active' : '' }}" href="{{ route('enquiries.index') }}"><i class="bi bi-telephone-forward"></i>{{ __('Enquiries & Follow-ups') }}</a>
             @else
-            <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-chat-square-text"></i>New Enquiry<i class="bi bi-lock-fill"></i></a>
-            <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-telephone-forward"></i>Enquiries & Follow-ups<i class="bi bi-lock-fill"></i></a>
+            <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-chat-square-text"></i>{{ __('New Enquiry') }}<i class="bi bi-lock-fill"></i></a>
+            <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-telephone-forward"></i>{{ __('Enquiries & Follow-ups') }}<i class="bi bi-lock-fill"></i></a>
             @endif
-            <a class="nav-link {{ request()->routeIs('admissions.create') ? 'active' : '' }}" href="{{ route('admissions.create') }}"><i class="bi bi-person-plus"></i>New Admission</a>
-            <a class="nav-link {{ request()->routeIs('admissions.index') ? 'active' : '' }}" href="{{ route('admissions.index') }}"><i class="bi bi-inboxes"></i>Admission List</a>
-            @if($brandSchool->hasFeature('reception'))<a class="nav-link {{ request()->routeIs('enquiries.report') ? 'active' : '' }}" href="{{ route('enquiries.report') }}"><i class="bi bi-calendar-day"></i>Daily Report</a>@else<a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-calendar-day"></i>Daily Report<i class="bi bi-lock-fill"></i></a>@endif
+            <a class="nav-link {{ request()->routeIs('admissions.create') ? 'active' : '' }}" href="{{ route('admissions.create') }}"><i class="bi bi-person-plus"></i>{{ __('New Admission') }}</a>
+            <a class="nav-link {{ request()->routeIs('admissions.index') ? 'active' : '' }}" href="{{ route('admissions.index') }}"><i class="bi bi-inboxes"></i>{{ __('Admission List') }}</a>
+            @if($brandSchool->hasFeature('reception'))<a class="nav-link {{ request()->routeIs('enquiries.report') ? 'active' : '' }}" href="{{ route('enquiries.report') }}"><i class="bi bi-calendar-day"></i>{{ __('Daily Report') }}</a>@else<a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-calendar-day"></i>{{ __('Daily Report') }}<i class="bi bi-lock-fill"></i></a>@endif
         @endif
 
-        <div class="nav-head">Students</div>
-        <a class="nav-link {{ request()->routeIs('students.index', 'students.show', 'students.edit', 'students.leave') ? 'active' : '' }}" href="{{ route('students.index') }}"><i class="bi bi-people"></i>All Students</a>
+        <div class="nav-head">{{ __('Students') }}</div>
+        <a class="nav-link {{ request()->routeIs('students.index', 'students.show', 'students.edit', 'students.leave') ? 'active' : '' }}" href="{{ route('students.index') }}"><i class="bi bi-people"></i>{{ __('All Students') }}</a>
         @if($u->canMarkAttendance())
-            <a class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}" href="{{ route('attendance.index') }}"><i class="bi bi-calendar-check"></i>Student Attendance</a>
+            <a class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}" href="{{ route('attendance.index') }}"><i class="bi bi-calendar-check"></i>{{ __('Student Attendance') }}</a>
         @endif
         @if($u->hasRole('admin', 'principal', 'teacher'))
             @if($brandSchool->hasFeature('exams'))
-                <a class="nav-link {{ request()->routeIs('exams.*') ? 'active' : '' }}" href="{{ route('exams.index') }}"><i class="bi bi-journal-check"></i>Exams & Results</a>
+                <a class="nav-link {{ request()->routeIs('exams.*') ? 'active' : '' }}" href="{{ route('exams.index') }}"><i class="bi bi-journal-check"></i>{{ __('Exams & Results') }}</a>
             @else
-                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="exams"><i class="bi bi-journal-check"></i>Exams & Results<i class="bi bi-lock-fill"></i></a>
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="exams"><i class="bi bi-journal-check"></i>{{ __('Exams & Results') }}<i class="bi bi-lock-fill"></i></a>
             @endif
         @endif
         @if($u->hasRole('admin', 'principal'))
-            <a class="nav-link {{ request()->routeIs('students.promote') ? 'active' : '' }}" href="{{ route('students.promote') }}"><i class="bi bi-arrow-up-circle"></i>Promote Students</a>
+            <a class="nav-link {{ request()->routeIs('students.promote') ? 'active' : '' }}" href="{{ route('students.promote') }}"><i class="bi bi-arrow-up-circle"></i>{{ __('Promote Students') }}</a>
         @endif
 
         @if($u->canSeeStaff() && ! $brandSchool->hasFeature('staff'))
-            <div class="nav-head">Staff & Teachers</div>
+            <div class="nav-head">{{ __('Staff & Teachers') }}</div>
             @foreach([['bi-person-workspace', 'Staff Dashboard'], ['bi-people-fill', 'All Staff'], ['bi-calendar2-check', 'Staff Attendance'], ['bi-calendar2-x', 'Leave'], ['bi-table', 'Timetable'], ['bi-wallet2', 'Payroll']] as [$ic, $lb])
-                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="staff"><i class="bi {{ $ic }}"></i>{{ $lb }}<i class="bi bi-lock-fill"></i></a>
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="staff"><i class="bi {{ $ic }}"></i>{{ __($lb) }}<i class="bi bi-lock-fill"></i></a>
             @endforeach
         @elseif($u->canSeeStaff())
-            <div class="nav-head">Staff & Teachers @if(! $u->canManageStaff())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
-            <a class="nav-link {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}" href="{{ route('staff.dashboard') }}"><i class="bi bi-person-workspace"></i>Staff Dashboard</a>
-            <a class="nav-link {{ request()->routeIs('staff.employees.*', 'staff.letter', 'staff.idcards') ? 'active' : '' }}" href="{{ route('staff.employees.index') }}"><i class="bi bi-people-fill"></i>All Staff</a>
-            <a class="nav-link {{ request()->routeIs('staff.attendance.*') ? 'active' : '' }}" href="{{ route('staff.attendance.index') }}"><i class="bi bi-calendar2-check"></i>Staff Attendance</a>
-            <a class="nav-link {{ request()->routeIs('staff.leaves.*') ? 'active' : '' }}" href="{{ route('staff.leaves.index') }}"><i class="bi bi-calendar2-x"></i>Leave</a>
-            <a class="nav-link {{ request()->routeIs('staff.timetable.*', 'staff.substitutions.*') ? 'active' : '' }}" href="{{ route('staff.timetable.index') }}"><i class="bi bi-table"></i>Timetable</a>
-            <a class="nav-link {{ request()->routeIs('staff.academics') ? 'active' : '' }}" href="{{ route('staff.academics') }}"><i class="bi bi-journal-bookmark"></i>Subjects & Class Teachers</a>
-            <a class="nav-link {{ request()->routeIs('staff.payroll.*', 'staff.advances.*') ? 'active' : '' }}" href="{{ route('staff.payroll.index') }}"><i class="bi bi-wallet2"></i>Payroll</a>
-            <a class="nav-link {{ request()->routeIs('staff.reports.*') ? 'active' : '' }}" href="{{ route('staff.reports.index') }}"><i class="bi bi-file-earmark-bar-graph"></i>Staff Reports</a>
+            <div class="nav-head">{{ __('Staff & Teachers') }} @if(! $u->canManageStaff())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
+            <a class="nav-link {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}" href="{{ route('staff.dashboard') }}"><i class="bi bi-person-workspace"></i>{{ __('Staff Dashboard') }}</a>
+            <a class="nav-link {{ request()->routeIs('staff.employees.*', 'staff.letter', 'staff.idcards') ? 'active' : '' }}" href="{{ route('staff.employees.index') }}"><i class="bi bi-people-fill"></i>{{ __('All Staff') }}</a>
+            <a class="nav-link {{ request()->routeIs('staff.attendance.*') ? 'active' : '' }}" href="{{ route('staff.attendance.index') }}"><i class="bi bi-calendar2-check"></i>{{ __('Staff Attendance') }}</a>
+            <a class="nav-link {{ request()->routeIs('staff.leaves.*') ? 'active' : '' }}" href="{{ route('staff.leaves.index') }}"><i class="bi bi-calendar2-x"></i>{{ __('Leave') }}</a>
+            <a class="nav-link {{ request()->routeIs('staff.timetable.*', 'staff.substitutions.*') ? 'active' : '' }}" href="{{ route('staff.timetable.index') }}"><i class="bi bi-table"></i>{{ __('Timetable') }}</a>
+            <a class="nav-link {{ request()->routeIs('staff.academics') ? 'active' : '' }}" href="{{ route('staff.academics') }}"><i class="bi bi-journal-bookmark"></i>{{ __('Subjects & Class Teachers') }}</a>
+            <a class="nav-link {{ request()->routeIs('staff.payroll.*', 'staff.advances.*') ? 'active' : '' }}" href="{{ route('staff.payroll.index') }}"><i class="bi bi-wallet2"></i>{{ __('Payroll') }}</a>
+            <a class="nav-link {{ request()->routeIs('staff.reports.*') ? 'active' : '' }}" href="{{ route('staff.reports.index') }}"><i class="bi bi-file-earmark-bar-graph"></i>{{ __('Staff Reports') }}</a>
         @endif
 
         @if($u->canSeeAccounts())
-            <div class="nav-head">Fees & Payments @if(! $u->canManageFees())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
-            <a class="nav-link {{ request()->routeIs('payments.create') ? 'active' : '' }}" href="{{ route('payments.create') }}"><i class="bi bi-cash-coin"></i>{{ $u->canManageFees() ? 'Collect Fee' : 'Fees by Class' }}</a>
-            <a class="nav-link {{ request()->routeIs('payments.index', 'payments.show') ? 'active' : '' }}" href="{{ route('payments.index') }}"><i class="bi bi-receipt"></i>Payments</a>
-            <a class="nav-link {{ request()->routeIs('fees.pending') ? 'active' : '' }}" href="{{ route('fees.pending') }}"><i class="bi bi-hourglass-split"></i>Pending Fees</a>
-            <a class="nav-link {{ request()->routeIs('fee-structure.*') ? 'active' : '' }}" href="{{ route('fee-structure.index') }}"><i class="bi bi-grid-3x3"></i>Fee Structure</a>
-            <a class="nav-link {{ request()->routeIs('fee-heads.*') ? 'active' : '' }}" href="{{ route('fee-heads.index') }}"><i class="bi bi-tags"></i>Fee Categories</a>
+            <div class="nav-head">{{ __('Fees & Payments') }} @if(! $u->canManageFees())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
+            <a class="nav-link {{ request()->routeIs('payments.create') ? 'active' : '' }}" href="{{ route('payments.create') }}"><i class="bi bi-cash-coin"></i>{{ $u->canManageFees() ? __('Collect Fee') : __('Fees by Class') }}</a>
+            <a class="nav-link {{ request()->routeIs('payments.index', 'payments.show') ? 'active' : '' }}" href="{{ route('payments.index') }}"><i class="bi bi-receipt"></i>{{ __('Payments') }}</a>
+            <a class="nav-link {{ request()->routeIs('fees.pending') ? 'active' : '' }}" href="{{ route('fees.pending') }}"><i class="bi bi-hourglass-split"></i>{{ __('Pending Fees') }}</a>
+            <a class="nav-link {{ request()->routeIs('fee-structure.*') ? 'active' : '' }}" href="{{ route('fee-structure.index') }}"><i class="bi bi-grid-3x3"></i>{{ __('Fee Structure') }}</a>
+            <a class="nav-link {{ request()->routeIs('fee-heads.*') ? 'active' : '' }}" href="{{ route('fee-heads.index') }}"><i class="bi bi-tags"></i>{{ __('Fee Categories') }}</a>
 
-            <div class="nav-head">Reports & Accounts</div>
-            <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><i class="bi bi-bar-chart-line"></i>Reports</a>
-            <a class="nav-link {{ request()->routeIs('expenses.*') ? 'active' : '' }}" href="{{ route('expenses.index') }}"><i class="bi bi-wallet"></i>Expenses</a>
-            <a class="nav-link {{ request()->routeIs('expense-categories.*') ? 'active' : '' }}" href="{{ route('expense-categories.index') }}"><i class="bi bi-bookmarks"></i>Expense Categories</a>
+            <div class="nav-head">{{ __('Reports & Accounts') }}</div>
+            <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><i class="bi bi-bar-chart-line"></i>{{ __('Reports') }}</a>
+            <a class="nav-link {{ request()->routeIs('expenses.*') ? 'active' : '' }}" href="{{ route('expenses.index') }}"><i class="bi bi-wallet"></i>{{ __('Expenses') }}</a>
+            <a class="nav-link {{ request()->routeIs('expense-categories.*') ? 'active' : '' }}" href="{{ route('expense-categories.index') }}"><i class="bi bi-bookmarks"></i>{{ __('Expense Categories') }}</a>
 
-            <div class="nav-head">Notifications</div>
-            <a class="nav-link {{ request()->routeIs('notifications.index') ? 'active' : '' }}" href="{{ route('notifications.index') }}"><i class="bi bi-chat-dots"></i>Message Log</a>
+            <div class="nav-head">{{ __('Notifications') }}</div>
+            <a class="nav-link {{ request()->routeIs('notifications.index') ? 'active' : '' }}" href="{{ route('notifications.index') }}"><i class="bi bi-chat-dots"></i>{{ __('Message Log') }}</a>
         @endif
         @if($u->canSeeTransport() && ! $brandSchool->hasFeature('transport'))
-            <div class="nav-head">Transport</div>
+            <div class="nav-head">{{ __('Transport') }}</div>
             @foreach([['bi-bus-front', 'Transport Dashboard'], ['bi-signpost-split', 'Routes & Students'], ['bi-truck-front', 'Vehicles'], ['bi-person-vcard', 'Drivers & Conductors'], ['bi-fuel-pump', 'Fuel & Maintenance'], ['bi-graph-up-arrow', 'Profit & Loss']] as [$ic, $lb])
-                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="transport"><i class="bi {{ $ic }}"></i>{{ $lb }}<i class="bi bi-lock-fill"></i></a>
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="transport"><i class="bi {{ $ic }}"></i>{{ __($lb) }}<i class="bi bi-lock-fill"></i></a>
             @endforeach
         @elseif($u->canSeeTransport())
-            <div class="nav-head">Transport @if(! $u->canManageTransport())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
-            <a class="nav-link {{ request()->routeIs('transport.dashboard') ? 'active' : '' }}" href="{{ route('transport.dashboard') }}"><i class="bi bi-bus-front"></i>Transport Dashboard</a>
-            <a class="nav-link {{ request()->routeIs('transport.routes.*', 'transport.student.*') ? 'active' : '' }}" href="{{ route('transport.routes.index') }}"><i class="bi bi-signpost-split"></i>Routes & Students</a>
-            <a class="nav-link {{ request()->routeIs('transport.vehicles.*') ? 'active' : '' }}" href="{{ route('transport.vehicles.index') }}"><i class="bi bi-truck-front"></i>Vehicles</a>
-            <a class="nav-link {{ request()->routeIs('transport.staff.*') ? 'active' : '' }}" href="{{ route('transport.staff.index') }}"><i class="bi bi-person-vcard"></i>Drivers & Conductors</a>
-            <a class="nav-link {{ request()->routeIs('transport.trips.*') ? 'active' : '' }}" href="{{ route('transport.trips.index') }}"><i class="bi bi-speedometer"></i>Daily Trips</a>
-            <a class="nav-link {{ request()->routeIs('transport.attendance.*', 'transport.leaves.*') ? 'active' : '' }}" href="{{ route('transport.attendance.index') }}"><i class="bi bi-calendar-check"></i>Staff Attendance</a>
-            @if($u->canSeeAccounts())<a class="nav-link {{ request()->routeIs('transport.salaries.*') ? 'active' : '' }}" href="{{ route('transport.salaries.index') }}"><i class="bi bi-cash-stack"></i>Staff Salary</a>@endif
-            <a class="nav-link {{ request()->routeIs('transport.fuel.*') ? 'active' : '' }}" href="{{ route('transport.fuel.index') }}"><i class="bi bi-fuel-pump"></i>Fuel</a>
-            <a class="nav-link {{ request()->routeIs('transport.maintenance.*', 'transport.vendors.*') ? 'active' : '' }}" href="{{ route('transport.maintenance.index') }}"><i class="bi bi-tools"></i>Maintenance</a>
-            <a class="nav-link {{ request()->routeIs('transport.expenses.*') ? 'active' : '' }}" href="{{ route('transport.expenses.index') }}"><i class="bi bi-receipt-cutoff"></i>Transport Expenses</a>
-            <a class="nav-link {{ request()->routeIs('transport.reports.*') ? 'active' : '' }}" href="{{ route('transport.reports.index') }}"><i class="bi bi-graph-up-arrow"></i>Transport Reports</a>
+            <div class="nav-head">{{ __('Transport') }} @if(! $u->canManageTransport())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
+            <a class="nav-link {{ request()->routeIs('transport.dashboard') ? 'active' : '' }}" href="{{ route('transport.dashboard') }}"><i class="bi bi-bus-front"></i>{{ __('Transport Dashboard') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.routes.*', 'transport.student.*') ? 'active' : '' }}" href="{{ route('transport.routes.index') }}"><i class="bi bi-signpost-split"></i>{{ __('Routes & Students') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.vehicles.*') ? 'active' : '' }}" href="{{ route('transport.vehicles.index') }}"><i class="bi bi-truck-front"></i>{{ __('Vehicles') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.staff.*') ? 'active' : '' }}" href="{{ route('transport.staff.index') }}"><i class="bi bi-person-vcard"></i>{{ __('Drivers & Conductors') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.trips.*') ? 'active' : '' }}" href="{{ route('transport.trips.index') }}"><i class="bi bi-speedometer"></i>{{ __('Daily Trips') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.attendance.*', 'transport.leaves.*') ? 'active' : '' }}" href="{{ route('transport.attendance.index') }}"><i class="bi bi-calendar-check"></i>{{ __('Staff Attendance') }}</a>
+            @if($u->canSeeAccounts())<a class="nav-link {{ request()->routeIs('transport.salaries.*') ? 'active' : '' }}" href="{{ route('transport.salaries.index') }}"><i class="bi bi-cash-stack"></i>{{ __('Staff Salary') }}</a>@endif
+            <a class="nav-link {{ request()->routeIs('transport.fuel.*') ? 'active' : '' }}" href="{{ route('transport.fuel.index') }}"><i class="bi bi-fuel-pump"></i>{{ __('Fuel') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.maintenance.*', 'transport.vendors.*') ? 'active' : '' }}" href="{{ route('transport.maintenance.index') }}"><i class="bi bi-tools"></i>{{ __('Maintenance') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.expenses.*') ? 'active' : '' }}" href="{{ route('transport.expenses.index') }}"><i class="bi bi-receipt-cutoff"></i>{{ __('Transport Expenses') }}</a>
+            <a class="nav-link {{ request()->routeIs('transport.reports.*') ? 'active' : '' }}" href="{{ route('transport.reports.index') }}"><i class="bi bi-graph-up-arrow"></i>{{ __('Transport Reports') }}</a>
         @endif
 
         @if($u->hasRole('admin', 'principal'))
-            @if(! $u->canSeeAccounts())<div class="nav-head">Notifications</div>@endif
-            <a class="nav-link {{ request()->routeIs('notifications.announce') ? 'active' : '' }}" href="{{ route('notifications.announce') }}"><i class="bi bi-megaphone"></i>Announcements</a>
+            @if(! $u->canSeeAccounts())<div class="nav-head">{{ __('Notifications') }}</div>@endif
+            <a class="nav-link {{ request()->routeIs('notifications.announce') ? 'active' : '' }}" href="{{ route('notifications.announce') }}"><i class="bi bi-megaphone"></i>{{ __('Announcements') }}</a>
         @endif
         @if($u->isAdmin())
-            <a class="nav-link {{ request()->routeIs('notifications.settings') ? 'active' : '' }}" href="{{ route('notifications.settings') }}"><i class="bi bi-bell"></i>Message Settings</a>
+            <a class="nav-link {{ request()->routeIs('notifications.settings') ? 'active' : '' }}" href="{{ route('notifications.settings') }}"><i class="bi bi-bell"></i>{{ __('Message Settings') }}</a>
         @endif
 
         @if($u->hasRole('admin', 'principal'))
-            <div class="nav-head">Setup</div>
-            <a class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}" href="{{ route('classes.index') }}"><i class="bi bi-diagram-3"></i>Classes & Sections</a>
-            <a class="nav-link {{ request()->routeIs('sessions.*') ? 'active' : '' }}" href="{{ route('sessions.index') }}"><i class="bi bi-calendar3"></i>Academic Sessions</a>
+            <div class="nav-head">{{ __('Setup') }}</div>
+            <a class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}" href="{{ route('classes.index') }}"><i class="bi bi-diagram-3"></i>{{ __('Classes & Sections') }}</a>
+            <a class="nav-link {{ request()->routeIs('sessions.*') ? 'active' : '' }}" href="{{ route('sessions.index') }}"><i class="bi bi-calendar3"></i>{{ __('Academic Sessions') }}</a>
         @endif
         @if($u->isAdmin())
-            <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><i class="bi bi-shield-lock"></i>Users & Roles</a>
-            <a class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.edit') }}"><i class="bi bi-building-gear"></i>School Settings</a>
+            <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><i class="bi bi-shield-lock"></i>{{ __('Users & Roles') }}</a>
+            <a class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.edit') }}"><i class="bi bi-building-gear"></i>{{ __('School Settings') }}</a>
             @if($brandSchool->hasFeature('parent_portal'))
-                <a class="nav-link {{ request()->routeIs('parent-portal.*') ? 'active' : '' }}" href="{{ route('parent-portal.show') }}"><i class="bi bi-phone"></i>Parent Portal</a>
+                <a class="nav-link {{ request()->routeIs('parent-portal.*') ? 'active' : '' }}" href="{{ route('parent-portal.show') }}"><i class="bi bi-phone"></i>{{ __('Parent Portal') }}</a>
             @else
-                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="parent_portal"><i class="bi bi-phone"></i>Parent Portal<i class="bi bi-lock-fill"></i></a>
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="parent_portal"><i class="bi bi-phone"></i>{{ __('Parent Portal') }}<i class="bi bi-lock-fill"></i></a>
             @endif
         @endif
         @if($u->hasRole('admin', 'principal'))
-            <a class="nav-link {{ request()->routeIs('data.*') ? 'active' : '' }}" href="{{ route('data.index') }}"><i class="bi bi-arrow-down-up"></i>Import & Export</a>
-            <a class="nav-link {{ request()->routeIs('activity.*') ? 'active' : '' }}" href="{{ route('activity.index') }}"><i class="bi bi-clock-history"></i>Activity Log</a>
+            <a class="nav-link {{ request()->routeIs('data.*') ? 'active' : '' }}" href="{{ route('data.index') }}"><i class="bi bi-arrow-down-up"></i>{{ __('Import & Export') }}</a>
+            <a class="nav-link {{ request()->routeIs('activity.*') ? 'active' : '' }}" href="{{ route('activity.index') }}"><i class="bi bi-clock-history"></i>{{ __('Activity Log') }}</a>
         @endif
-        <div class="nav-head">Plan</div>
-        <a class="nav-link billing-link {{ request()->routeIs('billing') ? 'active' : '' }}" href="{{ route('billing') }}"><i class="bi bi-credit-card"></i>Plan & Billing</a>
-        <a class="nav-link billing-link" href="#" id="installApp" hidden><i class="bi bi-phone"></i>Install app</a>
+        <div class="nav-head">{{ __('Plan') }}</div>
+        <a class="nav-link billing-link {{ request()->routeIs('billing') ? 'active' : '' }}" href="{{ route('billing') }}"><i class="bi bi-credit-card"></i>{{ __('Plan & Billing') }}</a>
+        <a class="nav-link billing-link" href="#" id="installApp" hidden><i class="bi bi-phone"></i>{{ __('Install app') }}</a>
     </div>
 </nav>
 
@@ -197,10 +197,11 @@
                 <span class="badge text-bg-secondary ms-1">{{ $u->roleLabel() }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="{{ route('password.edit') }}"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                <li><a class="dropdown-item" href="{{ route('password.edit') }}"><i class="bi bi-key me-2"></i>{{ __('Change Password') }}</a></li>
+                <li class="px-3 py-1 d-flex gap-1">@foreach(\App\Http\Middleware\SetLocale::LOCALES as $code => $label)<a href="{{ route('locale', $code) }}" class="btn btn-sm {{ app()->getLocale() === $code ? 'btn-dark' : 'btn-outline-secondary' }} flex-fill">{{ $label }}</a>@endforeach</li>
                 <li><a class="dropdown-item" href="{{ route('whats-new') }}" target="_blank"><i class="bi bi-stars me-2"></i>What's new (v{{ \App\Support\Changelog::latest()['version'] ?? '' }})</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><form method="POST" action="{{ route('logout') }}">@csrf<button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></form></li>
+                <li><form method="POST" action="{{ route('logout') }}">@csrf<button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>{{ __('Logout') }}</button></form></li>
             </ul>
         </div>
     </header>

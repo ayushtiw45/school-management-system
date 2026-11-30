@@ -10,6 +10,7 @@
             <p class="text-muted mb-0">{{ __('Already have an account?') }} <a href="{{ route('login') }}">{{ __('Log in') }}</a></p>
         </div>
         @include('site.flash')
+        @if($referrer ?? null)<div class="alert alert-success small"><i class="bi bi-gift"></i> {{ __('Invited by :school. When you buy your first package, you both get 1 month free.', ['school' => $referrer->name]) }}</div>@endif
         <form method="POST" action="{{ route('register') }}" class="row g-3">
             @csrf
             <div class="col-12"><label class="form-label">{{ __('School name') }} *</label><input name="school_name" value="{{ old('school_name') }}" class="form-control" required autofocus></div>

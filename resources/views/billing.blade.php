@@ -173,6 +173,17 @@
 @endpush
 @endif
 
+@php($refCount = \App\Models\School::where('referred_by_school_id', $school->id)->count())
+@php($refWon = \App\Models\School::where('referred_by_school_id', $school->id)->whereNotNull('referral_rewarded_at')->count())
+<div class="card mb-4 border-success-subtle" id="refer">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <i class="bi bi-gift fs-2 text-success"></i>
+        <div class="me-auto" style="min-width:0;max-width:560px"><div class="fw-semibold">Refer a school, get 1 month free</div>
+            <div class="small text-muted">Share your link with another school. When it buys its first package, <strong>both schools get 1 month free</strong>. Invited: {{ $refCount }} · joined: {{ $refWon }}.</div>
+            <div class="input-group input-group-sm mt-2"><input class="form-control font-monospace" id="refLink" value="{{ $school->referralLink() }}" readonly><button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('refLink').value).then(() => this.textContent = 'Copied')">Copy</button></div></div>
+        <a class="btn btn-success" target="_blank" rel="noopener" href="https://wa.me/?text={{ rawurlencode('We use TDS School software for admissions, fees, attendance and results. Try it free for a month: '.$school->referralLink()) }}"><i class="bi bi-whatsapp"></i> Share</a>
+    </div>
+</div>
 @if($smsReady)
 <div class="card mb-4" id="sms">
     <div class="card-header bg-white d-flex align-items-center gap-2"><i class="bi bi-chat-text"></i> SMS credits <span class="text-muted small">— bought separately, not part of any package</span></div>

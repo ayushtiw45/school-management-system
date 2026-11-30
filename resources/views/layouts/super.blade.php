@@ -33,7 +33,7 @@
         <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#an"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="an">
             <ul class="navbar-nav me-auto">
-                @foreach(['super.dashboard' => 'Dashboard', 'super.schools' => 'Schools', 'super.plans' => 'Packages', 'super.coupons' => 'Coupons', 'super.sms' => 'SMS', 'super.subscriptions' => 'Autopay', 'super.settings' => 'Settings', 'super.health' => 'Health & Backups', 'super.activity' => 'Activity', 'super.update' => 'Software Update'] as $r => $l)
+                @foreach(['super.dashboard' => 'Dashboard', 'super.schools' => 'Schools', 'super.leads' => 'Leads', 'super.plans' => 'Packages', 'super.coupons' => 'Coupons', 'super.sms' => 'SMS', 'super.subscriptions' => 'Autopay', 'super.settings' => 'Settings', 'super.security' => 'Security', 'super.health' => 'Health & Backups', 'super.activity' => 'Activity', 'super.update' => 'Software Update'] as $r => $l)
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs($r.'*') ? 'active' : '' }}" href="{{ route($r) }}">{{ $l }}</a></li>
                 @endforeach
             </ul>

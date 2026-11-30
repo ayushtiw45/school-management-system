@@ -41,6 +41,9 @@ Route::post('/razorpay/webhook', [BillingController::class, 'webhook'])->name('r
 
 Route::view('/whats-new', 'site.whats-new')->name('whats-new');
 Route::view('/catalog', 'site.catalog')->name('catalog');
+Route::get('/demo', [\App\Http\Controllers\LeadController::class, 'create'])->name('demo');
+Route::post('/demo', [\App\Http\Controllers\LeadController::class, 'store'])->middleware('throttle:5,1')->name('demo.store');
+Route::get('/demo/thanks', [\App\Http\Controllers\LeadController::class, 'thanks'])->name('demo.thanks');
 Route::get('/logo/{school:slug}', [SchoolAssetController::class, 'logo'])->name('school.logo');
 
 // Public online admission form of a school: /apply/{school-slug}
@@ -74,6 +77,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/two-factor', [\App\Http\Controllers\TwoFactorController::class, 'challenge'])->name('two-factor');
+    Route::post('/two-factor', [\App\Http\Controllers\TwoFactorController::class, 'verify'])->middleware('throttle:10,1')->name('two-factor.verify');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
     Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:3,1')->name('password.email');
@@ -112,6 +117,12 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
     Route::post('/sms/give', [Super\SmsController::class, 'give'])->name('sms.give');
     Route::get('/settings', [Super\SettingController::class, 'edit'])->name('settings');
     Route::put('/settings', [Super\SettingController::class, 'update'])->name('settings.update');
+    Route::get('/security', [\App\Http\Controllers\TwoFactorController::class, 'show'])->name('security');
+    Route::post('/security/start', [\App\Http\Controllers\TwoFactorController::class, 'start'])->name('security.start');
+    Route::post('/security/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('security.confirm');
+    Route::post('/security/disable', [\App\Http\Controllers\TwoFactorController::class, 'disable'])->name('security.disable');
+    Route::get('/leads', [Super\LeadController::class, 'index'])->name('leads');
+    Route::put('/leads/{lead}', [Super\LeadController::class, 'update'])->name('leads.update');
     Route::get('/health', [Super\HealthController::class, 'index'])->name('health');
     Route::post('/health/backup', [Super\HealthController::class, 'backupNow'])->middleware('throttle:5,1')->name('health.backup');
     Route::get('/activity', [Super\ActivityController::class, 'index'])->name('activity');
@@ -192,6 +203,7 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::post('/fee-structure/generate', [FeeStructureController::class, 'generate'])->name('fee-structure.generate');
 
         Route::get('/pending-fees', [StudentFeeController::class, 'pending'])->name('fees.pending');
+        Route::get('/pending-fees/whatsapp', [StudentFeeController::class, 'whatsappAll'])->name('fees.whatsapp');
         Route::get('/students/{student}/fee-slip', [StudentFeeController::class, 'slip'])->name('students.feeslip');
         Route::post('/students/{student}/fees', [StudentFeeController::class, 'store'])->name('students.fees.store');
         Route::post('/students/{student}/fees/generate', [StudentFeeController::class, 'generate'])->name('students.fees.generate');

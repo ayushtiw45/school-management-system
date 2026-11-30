@@ -18,6 +18,7 @@ class School extends Model
             'paid_until' => 'datetime',
             'activated_at' => 'datetime',
             'trial_ends_at' => 'datetime',
+            'referral_rewarded_at' => 'datetime',
         ];
     }
 
@@ -32,7 +33,24 @@ class School extends Model
                 }
                 $s->slug = $slug;
             }
+            if (! $s->referral_code) {
+                do {
+                    $code = strtoupper(Str::random(6));
+                } while (static::where('referral_code', $code)->exists());
+                $s->referral_code = $code;
+            }
         });
+    }
+
+    /** Link a new school can sign up with: both get a free month when it buys its first package. */
+    public function referralLink(): string
+    {
+        return route('register', ['ref' => $this->referral_code]);
+    }
+
+    public function referredBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(School::class, 'referred_by_school_id');
     }
 
     /**

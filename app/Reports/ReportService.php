@@ -27,6 +27,7 @@ class ReportService
         'pending' => ['Pending Fees Report', 'Students with unpaid fees up to a date.', ['upto', 'class', 'section'], 'Dues'],
         'paid_unpaid' => ['Paid & Unpaid Fee Records', 'Each fee instalment with its status.', ['session', 'class', 'section', 'fee_head', 'fee_status', 'upto'], 'Dues'],
         'discount' => ['Discount Report', 'All discounts and concessions given.', ['session', 'class'], 'Dues'],
+        'concession' => ['Concession & Scholarship Report', 'Students with a concession or scholarship: concession %, fee, discount given, paid and balance.', ['session', 'class', 'section'], 'Dues'],
         'expenses' => ['Expense Register', 'All school expenses between two dates.', ['from', 'to', 'expense_category'], 'Expenses'],
         'expense_monthly' => ['Monthly Expense Report', 'Expenses by category for each month of the session, with income vs expense.', ['session'], 'Expenses'],
     ];
@@ -436,6 +437,41 @@ class ReportService
             $rows,
             ['student' => 'Total'] + ReportData::sum($rows, ['amount', 'discount']),
             ['Total Discount' => inr($fees->sum('discount')), 'Students' => (string) $fees->pluck('student_id')->unique()->count()],
+        );
+    }
+
+    private function concession(Request $r): ReportData
+    {
+        $session = $this->session($r);
+        $scope = fn ($q) => $q->where('academic_session_id', $session->id);
+        $students = $this->filterStudents(Student::query(), $r)->with(['schoolClass', 'section'])
+            ->where(fn ($q) => $q->where('concession_percent', '>', 0)->orWhereHas('fees', fn ($f) => $f->where('academic_session_id', $session->id)->where('discount', '>', 0)))
+            ->withSum(['fees as t_amount' => $scope], 'amount')->withSum(['fees as t_discount' => $scope], 'discount')
+            ->withSum(['fees as t_fine' => $scope], 'fine')->withSum(['fees as t_paid' => $scope], 'paid')
+            ->orderBy('school_class_id')->orderBy('first_name')->get();
+
+        $rows = $students->map(function ($s) {
+            $net = (float) $s->t_amount - (float) $s->t_discount + (float) $s->t_fine;
+
+            return [
+                'student' => $s->full_name, 'adm' => $s->student_code ?: $s->admission_no, 'class' => $s->class_label,
+                'concession' => (float) $s->concession_percent ? ($s->concession_percent + 0).'%' : '—',
+                'amount' => (float) $s->t_amount, 'discount' => (float) $s->t_discount, 'net' => $net,
+                'paid' => (float) $s->t_paid, 'balance' => max(0, $net - (float) $s->t_paid),
+            ];
+        })->all();
+
+        return new ReportData(
+            'Concession & Scholarship Report',
+            'Session '.$session->name.$this->classLabel($r),
+            [
+                'student' => ['label' => 'Student'], 'adm' => ['label' => 'Student ID'], 'class' => ['label' => 'Class'], 'concession' => ['label' => 'Concession %'],
+                'amount' => ['label' => 'Fee', 'type' => 'money'], 'discount' => ['label' => 'Concession given', 'type' => 'money'], 'net' => ['label' => 'Net fee', 'type' => 'money'],
+                'paid' => ['label' => 'Paid', 'type' => 'money'], 'balance' => ['label' => 'Balance', 'type' => 'money'],
+            ],
+            $rows,
+            ['student' => 'Total'] + ReportData::sum($rows, ['amount', 'discount', 'net', 'paid', 'balance']),
+            ['Students' => (string) count($rows), 'Total concession' => inr(array_sum(array_column($rows, 'discount')))],
         );
     }
 

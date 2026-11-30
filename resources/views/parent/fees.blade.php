@@ -2,39 +2,39 @@
 @section('title', 'Fees')
 @section('content')
 <div class="p-card mb-3">
-    <div class="fw-semibold mb-2">Fees due · {{ $student->first_name }}</div>
+    <div class="fw-semibold mb-2">{{ __('Fees due') }} · {{ $student->first_name }}</div>
     @if($dues->isEmpty())
-        <div class="text-success"><i class="bi bi-check-circle-fill"></i> No fees due. Thank you!</div>
+        <div class="text-success"><i class="bi bi-check-circle-fill"></i> {{ __('No fees due. Thank you!') }}</div>
     @else
         <form id="payForm">
             @foreach($dues as $f)
                 @php($late = $f->due_date && $f->due_date->lte(today()))
                 <label class="d-flex align-items-center gap-2 border-top py-2">
                     @if($payOnline)<input type="checkbox" class="form-check-input mt-0 fee" value="{{ $f->id }}" data-amt="{{ $f->balance() }}" @checked($late)>@endif
-                    <span class="me-auto"><span class="fw-semibold">{{ $f->title }}</span><span class="d-block small {{ $late ? 'text-danger' : 'muted' }}">Due {{ $f->due_date?->format('d M Y') ?? '—' }}{{ $late ? ' · overdue' : '' }}</span></span>
+                    <span class="me-auto"><span class="fw-semibold">{{ $f->title }}</span><span class="d-block small {{ $late ? 'text-danger' : 'muted' }}">{{ __('Due') }} {{ $f->due_date?->format('d M Y') ?? '—' }}{{ $late ? ' · '.__('overdue') : '' }}</span></span>
                     <span class="fw-semibold">₹{{ number_format($f->balance(), 0) }}</span>
                 </label>
             @endforeach
             @if($payOnline)
-                <div class="border-top pt-3 d-flex align-items-center"><span>Selected</span><span class="ms-auto fs-5 fw-bold" id="sum">₹0</span></div>
+                <div class="border-top pt-3 d-flex align-items-center"><span>{{ __('Selected') }}</span><span class="ms-auto fs-5 fw-bold" id="sum">₹0</span></div>
                 <div class="alert alert-danger small mt-2 d-none" id="payErr"></div>
-                <button type="button" class="btn btn-brand btn-lg w-100 mt-2" id="payBtn"><i class="bi bi-lock"></i> Pay online</button>
-                <div class="small muted text-center mt-2">UPI, card or net banking · secure payment by Razorpay · receipt comes at once</div>
+                <button type="button" class="btn btn-brand btn-lg w-100 mt-2" id="payBtn"><i class="bi bi-lock"></i> {{ __('Pay online') }}</button>
+                <div class="small muted text-center mt-2">{{ __('UPI, card or net banking · secure payment by Razorpay · receipt comes at once') }}</div>
             @else
-                <div class="small muted border-top pt-2">Please pay these at the school office.</div>
+                <div class="small muted border-top pt-2">{{ __('Please pay these at the school office.') }}</div>
             @endif
         </form>
     @endif
 </div>
 <div class="p-card">
-    <div class="fw-semibold mb-2">Payments</div>
+    <div class="fw-semibold mb-2">{{ __('Payments') }}</div>
     @forelse($payments as $p)
         <a href="{{ route('parent.receipt', [$school, $p]) }}" class="d-flex align-items-center small border-top py-2 text-decoration-none text-reset">
             <span><span class="fw-semibold">{{ $p->receipt_no }}</span><span class="d-block muted">{{ $p->payment_date->format('d M Y') }} · {{ $p->methodLabel() }}</span></span>
             <span class="ms-auto fw-semibold">₹{{ number_format($p->amount, 0) }}</span><i class="bi bi-receipt ms-2 muted"></i>
         </a>
     @empty
-        <div class="small muted">No payments yet.</div>
+        <div class="small muted">{{ __('No payments yet.') }}</div>
     @endforelse
 </div>
 @if($payOnline && $dues->isNotEmpty())

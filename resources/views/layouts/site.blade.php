@@ -88,6 +88,7 @@
             @if($wa)<a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>@endif
             @if(\App\Models\PlatformSetting::get('contact_phone'))<a href="tel:{{ preg_replace('/[^\d+]/', '', \App\Models\PlatformSetting::get('contact_phone')) }}"><i class="bi bi-telephone"></i> {{ \App\Models\PlatformSetting::get('contact_phone') }}</a>@endif
             @if(\App\Models\PlatformSetting::get('contact_email'))<a href="mailto:{{ \App\Models\PlatformSetting::get('contact_email') }}"><i class="bi bi-envelope"></i> {{ \App\Models\PlatformSetting::get('contact_email') }}</a>@endif
+            <a href="{{ route('demo') }}">{{ __('Free demo') }}</a>
             <a href="{{ route('catalog') }}">{{ __('Catalog') }}</a>
             <a href="{{ route('whats-new') }}">{{ __("What's new") }}</a>
             <a href="{{ route('contact') }}">{{ __('Contact us') }}</a>

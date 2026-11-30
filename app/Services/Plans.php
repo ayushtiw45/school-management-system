@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\DB;
  */
 class Plans
 {
+    /** Free days each school gets when a referred school buys its first package. */
+    public const REFERRAL_DAYS = 30;
+
     public function __construct(private Razorpay $razorpay, private Billing $billing) {}
 
     public static function gstRate(): float
@@ -183,6 +186,13 @@ class Plans
                 $this->billing->cancel($live);
             } catch (\Throwable $e) {
                 report($e);
+            }
+        }
+        // referral: the first paid package gives both schools a free month
+        if ($p->amount > 0 && $school->referred_by_school_id && ! $school->referral_rewarded_at) {
+            $school->forceFill(['paid_until' => $school->paid_until->copy()->addDays(self::REFERRAL_DAYS), 'referral_rewarded_at' => now()])->save();
+            if ($ref = School::whereKey($school->referred_by_school_id)->lockForUpdate()->first()) {
+                $ref->forceFill(['paid_until' => ($ref->paid_until && $ref->paid_until->isFuture() ? $ref->paid_until->copy() : now())->addDays(self::REFERRAL_DAYS)])->save();
             }
         }
         if ($p->coupon_id && ! CouponRedemption::where('coupon_id', $p->coupon_id)->where('school_id', $school->id)->exists()) {

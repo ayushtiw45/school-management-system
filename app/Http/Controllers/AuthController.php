@@ -29,6 +29,15 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Email or password is incorrect.'])->onlyInput('email');
         }
 
+        // owner with two-step login: ask for the 6-digit code first
+        if ($request->user()->two_factor_confirmed_at) {
+            $id = $request->user()->id;
+            Auth::logout();
+            $request->session()->regenerate();
+            $request->session()->put('two_factor', ['id' => $id, 'remember' => $request->boolean('remember'), 'at' => time()]);
+
+            return redirect()->route('two-factor');
+        }
         $request->session()->regenerate();
         $user = $request->user();
         if ($user->is_super_admin && ! $user->school_id) {
@@ -38,9 +47,13 @@ class AuthController extends Controller
         return redirect()->intended(route('dashboard'));
     }
 
-    public function showRegister()
+    public function showRegister(Request $request)
     {
-        return view('auth.register');
+        if ($request->filled('ref')) {
+            $request->session()->put('referral_code', strtoupper(substr((string) $request->input('ref'), 0, 12)));
+        }
+
+        return view('auth.register', ['referrer' => ($code = $request->session()->get('referral_code')) ? \App\Models\School::where('referral_code', $code)->first() : null]);
     }
 
     /** A new school signs up: school + admin login + default classes/fees. Everything stays locked until ₹1 is paid. */
@@ -60,6 +73,9 @@ class AuthController extends Controller
             ['name' => $data['school_name'], 'phone' => $data['phone'], 'email' => $data['email'], 'city' => $data['city'], 'state' => $data['state'] ?? null],
             ['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'], 'password' => $data['password']],
         );
+        if (($code = $request->session()->pull('referral_code')) && ($ref = \App\Models\School::where('referral_code', $code)->first()) && $ref->id !== $user->school_id) {
+            \App\Models\School::whereKey($user->school_id)->update(['referred_by_school_id' => $ref->id]);
+        }
         Auth::login($user, true);
         $request->session()->regenerate();
 

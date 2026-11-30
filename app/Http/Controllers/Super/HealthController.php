@@ -58,6 +58,8 @@ class HealthController extends Controller
             $add('Server', $free > 500 * 1048576 ? true : 'warn', 'Free disk space', number_format($free / 1073741824, 1).' GB free.', 'Delete old backups below or upgrade the hosting plan.');
         }
 
+        $add('Server', auth()->user()?->two_factor_confirmed_at ? true : 'warn', 'Two-step login for the owner', auth()->user()?->two_factor_confirmed_at ? 'On.' : 'Off: a stolen password would open every school.', 'Owner panel → Security → Set up two-step login.');
+
         // automatic jobs
         $beat = Cache::get('scheduler:last_run');
         $cronOk = $beat && now()->diffInMinutes(\Carbon\Carbon::parse($beat)) <= 5;
