@@ -25,9 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\EnsureRole::class,
             'school' => \App\Http\Middleware\EnsureSchoolAccess::class,
             'feature' => \App\Http\Middleware\RequireFeature::class,
+            'parent' => \App\Http\Middleware\ParentPortal::class,
             'super' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);
-        $middleware->validateCsrfTokens(except: ['razorpay/webhook']);
+        $middleware->validateCsrfTokens(except: ['razorpay/webhook', 'razorpay/school/*']);
         $middleware->encryptCookies(except: ['locale']);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->is_super_admin && ! $r->user()->school_id ? '/super' : '/dashboard');

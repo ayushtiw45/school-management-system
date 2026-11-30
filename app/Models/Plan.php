@@ -13,6 +13,7 @@ class Plan extends Model
         'staff' => 'Staff & teachers: attendance, leave, timetable, payroll',
         'transport' => 'Transport: buses, routes, fuel, maintenance & profit',
         'exams' => 'Exams, marks, report cards & admit cards',
+        'parent_portal' => 'Parent portal with online fee payment',
         'all_roles' => 'Principal & reception logins',
         'all_reports' => 'All reports in Excel & PDF',
         'branding' => 'Your school name & logo (no TDS branding)',

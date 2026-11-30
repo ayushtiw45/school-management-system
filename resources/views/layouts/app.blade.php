@@ -171,6 +171,11 @@
         @if($u->isAdmin())
             <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><i class="bi bi-shield-lock"></i>Users & Roles</a>
             <a class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.edit') }}"><i class="bi bi-building-gear"></i>School Settings</a>
+            @if($brandSchool->hasFeature('parent_portal'))
+                <a class="nav-link {{ request()->routeIs('parent-portal.*') ? 'active' : '' }}" href="{{ route('parent-portal.show') }}"><i class="bi bi-phone"></i>Parent Portal</a>
+            @else
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="parent_portal"><i class="bi bi-phone"></i>Parent Portal<i class="bi bi-lock-fill"></i></a>
+            @endif
         @endif
         @if($u->hasRole('admin', 'principal'))
             <a class="nav-link {{ request()->routeIs('data.*') ? 'active' : '' }}" href="{{ route('data.index') }}"><i class="bi bi-arrow-down-up"></i>Import & Export</a>

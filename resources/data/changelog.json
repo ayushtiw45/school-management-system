@@ -2,6 +2,36 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.12.0",
+      "date": "2026-11-30",
+      "title": {
+        "en": "Parent portal and online fee payment",
+        "hi": "पैरेंट पोर्टल और ऑनलाइन फ़ीस"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "Parent portal: parents log in on their phone with the Student ID and mobile number, and see fees due, receipts, attendance, school messages and published report cards of all their children.",
+          "hi": "पैरेंट पोर्टल: अभिभावक फ़ोन पर Student ID और मोबाइल नंबर से लॉगिन करके अपने सभी बच्चों की बकाया फ़ीस, रसीदें, उपस्थिति, स्कूल के मैसेज और रिपोर्ट कार्ड देखते हैं।"
+        },
+        {
+          "type": "new",
+          "en": "Online fee payment: parents pay by UPI, card or net banking; the money goes straight into the school's own Razorpay account and the fee receipt is made automatically.",
+          "hi": "ऑनलाइन फ़ीस: अभिभावक UPI, कार्ड या नेट बैंकिंग से फ़ीस भरते हैं; पैसा सीधे स्कूल के अपने Razorpay खाते में जाता है और रसीद अपने आप बनती है।"
+        },
+        {
+          "type": "new",
+          "en": "Parent Portal page for the admin: portal link with a WhatsApp share button, Razorpay keys, and the list of online payments.",
+          "hi": "एडमिन के लिए Parent Portal पेज: पोर्टल लिंक और WhatsApp पर शेयर बटन, Razorpay keys, और ऑनलाइन पेमेंट की सूची।"
+        },
+        {
+          "type": "improved",
+          "en": "Exam results can be published to parents from the exam page. The parent portal comes with the Premium package.",
+          "hi": "परीक्षा के पेज से रिज़ल्ट अभिभावकों के लिए पब्लिश किए जा सकते हैं। पैरेंट पोर्टल Premium पैकेज में है।"
+        }
+      ]
+    },
+    {
       "version": "1.11.0",
       "date": "2026-11-30",
       "title": {

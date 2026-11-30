@@ -47,7 +47,7 @@
     </div>
     @include('partials.terms', ['key' => 'receipt_terms'])
 </div>
-@if(auth()->user()->isAdmin())
+@if(auth()->user()?->isAdmin())
     <div class="text-center mb-4 no-print">
         <form method="POST" action="{{ route('payments.destroy', $p) }}" onsubmit="return confirm('Cancel this receipt? The paid amount will be added back to the student\'s dues.')">
             @csrf @method('DELETE')

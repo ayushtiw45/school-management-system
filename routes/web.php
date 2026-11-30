@@ -44,6 +44,27 @@ Route::view('/catalog', 'site.catalog')->name('catalog');
 Route::get('/logo/{school:slug}', [SchoolAssetController::class, 'logo'])->name('school.logo');
 
 // Public online admission form of a school: /apply/{school-slug}
+// Parent portal (Premium)
+Route::prefix('parent/{school:slug}')->name('parent.')->group(function () {
+    Route::middleware('parent:guest')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ParentController::class, 'login'])->name('login');
+        Route::post('/login', [\App\Http\Controllers\ParentController::class, 'doLogin'])->middleware('throttle:20,1')->name('login.post');
+    });
+    Route::middleware('parent')->group(function () {
+        Route::post('/logout', [\App\Http\Controllers\ParentController::class, 'logout'])->name('logout');
+        Route::get('/home', [\App\Http\Controllers\ParentController::class, 'home'])->name('home');
+        Route::get('/child/{student}', [\App\Http\Controllers\ParentController::class, 'switch'])->whereNumber('student')->name('switch');
+        Route::get('/photo/{student}', [\App\Http\Controllers\ParentController::class, 'photo'])->whereNumber('student')->name('photo');
+        Route::get('/fees', [\App\Http\Controllers\ParentController::class, 'fees'])->name('fees');
+        Route::get('/receipt/{payment}', [\App\Http\Controllers\ParentController::class, 'receipt'])->name('receipt');
+        Route::get('/attendance', [\App\Http\Controllers\ParentController::class, 'attendance'])->name('attendance');
+        Route::get('/results', [\App\Http\Controllers\ParentController::class, 'results'])->name('results');
+        Route::get('/results/{exam}', [\App\Http\Controllers\ParentController::class, 'reportCard'])->name('report-card');
+        Route::post('/pay', [\App\Http\Controllers\ParentController::class, 'pay'])->middleware('throttle:10,1')->name('pay');
+        Route::post('/paid', [\App\Http\Controllers\ParentController::class, 'paid'])->name('paid');
+    });
+});
+Route::post('/razorpay/school/{school:slug}/webhook', [\App\Http\Controllers\ParentController::class, 'webhook'])->name('parent.webhook');
 Route::get('/apply/{school:slug}', [OnlineAdmissionController::class, 'create'])->name('apply');
 Route::post('/apply/{school:slug}', [OnlineAdmissionController::class, 'store'])->middleware('throttle:10,1')->name('apply.store');
 Route::get('/apply/{school:slug}/form', [OnlineAdmissionController::class, 'blankForm'])->name('apply.form');
@@ -357,6 +378,12 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::delete('/{exam}', [\App\Http\Controllers\ExamController::class, 'destroy'])->name('destroy');
         Route::get('/{exam}/setup/{class}', [\App\Http\Controllers\ExamController::class, 'setup'])->name('setup');
         Route::post('/{exam}/setup/{class}', [\App\Http\Controllers\ExamController::class, 'saveSetup'])->name('setup.save');
+    });
+
+    // Parent portal settings (Premium)
+    Route::middleware(['role:admin', 'feature:parent_portal'])->group(function () {
+        Route::get('/parent-portal', [\App\Http\Controllers\ParentPortalSettingsController::class, 'show'])->name('parent-portal.show');
+        Route::post('/parent-portal', [\App\Http\Controllers\ParentPortalSettingsController::class, 'save'])->name('parent-portal.save');
     });
 
     // Who changed what

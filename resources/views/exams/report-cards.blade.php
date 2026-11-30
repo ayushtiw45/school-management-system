@@ -16,7 +16,7 @@
                 <tr><th>Father</th><td>{{ $s->father_name }}</td><th>Mother</th><td>{{ $s->mother_name }}</td></tr>
                 <tr><th>Date of birth</th><td>{{ $s->dob?->format('d-m-Y') }}</td><th>Attendance</th><td>{{ $marked ? $present.' / '.$marked.' days ('.round($present / $marked * 100).'%)' : '—' }}</td></tr>
             </table>
-            @if($s->photo)<img src="{{ route('students.photo', $s) }}" class="rc-photo" alt="">@endif
+            @if($s->photo)<img src="{{ isset($parentSchool) ? route('parent.photo', [$parentSchool, $s->id]) : route('students.photo', $s) }}" class="rc-photo" alt="">@endif
         </div>
         <table class="table table-sm table-bordered rc-grid">
             <thead class="table-light"><tr><th>Subject</th><th>Max marks</th><th>Pass marks</th><th>Marks obtained</th><th>Grade</th></tr></thead>
