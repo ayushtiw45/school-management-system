@@ -16,7 +16,7 @@ class AuditLog extends Model
     /** Shown in the log instead of the class name. */
     public const SUBJECTS = [
         'Payment' => 'Fee receipt', 'StudentFee' => 'Student fee', 'FeeStructure' => 'Fee structure', 'FeeHead' => 'Fee category',
-        'Student' => 'Student', 'Expense' => 'Expense', 'User' => 'Login', 'Payroll' => 'Salary', 'Employee' => 'Staff',
+        'Student' => 'Student', 'Expense' => 'Expense', 'User' => 'Login', 'Payroll' => 'Salary', 'Employee' => 'Staff', 'ExamMark' => 'Exam marks',
     ];
 
     /** Fields never written to the log. */

@@ -339,6 +339,26 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::get('/register', [\App\Http\Controllers\StudentAttendanceController::class, 'register'])->name('register');
     });
 
+    // Exams, marks, report cards (Standard and Premium)
+    Route::middleware(['role:admin,principal,teacher', 'feature:exams'])->prefix('exams')->name('exams.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ExamController::class, 'index'])->name('index');
+        Route::get('/{exam}', [\App\Http\Controllers\ExamController::class, 'show'])->name('show');
+        Route::get('/{exam}/marks/{section}', [\App\Http\Controllers\ExamController::class, 'marks'])->name('marks');
+        Route::post('/{exam}/marks/{section}', [\App\Http\Controllers\ExamController::class, 'saveMarks'])->name('marks.save');
+        Route::get('/{exam}/results/{section}', [\App\Http\Controllers\ExamController::class, 'results'])->name('results');
+        Route::get('/{exam}/report-cards/{section}', [\App\Http\Controllers\ExamController::class, 'reportCards'])->name('report-cards');
+        Route::get('/{exam}/admit-cards/{section}', [\App\Http\Controllers\ExamController::class, 'admitCards'])->name('admit-cards');
+    });
+    Route::middleware(['role:admin,principal', 'feature:exams'])->prefix('exams')->name('exams.')->group(function () {
+        Route::post('/', [\App\Http\Controllers\ExamController::class, 'store'])->name('store');
+        Route::post('/grade-scale', [\App\Http\Controllers\ExamController::class, 'saveScale'])->name('scale');
+        Route::put('/{exam}', [\App\Http\Controllers\ExamController::class, 'update'])->name('update');
+        Route::post('/{exam}/publish', [\App\Http\Controllers\ExamController::class, 'publish'])->name('publish');
+        Route::delete('/{exam}', [\App\Http\Controllers\ExamController::class, 'destroy'])->name('destroy');
+        Route::get('/{exam}/setup/{class}', [\App\Http\Controllers\ExamController::class, 'setup'])->name('setup');
+        Route::post('/{exam}/setup/{class}', [\App\Http\Controllers\ExamController::class, 'saveSetup'])->name('setup.save');
+    });
+
     // Who changed what
     Route::middleware('role:admin,principal')->get('/activity', [\App\Http\Controllers\ActivityController::class, 'index'])->name('activity.index');
 

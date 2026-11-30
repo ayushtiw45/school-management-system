@@ -2,6 +2,41 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.11.0",
+      "date": "2026-11-30",
+      "title": {
+        "en": "Exams, report cards and admit cards",
+        "hi": "परीक्षा, रिपोर्ट कार्ड और एडमिट कार्ड"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "Exams: create an exam, choose the subjects of each class with max marks, pass marks, date and time (or the same for all classes).",
+          "hi": "परीक्षा: परीक्षा बनाएँ, हर क्लास के विषय चुनें — पूरे अंक, पास अंक, तारीख और समय (या सब क्लास के लिए एक जैसे)।"
+        },
+        {
+          "type": "new",
+          "en": "Quick marks entry for a whole section, with A for absent and a check for marks above the maximum. Teachers can enter marks from their login.",
+          "hi": "पूरे सेक्शन के अंक एक साथ भरें, गैरहाज़िर के लिए A, और पूरे अंक से ज़्यादा भरने पर चेतावनी। टीचर अपने लॉगिन से अंक भर सकते हैं।"
+        },
+        {
+          "type": "new",
+          "en": "Results with total, percentage, grade, rank and pass / fail; printed report cards with attendance and principal signature; admit cards with the exam timetable.",
+          "hi": "रिज़ल्ट: कुल अंक, प्रतिशत, ग्रेड, रैंक और पास/फ़ेल; प्रिंट होने वाले रिपोर्ट कार्ड (उपस्थिति और प्रिंसिपल के हस्ताक्षर के साथ); परीक्षा टाइम-टेबल के साथ एडमिट कार्ड।"
+        },
+        {
+          "type": "new",
+          "en": "Your own grade scale (A1, A2, B1… by default) and a note printed on every report card.",
+          "hi": "अपना ग्रेड स्केल (डिफ़ॉल्ट A1, A2, B1…) और हर रिपोर्ट कार्ड पर छपने वाला नोट।"
+        },
+        {
+          "type": "improved",
+          "en": "Exams come with the Standard and Premium packages. Changes to marks appear in the Activity Log.",
+          "hi": "परीक्षा मॉड्यूल Standard और Premium पैकेज में है। अंकों में बदलाव एक्टिविटी लॉग में दिखते हैं।"
+        }
+      ]
+    },
+    {
       "version": "1.10.0",
       "date": "2026-11-30",
       "title": {

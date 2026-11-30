@@ -91,6 +91,13 @@
         @if($u->canMarkAttendance())
             <a class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}" href="{{ route('attendance.index') }}"><i class="bi bi-calendar-check"></i>Student Attendance</a>
         @endif
+        @if($u->hasRole('admin', 'principal', 'teacher'))
+            @if($brandSchool->hasFeature('exams'))
+                <a class="nav-link {{ request()->routeIs('exams.*') ? 'active' : '' }}" href="{{ route('exams.index') }}"><i class="bi bi-journal-check"></i>Exams & Results</a>
+            @else
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="exams"><i class="bi bi-journal-check"></i>Exams & Results<i class="bi bi-lock-fill"></i></a>
+            @endif
+        @endif
         @if($u->hasRole('admin', 'principal'))
             <a class="nav-link {{ request()->routeIs('students.promote') ? 'active' : '' }}" href="{{ route('students.promote') }}"><i class="bi bi-arrow-up-circle"></i>Promote Students</a>
         @endif

@@ -12,6 +12,7 @@ class Plan extends Model
         'reception' => 'Reception: enquiries, follow-ups & daily report',
         'staff' => 'Staff & teachers: attendance, leave, timetable, payroll',
         'transport' => 'Transport: buses, routes, fuel, maintenance & profit',
+        'exams' => 'Exams, marks, report cards & admit cards',
         'all_roles' => 'Principal & reception logins',
         'all_reports' => 'All reports in Excel & PDF',
         'branding' => 'Your school name & logo (no TDS branding)',
