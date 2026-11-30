@@ -21,7 +21,8 @@
         .sidebar a.nav-link.active { color:#fff; background:rgba(255,75,50,.12); border-left-color:var(--amber); }
         .sidebar a.nav-link i { width:1.5rem; display:inline-block; }
         .sidebar.locked a.nav-link:not(.billing-link) { opacity:.55; }
-        .sidebar a.plan-lock { opacity:.6; } .sidebar .lock-tag { float:right; font-size:.62rem; background:#FF4B32; color:#fff; border-radius:999px; padding:.1rem .45rem; margin-top:.15rem; }
+        .sidebar a.plan-lock { opacity:.62; } .sidebar a.plan-lock:hover { opacity:1; } .sidebar a.plan-lock .bi-lock-fill { float:right; color:#FF4B32; font-size:.8rem; margin-top:.2rem; width:auto; }
+        .sidebar .lock-tag { float:right; font-size:.62rem; background:#FF4B32; color:#fff; border-radius:999px; padding:.1rem .45rem; margin-top:.15rem; }
         .sidebar.locked a.nav-link:not(.billing-link)::after { content:'\F47B'; font-family:'bootstrap-icons'; float:right; color:var(--amber); }
         .main { margin-left:250px; }
         .topbar { background:#fff; border-bottom:1px solid #e5e7eb; }
@@ -73,11 +74,12 @@
             <a class="nav-link {{ request()->routeIs('enquiries.create') ? 'active' : '' }}" href="{{ route('enquiries.create') }}"><i class="bi bi-chat-square-text"></i>New Enquiry</a>
             <a class="nav-link {{ request()->routeIs('enquiries.index', 'enquiries.show') ? 'active' : '' }}" href="{{ route('enquiries.index') }}"><i class="bi bi-telephone-forward"></i>Enquiries & Follow-ups</a>
             @else
-            <a class="nav-link plan-lock" href="{{ route('billing') }}"><i class="bi bi-telephone-forward"></i>Enquiries <span class="lock-tag">Standard</span></a>
+            <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-chat-square-text"></i>New Enquiry<i class="bi bi-lock-fill"></i></a>
+            <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-telephone-forward"></i>Enquiries & Follow-ups<i class="bi bi-lock-fill"></i></a>
             @endif
             <a class="nav-link {{ request()->routeIs('admissions.create') ? 'active' : '' }}" href="{{ route('admissions.create') }}"><i class="bi bi-person-plus"></i>New Admission</a>
             <a class="nav-link {{ request()->routeIs('admissions.index') ? 'active' : '' }}" href="{{ route('admissions.index') }}"><i class="bi bi-inboxes"></i>Admission List</a>
-            @if($brandSchool->hasFeature('reception'))<a class="nav-link {{ request()->routeIs('enquiries.report') ? 'active' : '' }}" href="{{ route('enquiries.report') }}"><i class="bi bi-calendar-day"></i>Daily Report</a>@endif
+            @if($brandSchool->hasFeature('reception'))<a class="nav-link {{ request()->routeIs('enquiries.report') ? 'active' : '' }}" href="{{ route('enquiries.report') }}"><i class="bi bi-calendar-day"></i>Daily Report</a>@else<a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="reception"><i class="bi bi-calendar-day"></i>Daily Report<i class="bi bi-lock-fill"></i></a>@endif
         @endif
 
         <div class="nav-head">Students</div>
@@ -88,7 +90,9 @@
 
         @if($u->canSeeStaff() && ! $brandSchool->hasFeature('staff'))
             <div class="nav-head">Staff & Teachers</div>
-            <a class="nav-link plan-lock" href="{{ route('billing') }}"><i class="bi bi-person-workspace"></i>Staff, attendance, payroll <span class="lock-tag">Standard</span></a>
+            @foreach([['bi-person-workspace', 'Staff Dashboard'], ['bi-people-fill', 'All Staff'], ['bi-calendar2-check', 'Staff Attendance'], ['bi-calendar2-x', 'Leave'], ['bi-table', 'Timetable'], ['bi-wallet2', 'Payroll']] as [$ic, $lb])
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="staff"><i class="bi {{ $ic }}"></i>{{ $lb }}<i class="bi bi-lock-fill"></i></a>
+            @endforeach
         @elseif($u->canSeeStaff())
             <div class="nav-head">Staff & Teachers @if(! $u->canManageStaff())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
             <a class="nav-link {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}" href="{{ route('staff.dashboard') }}"><i class="bi bi-person-workspace"></i>Staff Dashboard</a>
@@ -119,7 +123,9 @@
         @endif
         @if($u->canSeeTransport() && ! $brandSchool->hasFeature('transport'))
             <div class="nav-head">Transport</div>
-            <a class="nav-link plan-lock" href="{{ route('billing') }}"><i class="bi bi-bus-front"></i>Transport <span class="lock-tag">Premium</span></a>
+            @foreach([['bi-bus-front', 'Transport Dashboard'], ['bi-signpost-split', 'Routes & Students'], ['bi-truck-front', 'Vehicles'], ['bi-person-vcard', 'Drivers & Conductors'], ['bi-fuel-pump', 'Fuel & Maintenance'], ['bi-graph-up-arrow', 'Profit & Loss']] as [$ic, $lb])
+                <a class="nav-link plan-lock" href="{{ route('billing') }}" data-upgrade="transport"><i class="bi {{ $ic }}"></i>{{ $lb }}<i class="bi bi-lock-fill"></i></a>
+            @endforeach
         @elseif($u->canSeeTransport())
             <div class="nav-head">Transport @if(! $u->canManageTransport())<span class="badge text-bg-secondary ms-1" style="font-size:.6rem">view only</span>@endif</div>
             <a class="nav-link {{ request()->routeIs('transport.dashboard') ? 'active' : '' }}" href="{{ route('transport.dashboard') }}"><i class="bi bi-bus-front"></i>Transport Dashboard</a>
@@ -223,6 +229,7 @@
     </main>
 </div>
 
+@auth @if(isset($brandSchool) && $brandSchool)@include('partials.upgrade-modal')@endif @endauth
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script>
     // Class → Section dropdowns: any <select data-sections-for="#classSelect">

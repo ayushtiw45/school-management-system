@@ -2,6 +2,36 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.8.1",
+      "date": "2026-11-30",
+      "title": {
+        "en": "Package locks and Unlock pop-up",
+        "hi": "पैकेज लॉक और अनलॉक पॉप-अप"
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "en": "A package's modules and login limit now apply from the day it is bought, even while free days are left. Before choosing a package, the free trial still opens every module.",
+          "hi": "पैकेज खरीदते ही उसके मॉड्यूल और लॉगिन की सीमा उसी दिन से लागू होती है, भले ही मुफ़्त दिन बाकी हों। पैकेज चुनने से पहले फ़्री ट्रायल में सभी मॉड्यूल खुले रहते हैं।"
+        },
+        {
+          "type": "new",
+          "en": "Login limit: only as many users as the package allows can log in (admins first). Users & Roles shows \"Logins used\" and marks the users who cannot log in.",
+          "hi": "लॉगिन सीमा: पैकेज में जितने लॉगिन हैं, उतने ही यूज़र लॉगिन कर सकते हैं (पहले एडमिन)। Users & Roles में \"Logins used\" दिखता है और जो लॉगिन नहीं कर सकते उन पर निशान लगता है।"
+        },
+        {
+          "type": "new",
+          "en": "Locked modules show with a lock in the menu. Clicking opens an \"Unlock\" pop-up with what you get, the package that has it and its price, and an \"Upgrade\" button that opens that package on Plan & Billing.",
+          "hi": "बंद मॉड्यूल मेन्यू में ताले के साथ दिखते हैं। क्लिक करने पर \"Unlock\" पॉप-अप खुलता है: क्या मिलेगा, किस पैकेज में है, उसका दाम, और \"Upgrade\" बटन जो प्लान और बिलिंग पर वही पैकेज खोलता है।"
+        },
+        {
+          "type": "improved",
+          "en": "Opening a locked screen by its link shows a clear \"Locked in your package\" page instead of an error.",
+          "hi": "किसी बंद स्क्रीन का लिंक खोलने पर एरर की जगह साफ़ \"आपके पैकेज में बंद\" पेज दिखता है।"
+        }
+      ]
+    },
+    {
       "version": "1.8.0",
       "date": "2026-11-29",
       "title": {

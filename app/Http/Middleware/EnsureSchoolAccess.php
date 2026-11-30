@@ -42,6 +42,13 @@ class EnsureSchoolAccess
 
             return redirect()->route('login')->withErrors(['email' => 'Your school\'s package does not include this login. Please ask your school admin.']);
         }
+        // the package allows only so many logins: the oldest admins and users keep working, the rest cannot log in
+        if (($allowed = $school->allowedUserIds()) !== null && ! in_array($user->id, $allowed, true)) {
+            auth()->logout();
+            $request->session()->invalidate();
+
+            return redirect()->route('login')->withErrors(['email' => 'Your school\'s '.$school->plan->name.' package allows '.count($allowed).' login(s), and they are in use. Please ask your school admin to upgrade the package.']);
+        }
         if ($request->routeIs(...self::ALWAYS)) {
             return $next($request);
         }

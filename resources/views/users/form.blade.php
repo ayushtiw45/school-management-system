@@ -11,9 +11,13 @@
             <div class="col-md-6">
                 <label class="form-label required">Role</label>
                 <select name="role" class="form-select" @disabled($user->is(auth()->user()))>
-                    @foreach(\App\Models\User::ROLES as $k => $l)<option value="{{ $k }}" @selected(old('role', $user->role) === $k)>{{ $l }}</option>@endforeach
+                    @foreach(\App\Models\User::ROLES as $k => $l)
+                        @php($locked = ! in_array($k, ['admin', 'accountant'], true) && (! $brandSchool->hasFeature('all_roles') || ($k === 'transport' && ! $brandSchool->hasFeature('transport'))))
+                        <option value="{{ $k }}" @selected(old('role', $user->role) === $k) @disabled($locked && $user->role !== $k)>{{ $l }}{{ $locked ? ' — 🔒 '.(\App\Support\Upgrade::planFor($k === 'transport' ? 'transport' : 'all_roles')?->name ?? 'upgrade').' package' : '' }}</option>
+                    @endforeach
                 </select>
                 @if($user->is(auth()->user()))<input type="hidden" name="role" value="admin">@endif
+                @if(! $brandSchool->hasFeature('all_roles'))<div class="form-text"><a href="{{ route('billing') }}" data-upgrade="all_roles"><i class="bi bi-lock-fill"></i> Unlock Principal & Reception logins</a></div>@endif
             </div>
             <div class="col-md-6"><label class="form-label {{ $user->exists ? '' : 'required' }}">Password</label><input type="password" name="password" class="form-control" minlength="8" {{ $user->exists ? '' : 'required' }}>@if($user->exists)<div class="form-text">Leave blank to keep the current password.</div>@endif</div>
             <div class="col-md-6"><label class="form-label">Confirm Password</label><input type="password" name="password_confirmation" class="form-control"></div>

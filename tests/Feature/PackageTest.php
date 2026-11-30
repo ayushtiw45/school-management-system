@@ -151,12 +151,14 @@ class PackageTest extends SchoolTestCase
         $admin = $this->user('admin');
         $this->actingAs($admin);
 
-        foreach (['/enquiries', '/staff', '/transport', '/staff/payroll'] as $u) {
-            $this->get($u)->assertRedirect(route('billing'));
+        foreach (['/enquiries' => 'Standard', '/staff' => 'Standard', '/transport' => 'Premium', '/staff/payroll' => 'Standard'] as $u => $plan) {
+            $this->get($u)->assertForbidden()->assertSee('Locked in your Basic package')->assertSee('Upgrade to '.$plan);
         }
-        $this->get(route('dashboard'))->assertOk()->assertSee('Standard')->assertSee('Premium')->assertDontSee('New Enquiry');
+        $this->get(route('dashboard'))->assertOk()->assertSee('data-upgrade="reception"', false)->assertSee('data-upgrade="staff"', false)
+            ->assertSee('data-upgrade="transport"', false)->assertSee('upgradeModal', false)->assertDontSee(route('enquiries.create'));
         $this->get(route('reports.show', 'daily'))->assertOk();
-        $this->get(route('reports.show', 'summary'))->assertRedirect(route('billing'));
+        $this->get(route('reports.show', 'summary'))->assertForbidden()->assertSee('All reports');
+        $this->post(route('enquiries.store'), [])->assertRedirect(route('billing'));
         $this->get(route('reports.index'))->assertOk()->assertSee('bi-lock-fill', false);
         $this->get(route('students.index'))->assertOk();
         $this->assertFalse($this->school->fresh()->isWhiteLabel(), 'no own branding in Basic');
@@ -179,7 +181,7 @@ class PackageTest extends SchoolTestCase
         $this->onPlan('standard');
         $this->actingAs($admin)->get('/staff')->assertOk();
         $this->get('/enquiries')->assertOk();
-        $this->get('/transport')->assertRedirect(route('billing'));
+        $this->get('/transport')->assertForbidden()->assertSee('Upgrade to Premium');
         $this->assertTrue($this->school->fresh()->isWhiteLabel());
 
         // cannot buy a package smaller than the school
@@ -187,5 +189,55 @@ class PackageTest extends SchoolTestCase
         PlatformSetting::put('razorpay_key_secret', 's');
         $this->plan('basic')->update(['max_students' => 1]);
         $this->postJson(route('billing.quote'), ['plan_id' => $this->plan('basic')->id, 'months' => 1])->assertStatus(422)->assertJsonFragment(['ok' => false]);
+    }
+
+    public function test_package_rules_apply_as_soon_as_a_package_is_chosen_even_during_free_days(): void
+    {
+        // free trial, no package chosen yet: everything open
+        $this->school->forceFill(['plan_id' => null, 'trial_ends_at' => now()->addDays(20), 'paid_until' => now()->addDays(20)])->save();
+        Tenant::set($this->school->fresh());
+        $admin = $this->user('admin');
+        $this->actingAs($admin)->get('/transport')->assertOk();
+        $this->get('/staff')->assertOk();
+
+        // the school buys Basic while free days are left: Basic rules apply at once
+        $this->school->forceFill(['plan_id' => $this->plan('basic')->id])->save();
+        Tenant::set($this->school->fresh());
+        $this->get('/transport')->assertForbidden();
+        $this->get('/staff')->assertForbidden();
+        $this->assertStringContainsString('Basic', $this->school->fresh()->planLabel());
+    }
+
+    public function test_only_the_package_number_of_logins_can_log_in(): void
+    {
+        $this->onPlan('basic'); // 2 logins
+        \App\Models\User::where('school_id', $this->school->id)->update(['is_active' => false]);
+        $first = $this->user('admin');
+        $second = $this->user('accountant');
+        $third = $this->user('accountant');
+
+        $this->actingAs($first)->get('/dashboard')->assertOk();
+        $this->actingAs($second)->get('/dashboard')->assertOk();
+        $this->actingAs($third)->get('/dashboard')->assertRedirect(route('login'))->assertSessionHasErrors('email');
+
+        $this->actingAs($first)->get(route('users.index'))->assertOk()->assertSee('Logins used')->assertSee('3 of 2')->assertSee('Cannot log in')->assertSee('data-upgrade="users"', false);
+        $this->get(route('users.create'))->assertOk()->assertSee('Unlock Principal');
+
+        // switching one user off frees the login for the third
+        $second->update(['is_active' => false]);
+        $this->actingAs($third)->get('/dashboard')->assertOk();
+
+        // a bigger package lets everyone in
+        $second->update(['is_active' => true]);
+        $this->onPlan('standard');
+        $this->actingAs($third)->get('/dashboard')->assertOk();
+    }
+
+    public function test_upgrade_buttons_open_the_right_package_on_billing(): void
+    {
+        $this->onPlan('basic');
+        $this->actingAs($this->user('admin'));
+        $this->get('/staff')->assertSee(route('billing', ['plan' => 'standard']), false);
+        $this->get(route('billing', ['plan' => 'standard']))->assertOk()->assertSee('id="plan-standard"', false);
     }
 }

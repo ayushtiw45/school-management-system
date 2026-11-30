@@ -44,10 +44,13 @@
     </div>
 @endif
 
+@if($school->onTrial() && ! $school->plan_id)
+    <div class="alert alert-light border small"><i class="bi bi-info-circle"></i> You are on the free trial with every module open. When you buy a package, <strong>that package's modules and login limit apply from the same day</strong>; your remaining free days are still added to the package time.</div>
+@endif
 <div class="row g-3 mb-3">
     @foreach($plans as $plan)
         @php($isCurrent = $school->plan_id === $plan->id && ! ($school->onTrial() && ! $school->plan_id))
-        <div class="col-md-4">
+        <div class="col-md-4" id="plan-{{ $plan->code }}">
             <div class="card h-100 plan-card {{ $plan->is_popular ? 'border-2' : '' }}" style="{{ $plan->is_popular ? 'border-color:#FF4B32' : '' }}">
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex align-items-center gap-2">
@@ -68,7 +71,7 @@
                     </ul>
                     @if($isAdmin && $ready)
                         <button type="button" class="btn mt-auto fw-semibold choose-plan {{ $plan->is_popular ? 'text-white' : 'btn-outline-dark' }}" style="{{ $plan->is_popular ? 'background:#FF4B32' : '' }}"
-                            data-plan="{{ $plan->id }}" data-name="{{ $plan->name }}" data-monthly="{{ (float) $plan->price_monthly }}" data-yearly="{{ (float) $plan->price_yearly }}">
+                            data-plan="{{ $plan->id }}" data-code="{{ $plan->code }}" data-name="{{ $plan->name }}" data-monthly="{{ (float) $plan->price_monthly }}" data-yearly="{{ (float) $plan->price_yearly }}">
                             {{ $isCurrent ? 'Renew '.$plan->name : 'Choose '.$plan->name }}</button>
                     @endif
                 </div>
@@ -147,6 +150,10 @@
         refresh(); box.scrollIntoView({behavior: 'smooth'});
     }));
     document.querySelectorAll('input[name=co_months]').forEach(r => r.addEventListener('change', refresh));
+    // coming from an "Upgrade" button: open that package straight away
+    const wanted = new URLSearchParams(location.search).get('plan');
+    const pre = wanted && document.querySelector('.choose-plan[data-code="' + CSS.escape(wanted) + '"]');
+    if (pre) pre.click();
     coApply.addEventListener('click', () => { coupon = coCoupon.value.trim(); coCouponMsg.textContent = ''; refresh(); });
     coCoupon.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); coApply.click(); } });
     coPay.addEventListener('click', async () => {

@@ -76,12 +76,12 @@ class School extends Model
     }
 
     /**
-     * The package whose modules and limits apply now. Null = everything open
-     * (free trial, or a school that never bought a package — it is read-only once the trial ends).
+     * The package whose modules and limits apply now. Null = everything open: the free trial before the school has chosen a package.
+     * Once a package is bought (or given by the owner) its modules and limits apply at once, even while free days are left.
      */
     public function currentPlan(): ?Plan
     {
-        return $this->onTrial() ? null : $this->plan;
+        return $this->plan_id ? $this->plan : null;
     }
 
     public function hasFeature(string $feature): bool
@@ -96,9 +96,33 @@ class School extends Model
         return $this->currentPlan()?->{'max_'.$what};
     }
 
+    /**
+     * IDs of the users who may log in under the package's login limit: the oldest admins first, then the other users by age.
+     * Null = no limit.
+     *
+     * @return array<int, int>|null
+     */
+    public function allowedUserIds(): ?array
+    {
+        $max = $this->limit('users');
+        if ($max === null) {
+            return null;
+        }
+
+        return $this->users()->where('is_active', true)
+            ->when(! $this->hasFeature('all_roles'), fn ($q) => $q->whereIn('role', ['admin', 'accountant']))
+            ->when(! $this->hasFeature('transport'), fn ($q) => $q->where('role', '!=', 'transport'))
+            ->orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")->orderBy('id')
+            ->limit($max)->pluck('id')->all();
+    }
+
     public function planLabel(): string
     {
-        return $this->onTrial() ? 'Free trial (all modules)' : ($this->plan?->name ?? 'No package');
+        if ($this->onTrial()) {
+            return $this->plan ? $this->plan->name.' (free days till '.$this->trial_ends_at->format('d M Y').')' : 'Free trial (all modules)';
+        }
+
+        return $this->plan?->name ?? 'No package';
     }
 
     /** A school setting read directly (works without the tenant being set). */

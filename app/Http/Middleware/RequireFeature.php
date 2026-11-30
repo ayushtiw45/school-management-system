@@ -15,16 +15,26 @@ class RequireFeature
     {
         $school = Tenant::school();
         if ($school && ! $school->hasFeature($feature)) {
-            $in = Plan::ordered()->where('is_active', true)->get()->first(fn ($p) => $p->has($feature));
-            $msg = (Plan::FEATURES[$feature] ?? ucfirst($feature)).' is not in your '.($school->plan?->name ?? '').' package.'
-                .($in ? " It comes with the {$in->name} package — upgrade on Plan & Billing." : '');
-            if ($request->expectsJson()) {
-                return response()->json(['message' => $msg], 403);
-            }
-
-            return redirect()->route('billing')->with('error', $msg);
+            return self::locked($request, $feature);
         }
 
         return $next($request);
+    }
+
+    /** The "locked" answer: a page with what the module offers and an Upgrade button (JSON for scripts). */
+    public static function locked(Request $request, string $feature): Response
+    {
+        $school = Tenant::school();
+        $info = \App\Support\Upgrade::all($school)[$feature] ?? null;
+        $msg = ($info['title'] ?? (Plan::FEATURES[$feature] ?? ucfirst($feature))).' is not in your '.($school?->plan?->name ?? '').' package.'
+            .(! empty($info['plan']) ? " It comes with the {$info['plan']} package — upgrade on Plan & Billing." : '');
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $msg], 403);
+        }
+        if (! $request->isMethodSafe() || ! $info) {
+            return redirect()->route('billing')->with('error', $msg);
+        }
+
+        return response()->view('locked', ['info' => $info], 403);
     }
 }

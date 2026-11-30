@@ -12,7 +12,16 @@ class UserController extends Controller
 {
     public function index()
     {
-        return view('users.index', ['users' => User::where('school_id', Tenant::id())->orderBy('name')->get()]);
+        $school = Tenant::school();
+        $active = User::where('school_id', $school->id)->where('is_active', true)->count();
+
+        return view('users.index', [
+            'users' => User::where('school_id', Tenant::id())->orderBy('name')->get(),
+            'max' => $school->limit('users'),
+            'active' => $active,
+            'allowed' => $school->allowedUserIds(),
+            'school' => $school,
+        ]);
     }
 
     public function create()
