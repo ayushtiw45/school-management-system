@@ -53,6 +53,10 @@
         .page-link { color:#FF4B32; } .active > .page-link { background:#FF4B32; border-color:#FF4B32; }
     </style>
     @stack('styles')
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#17191C">
+    <link rel="apple-touch-icon" href="{{ asset('assets/icon-192.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 @php($u = auth()->user())
@@ -84,6 +88,9 @@
 
         <div class="nav-head">Students</div>
         <a class="nav-link {{ request()->routeIs('students.index', 'students.show', 'students.edit', 'students.leave') ? 'active' : '' }}" href="{{ route('students.index') }}"><i class="bi bi-people"></i>All Students</a>
+        @if($u->canMarkAttendance())
+            <a class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}" href="{{ route('attendance.index') }}"><i class="bi bi-calendar-check"></i>Student Attendance</a>
+        @endif
         @if($u->hasRole('admin', 'principal'))
             <a class="nav-link {{ request()->routeIs('students.promote') ? 'active' : '' }}" href="{{ route('students.promote') }}"><i class="bi bi-arrow-up-circle"></i>Promote Students</a>
         @endif
@@ -164,6 +171,7 @@
         @endif
         <div class="nav-head">Plan</div>
         <a class="nav-link billing-link {{ request()->routeIs('billing') ? 'active' : '' }}" href="{{ route('billing') }}"><i class="bi bi-credit-card"></i>Plan & Billing</a>
+        <a class="nav-link billing-link" href="#" id="installApp" hidden><i class="bi bi-phone"></i>Install app</a>
     </div>
 </nav>
 
@@ -247,6 +255,14 @@
         });
     });
     document.querySelectorAll('form[data-confirm]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+</script>
+<script>
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register(@json(asset('sw.js'))).catch(() => {})); }
+    (function () {
+        let ev = null; const b = document.getElementById('installApp');
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (b) b.hidden = false; });
+        if (b) b.addEventListener('click', e => { e.preventDefault(); if (ev) { ev.prompt(); ev.userChoice.finally(() => { ev = null; b.hidden = true; }); } });
+    })();
 </script>
 @stack('scripts')
 </body>

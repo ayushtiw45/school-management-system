@@ -14,6 +14,7 @@ class NotificationLog extends Model
         'fee_due' => 'Fee Due Reminder',
         'payment' => 'Payment Confirmation',
         'admission' => 'Admission Confirmation',
+        'absent' => 'Absent Alert',
         'announcement' => 'Announcement',
     ];
 

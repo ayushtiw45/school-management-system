@@ -28,6 +28,7 @@ class User extends Authenticatable
         'receptionist' => 'Receptionist',
         'accountant' => 'Accounts',
         'transport' => 'Transport Manager',
+        'teacher' => 'Teacher',
     ];
 
     /** What each role is for (shown on the Users page). */
@@ -37,6 +38,7 @@ class User extends Authenticatable
         'receptionist' => 'Enquiries & follow-ups, new admissions, student records, own daily report. No fees or settings.',
         'accountant' => 'Fee collection, receipts, fee structure, pending fees, expenses and reports. Also transport costs, staff payroll and salaries.',
         'transport' => 'Transport only: vehicles, routes, drivers & conductors, trips, attendance, fuel, maintenance, students on buses, transport reports.',
+        'teacher' => 'Marks daily student attendance (absent parents get an SMS) and sees the student list. No fees or settings.',
     ];
 
     protected $fillable = ['school_id', 'name', 'email', 'phone', 'role', 'is_active', 'password'];
@@ -104,6 +106,11 @@ class User extends Authenticatable
     public function canAdmit(): bool
     {
         return $this->hasRole('admin', 'receptionist', 'principal');
+    }
+
+    public function canMarkAttendance(): bool
+    {
+        return $this->hasRole('admin', 'principal', 'receptionist', 'teacher');
     }
 
     public function isAdmin(): bool

@@ -2,6 +2,47 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.10.0",
+      "date": "2026-11-30",
+      "title": {
+        "en": "Student attendance and phone app",
+        "hi": "छात्र उपस्थिति और फ़ोन ऐप"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "Student Attendance: pick a class, everyone starts as present, tap the absent ones and save. Works well on a phone. Change it later the same day if needed.",
+          "hi": "छात्र उपस्थिति: क्लास चुनें, सब पहले से \"Present\" होते हैं, सिर्फ़ गैरहाज़िर बच्चों पर टैप करें और सेव करें। फ़ोन पर आसानी से चलता है। उसी दिन बाद में बदल भी सकते हैं।"
+        },
+        {
+          "type": "new",
+          "en": "Absent alert: parents of absent students get an SMS (1 credit each), or a free WhatsApp message with one tap.",
+          "hi": "गैरहाज़िरी अलर्ट: गैरहाज़िर बच्चों के अभिभावकों को SMS (हर SMS पर 1 क्रेडिट), या एक टैप में मुफ़्त WhatsApp मैसेज।"
+        },
+        {
+          "type": "new",
+          "en": "Monthly attendance register for every section with present days, absent days and percentage, ready to print.",
+          "hi": "हर सेक्शन का मासिक उपस्थिति रजिस्टर: हाज़िर दिन, गैरहाज़िर दिन और प्रतिशत, प्रिंट के लिए तैयार।"
+        },
+        {
+          "type": "new",
+          "en": "Teacher login (Standard and Premium): teachers mark attendance from their phone and see the student list, nothing else.",
+          "hi": "टीचर लॉगिन (Standard और Premium): टीचर अपने फ़ोन से उपस्थिति लगाते हैं और बच्चों की सूची देखते हैं, बाकी कुछ नहीं।"
+        },
+        {
+          "type": "new",
+          "en": "Install as an app: on a phone or computer, use \"Install app\" in the menu (or \"Add to Home screen\") to open the software like an app.",
+          "hi": "ऐप की तरह इंस्टॉल करें: फ़ोन या कंप्यूटर पर मेन्यू में \"Install app\" (या \"Add to Home screen\") से सॉफ़्टवेयर ऐप की तरह खुलता है।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Owner panel → SMS has a new template \"Student absent\": get it approved on DLT and add its Message ID.",
+          "hi": "ओनर पैनल → SMS में नया टेम्पलेट \"Student absent\": DLT पर मंज़ूर करवाकर उसका Message ID भरें।"
+        }
+      ]
+    },
+    {
       "version": "1.9.0",
       "date": "2026-11-30",
       "title": {

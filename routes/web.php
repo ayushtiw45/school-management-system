@@ -331,6 +331,14 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::delete('/salaries/{salary}', [T\SalaryController::class, 'destroy'])->name('salaries.destroy');
     });
 
+    // Student attendance
+    Route::middleware('role:admin,principal,receptionist,teacher,accountant:read')->prefix('attendance')->name('attendance.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\StudentAttendanceController::class, 'index'])->name('index');
+        Route::get('/mark', [\App\Http\Controllers\StudentAttendanceController::class, 'sheet'])->name('sheet');
+        Route::post('/mark', [\App\Http\Controllers\StudentAttendanceController::class, 'save'])->name('save');
+        Route::get('/register', [\App\Http\Controllers\StudentAttendanceController::class, 'register'])->name('register');
+    });
+
     // Who changed what
     Route::middleware('role:admin,principal')->get('/activity', [\App\Http\Controllers\ActivityController::class, 'index'])->name('activity.index');
 

@@ -71,6 +71,11 @@ class AccessTest extends SchoolTestCase
 
                 continue;
             }
+            if ($role === 'teacher') {
+                $this->actingAs($this->user($role))->get(route('dashboard'))->assertRedirect(route('attendance.index'));
+
+                continue;
+            }
             $res = $this->actingAs($this->user($role))->get(route('dashboard'))->assertOk();
             $role === 'receptionist'
                 ? $res->assertSee('Follow-ups due')->assertDontSee('Total Fees Collected')->assertDontSee('Recent Payments')
