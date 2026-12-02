@@ -35,7 +35,7 @@ jobs:
       - name: Build zip
         run: scripts/build-hostinger-zip.sh tds-school-hostinger.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tds-school-hostinger
           path: tds-school-hostinger.zip
