@@ -2,6 +2,37 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.14.0",
+      "date": "2026-12-12",
+      "title": {
+        "en": "TDS Sahayak: help inside the software",
+        "hi": "TDS सहायक: सॉफ़्टवेयर के अंदर मदद"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "Help bubble on every page: type any question (\"fee kaise jama karein?\") in Hindi, Hinglish or English and get step-by-step answers with a button that opens the right page.",
+          "hi": "हर पेज पर Help बटन: कोई भी सवाल (\"फ़ीस कैसे जमा करें?\") हिंदी, हिंग्लिश या English में लिखें और step-by-step जवाब पाएँ, सही पेज खोलने वाले बटन के साथ।"
+        },
+        {
+          "type": "new",
+          "en": "Ask-anything bar at the top of the helper shows matching guides while you type. Open it any time with Ctrl+K.",
+          "hi": "हेल्पर के ऊपर सर्च बार, लिखते-लिखते मिलती-जुलती गाइड दिखाता है। Ctrl+K से कभी भी खोलें।"
+        },
+        {
+          "type": "improved",
+          "en": "The helper only shows what your role and your package can use, and works in read-only mode too.",
+          "hi": "हेल्पर वही दिखाता है जो आपका रोल और पैकेज इस्तेमाल कर सकता है, और रीड-ओनली मोड में भी चलता है।"
+        },
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Owner panel → Help agent: Claude API key, model, AI questions per school per day, cost estimate, and every question with helpful / not helpful.",
+          "hi": "ओनर पैनल → Help agent: Claude API key, मॉडल, हर स्कूल के रोज़ के AI सवाल की सीमा, खर्च का अंदाज़ा, और हर सवाल helpful/not helpful के साथ।"
+        }
+      ]
+    },
+    {
       "version": "1.13.0",
       "date": "2026-11-30",
       "title": {

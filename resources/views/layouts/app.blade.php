@@ -251,7 +251,7 @@
     </main>
 </div>
 
-@auth @if(isset($brandSchool) && $brandSchool)@include('partials.upgrade-modal')@endif @endauth
+@auth @if(isset($brandSchool) && $brandSchool)@include('partials.upgrade-modal') @include('partials.help-agent')@endif @endauth
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script>
     // Class → Section dropdowns: any <select data-sections-for="#classSelect">

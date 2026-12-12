@@ -117,6 +117,9 @@ Route::middleware(['auth', 'super'])->prefix('super')->name('super.')->group(fun
     Route::post('/sms/give', [Super\SmsController::class, 'give'])->name('sms.give');
     Route::get('/settings', [Super\SettingController::class, 'edit'])->name('settings');
     Route::put('/settings', [Super\SettingController::class, 'update'])->name('settings.update');
+    Route::get('/help-agent', [Super\HelpAgentController::class, 'index'])->name('help-agent');
+    Route::put('/help-agent', [Super\HelpAgentController::class, 'update'])->name('help-agent.update');
+    Route::post('/help-agent/test', [Super\HelpAgentController::class, 'test'])->middleware('throttle:5,1')->name('help-agent.test');
     Route::get('/security', [\App\Http\Controllers\TwoFactorController::class, 'show'])->name('security');
     Route::post('/security/start', [\App\Http\Controllers\TwoFactorController::class, 'start'])->name('security.start');
     Route::post('/security/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('security.confirm');
@@ -397,6 +400,10 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::get('/parent-portal', [\App\Http\Controllers\ParentPortalSettingsController::class, 'show'])->name('parent-portal.show');
         Route::post('/parent-portal', [\App\Http\Controllers\ParentPortalSettingsController::class, 'save'])->name('parent-portal.save');
     });
+
+    // Helper bubble (every role)
+    Route::post('/help/ask', [\App\Http\Controllers\HelpController::class, 'ask'])->middleware('throttle:12,1')->name('help.ask');
+    Route::post('/help/{question}/feedback', [\App\Http\Controllers\HelpController::class, 'feedback'])->name('help.feedback');
 
     // Who changed what
     Route::middleware('role:admin,principal')->get('/activity', [\App\Http\Controllers\ActivityController::class, 'index'])->name('activity.index');

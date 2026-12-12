@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureSchoolAccess
 {
-    private const ALWAYS = ['billing', 'billing.*', 'logout', 'password.edit', 'password.update'];
+    private const ALWAYS = ['billing', 'billing.*', 'logout', 'password.edit', 'password.update', 'help.*'];
 
     public function handle(Request $request, Closure $next): Response
     {
