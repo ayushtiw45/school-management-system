@@ -38,7 +38,7 @@
             </div>
         </div>
     @endif
-    <div class="row g-3">
+    <div class="row g-3" data-tour="pay-classes">
         @foreach($b['classes'] as $c)
             <div class="col-6 col-md-4 col-xl-3">
                 <a href="{{ route('payments.create', ['class_id' => $c['id']]) }}" class="fbox {{ $c['due'] < 0.01 ? 'clear' : '' }}">

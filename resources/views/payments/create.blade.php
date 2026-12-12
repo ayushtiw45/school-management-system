@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Collect Fee')
 @section('content')
-<div class="card mb-3">
+<div class="card mb-3" data-tour="pay-search">
     <div class="card-body">
         <form class="d-flex gap-2">
             <input name="q" value="{{ request('q') }}" class="form-control" placeholder="Search by student name, Student ID, admission no, father's name or mobile">
@@ -62,7 +62,7 @@
         </div>
         <div class="col-lg-4">
             <div class="card">
-                <div class="card-header">Payment Details</div>
+                <div class="card-header" data-tour="pay-details">Payment Details</div>
                 <div class="card-body row g-2">
                     <div class="col-12 d-flex justify-content-between align-items-center bg-light rounded p-2 mb-1">
                         <span>Total</span><span class="fs-4 fw-bold" id="total">₹0.00</span>
@@ -81,7 +81,7 @@
                     <div class="col-7 cheque d-none"><label class="form-label">Bank</label><input name="bank_name" value="{{ old('bank_name') }}" class="form-control"></div>
                     <div class="col-5 cheque d-none"><label class="form-label">Cheque Date</label><input type="date" name="cheque_date" value="{{ old('cheque_date') }}" class="form-control"></div>
                     <div class="col-12"><label class="form-label">Remarks</label><input name="remarks" value="{{ old('remarks') }}" class="form-control"></div>
-                    <div class="col-12"><button class="btn btn-primary w-100 btn-lg mt-2" id="payBtn" disabled><i class="bi bi-check2-circle"></i> Save & Print Receipt</button></div>
+                    <div class="col-12"><button class="btn btn-primary w-100 btn-lg mt-2" id="payBtn" data-tour="pay-save" disabled><i class="bi bi-check2-circle"></i> Save & Print Receipt</button></div>
                 </div>
             </div>
         </div>

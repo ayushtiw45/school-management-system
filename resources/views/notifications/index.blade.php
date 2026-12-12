@@ -39,7 +39,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">No messages yet.</td></tr>
+                @include('partials.empty-row', ['cols' => 7, 'icon' => 'bi-chat-dots', 'title' => 'No messages sent yet', 'text' => 'Fee receipts, reminders and announcements sent to parents are listed here.'])
             @endforelse
             </tbody>
         </table>

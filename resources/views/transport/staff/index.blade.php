@@ -36,7 +36,7 @@
                 <td class="text-end"><a href="{{ route('transport.staff.show', $s) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
             </tr>
         @empty
-            <tr><td colspan="8" class="text-center text-muted py-4">No drivers or conductors yet.</td></tr>
+            @include('partials.empty-row', ['cols' => 8, 'icon' => 'bi-person-vcard', 'title' => 'No drivers or conductors yet', 'text' => 'Add drivers and conductors to mark their attendance and pay their salary.', 'action' => auth()->user()->canManageTransport() ? ['Add driver or conductor', route('transport.staff.create')] : null])
         @endforelse
         </tbody>
     </table></div>

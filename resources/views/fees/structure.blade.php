@@ -12,7 +12,7 @@
         <span class="small text-muted">Enter the amount <strong>per instalment</strong> (e.g. monthly tuition per month). Leave blank if not charged.</span>
         <form method="POST" action="{{ route('fee-structure.generate') }}" class="ms-auto" data-confirm="Assign fees from this structure to all active students of {{ $session->name }}? Already-assigned fees are not duplicated.">
             @csrf <input type="hidden" name="session_id" value="{{ $session->id }}">
-            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat"></i> Assign to all students</button>
+            <button class="btn btn-sm btn-outline-primary" data-tour="fs-assign"><i class="bi bi-arrow-repeat"></i> Assign to all students</button>
         </form>
     </div>
 </div>
@@ -20,7 +20,7 @@
 @if($heads->isEmpty() || $classes->isEmpty())
     <div class="alert alert-info">Add <a href="{{ route('fee-heads.index') }}">fee categories</a> and classes first.</div>
 @else
-<form method="POST" action="{{ route('fee-structure.store') }}" class="card">
+<form method="POST" action="{{ route('fee-structure.store') }}" class="card" data-tour="fs-grid">
     @csrf <input type="hidden" name="session_id" value="{{ $session->id }}">
     <div class="table-responsive">
         <table class="table table-sm mb-0 align-middle">
@@ -47,7 +47,7 @@
             </tbody>
         </table>
     </div>
-    <div class="card-footer d-flex flex-wrap align-items-center gap-2"><span class="small text-muted">Only the amounts you change are saved. If someone else changed the same amount after you opened this page, it is not overwritten and you are told.</span><button class="btn btn-primary ms-auto"><i class="bi bi-save"></i> Save Fee Structure</button></div>
+    <div class="card-footer d-flex flex-wrap align-items-center gap-2"><span class="small text-muted">Only the amounts you change are saved. If someone else changed the same amount after you opened this page, it is not overwritten and you are told.</span><button class="btn btn-primary ms-auto" data-tour="fs-save"><i class="bi bi-save"></i> Save Fee Structure</button></div>
 </form>
 @endif
 @endsection

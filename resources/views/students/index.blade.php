@@ -4,7 +4,7 @@
 @php($canEdit = auth()->user()->canAdmit())
 <div class="card">
     <div class="card-header">
-        <form class="row g-2 align-items-center">
+        <form class="row g-2 align-items-center" data-tour="st-filter">
             <div class="col-md-3"><input name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Name, admission no, father, mobile"></div>
             <div class="col-6 col-md-2">
                 <select name="class_id" id="fClass" class="form-select form-select-sm">
@@ -55,7 +55,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">No students found.</td></tr>
+                @include('partials.empty-row', ['cols' => 8, 'icon' => 'bi-people', 'title' => 'No students yet', 'text' => 'Students appear here after their admission. Add one with the admission form, or bring all your students from Excel at once.', 'action' => auth()->user()->canAdmit() ? ['New admission', route('admissions.create')] : null, 'secondary' => auth()->user()->hasRole('admin') ? ['Import from Excel', route('data.index')] : null])
             @endforelse
             </tbody>
         </table>

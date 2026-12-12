@@ -2,6 +2,36 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.15.0",
+      "date": "2026-12-12",
+      "title": {
+        "en": "Easier to use: setup checklist, quick buttons and page guides",
+        "hi": "इस्तेमाल में आसान: सेटअप चेकलिस्ट, क्विक बटन और पेज गाइड"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "New schools get a \"Get your school ready\" checklist on the dashboard: school details and logo, classes, fee structure, UPI ID, staff logins, first student and first fee. Each step ticks itself when done.",
+          "hi": "नए स्कूलों को डैशबोर्ड पर \"अपना स्कूल तैयार करें\" चेकलिस्ट मिलती है: स्कूल विवरण और लोगो, कक्षाएँ, फ़ीस स्ट्रक्चर, UPI ID, स्टाफ़ लॉगिन, पहला छात्र और पहली फ़ीस। हर कदम पूरा होने पर अपने आप टिक हो जाता है।"
+        },
+        {
+          "type": "new",
+          "en": "Big quick-action buttons on the dashboard for each person's daily work, such as Collect Fee, New Admission and Today's Attendance. Everyone sees only the buttons for their own role.",
+          "hi": "डैशबोर्ड पर रोज़ के काम के लिए बड़े बटन, जैसे फ़ीस जमा, नया एडमिशन और आज की हाज़िरी। हर व्यक्ति को सिर्फ़ अपने काम के बटन दिखते हैं।"
+        },
+        {
+          "type": "new",
+          "en": "Page guide: a short step-by-step tour opens the first time you visit the main pages, and again from the Page guide button at the top.",
+          "hi": "पेज गाइड: मुख्य पेज पहली बार खोलने पर छोटा स्टेप-बाय-स्टेप टूर दिखता है, और ऊपर के पेज गाइड बटन से दोबारा।"
+        },
+        {
+          "type": "improved",
+          "en": "Empty pages now explain what they are for and give a button for the first step. When a search finds nothing, you get a Clear filters button.",
+          "hi": "खाली पेज अब बताते हैं कि वे किस लिए हैं और पहले कदम का बटन देते हैं। खोज में कुछ न मिले तो फ़िल्टर हटाने का बटन मिलता है।"
+        }
+      ]
+    },
+    {
       "version": "1.14.1",
       "date": "2026-12-12",
       "title": {

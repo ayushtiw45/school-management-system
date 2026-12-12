@@ -38,7 +38,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">No expenses in this period.</td></tr>
+                @include('partials.empty-row', ['cols' => 7, 'icon' => 'bi-wallet', 'title' => 'No expenses in this period', 'text' => 'Note money the school spends (electricity, salaries paid in cash, repairs) to see your real profit in reports.', 'action' => auth()->user()->canManageFees() ? ['Add expense', route('expenses.create')] : null, 'filtered' => false])
             @endforelse
             </tbody>
         </table>

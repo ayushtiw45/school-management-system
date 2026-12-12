@@ -25,7 +25,7 @@
         <div class="card-header bg-white d-flex flex-wrap align-items-center gap-2">
             <strong>{{ $section->schoolClass->name }} - {{ $section->name }}</strong><span class="text-muted small">{{ $date->format('D, d M Y') }}</span>
             <span class="ms-auto small"><span class="badge text-bg-success" id="cP">0</span> present · <span class="badge text-bg-danger" id="cA">0</span> absent · <span class="badge text-bg-warning" id="cL">0</span> late/leave</span>
-            @if($canEdit)<button type="button" class="btn btn-sm btn-outline-success" id="allP">All present</button>@endif
+            @if($canEdit)<button type="button" class="btn btn-sm btn-outline-success" id="allP" data-tour="att-all">All present</button>@endif
         </div>
         <div class="list-group list-group-flush">
             @forelse($students as $s)
@@ -48,7 +48,7 @@
             @if($smsReady)
                 <div class="form-check mb-0"><input class="form-check-input" type="checkbox" name="notify" value="1" id="notify" checked><label class="form-check-label small" for="notify">Send SMS to parents of absent students <span class="text-muted">(1 credit each · {{ number_format($credits) }} left)</span></label></div>
             @endif
-            <button class="btn btn-primary ms-auto px-4"><i class="bi bi-check2"></i> Save attendance</button>
+            <button class="btn btn-primary ms-auto px-4" data-tour="att-save"><i class="bi bi-check2"></i> Save attendance</button>
         </div>
         @endif
     </div>

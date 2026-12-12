@@ -36,7 +36,7 @@
                 <td>@if($e->isActive())<span class="badge text-bg-success">{{ $E::EMPLOYMENT[$e->employment_type] }}</span>@else<span class="badge text-bg-secondary">{{ $E::STATUSES[$e->status] }}</span>@endif</td>
             </tr>
         @empty
-            <tr><td colspan="8" class="text-center text-muted py-4">No staff found.</td></tr>
+            @include('partials.empty-row', ['cols' => 8, 'icon' => 'bi-people-fill', 'title' => 'No staff added yet', 'text' => 'Add your teachers and staff to mark their attendance, manage leave and make salary slips.', 'action' => auth()->user()->canManageStaff() ? ['Add staff', route('staff.employees.create')] : null])
         @endforelse
         </tbody>
     </table></div>

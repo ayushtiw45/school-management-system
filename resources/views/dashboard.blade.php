@@ -7,27 +7,16 @@
         <h2 class="h5 fw-bold mb-0">Welcome, {{ $u->name }}</h2>
         <div class="text-muted small">{{ now()->format('l, d M Y') }} @if($session)· Session {{ $session->name }}@endif</div>
     </div>
-    <div class="ms-auto d-flex gap-2">
-        @if($u->canAdmit() && $brandSchool->hasFeature('reception'))<a href="{{ route('enquiries.create') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chat-left-text"></i> New Enquiry</a>@endif
-        @if($u->canAdmit())<a href="{{ route('admissions.create') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-plus"></i> New Admission</a>@endif
-        @if($u->canManageFees())<a href="{{ route('payments.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-cash-coin"></i> Collect Fee</a>@endif
-    </div>
 </div>
 
-@if($u->isAdmin() && $session && ! \App\Models\FeeStructure::where('academic_session_id', $session->id)->exists())
-    <div class="alert alert-info">
-        <strong>Getting started:</strong>
-        1. Check <a href="{{ route('settings.edit') }}">school settings</a> ·
-        2. Review <a href="{{ route('classes.index') }}">classes & sections</a> ·
-        3. Enter your <a href="{{ route('fee-structure.index') }}">fee structure</a> ·
-        4. Add <a href="{{ route('users.index') }}">staff logins</a> ·
-        5. Start <a href="{{ route('admissions.create') }}">admissions</a>
-    </div>
+@if(! $session && $u->isAdmin())
+    <div class="alert alert-warning">There is no current academic session. Create one in <a href="{{ route('sessions.index') }}">Academic Sessions</a> first.</div>
+@endif
+@if($u->isAdmin() && \App\Support\SetupChecklist::visible($brandSchool))
+    @include('partials.setup-checklist')
 @endif
 
-@if(! $session && $u->isAdmin())
-    <div class="alert alert-warning">Setup is not complete. Create an <a href="{{ route('sessions.index') }}">academic session</a>, add <a href="{{ route('classes.index') }}">classes & sections</a>, then set the <a href="{{ route('fee-structure.index') }}">fee structure</a>.</div>
-@endif
+@include('partials.quick-actions')
 
 @if($u->canManageStaff() && $brandSchool->hasFeature('staff'))
     @php($pendingLeave = \App\Models\Hr\EmployeeLeave::where('status', 'pending')->count())
@@ -146,7 +135,7 @@
                             <td>@include('students.status-badge', ['status' => $s->status])</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-muted text-center py-3">No admissions yet.</td></tr>
+                        @include('partials.empty-row', ['cols' => 5, 'icon' => 'bi-person-plus', 'title' => 'No admissions yet', 'text' => 'Your newest admissions will show here.', 'action' => $u->canAdmit() ? ['New admission', route('admissions.create')] : null, 'filtered' => false])
                     @endforelse
                     </tbody>
                 </table>
@@ -168,7 +157,7 @@
                             <td class="text-end fw-semibold">{{ inr($p->amount) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-muted text-center py-3">No payments yet.</td></tr>
+                        @include('partials.empty-row', ['cols' => 5, 'icon' => 'bi-cash-coin', 'title' => 'No payments yet', 'text' => 'Fees you collect will show here.', 'action' => $u->canManageFees() ? ['Collect fee', route('payments.create')] : null, 'filtered' => false])
                     @endforelse
                     </tbody>
                 </table>
@@ -177,4 +166,7 @@
         </div>
     </div>
 </div>
+@if($u->isAdmin() && ! \App\Support\SetupChecklist::visible($brandSchool))
+    <form method="POST" action="{{ route('setup-checklist.toggle') }}" class="text-center mt-3 no-print">@csrf<input type="hidden" name="hide" value="0"><button class="btn btn-link btn-sm text-muted"><i class="bi bi-list-check"></i> Show the setup checklist</button></form>
+@endif
 @endsection

@@ -52,7 +52,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">No enquiries here.</td></tr>
+                @include('partials.empty-row', ['cols' => 8, 'icon' => 'bi-telephone-forward', 'title' => 'No enquiries here', 'text' => 'When a parent visits or calls about admission, note it as an enquiry. You will be reminded to follow up.', 'action' => ['New enquiry', route('enquiries.create')]])
             @endforelse
             </tbody>
         </table>

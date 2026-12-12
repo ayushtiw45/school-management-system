@@ -19,12 +19,12 @@
         <div><span class="text-muted small">Session</span><br><strong>{{ $session->name }}</strong></div>
         <div><span class="text-muted small">Admission No. (auto)</span><br><strong>{{ $nextNo }}</strong></div>
         @if($enquiry)<div><span class="text-muted small">From enquiry</span><br><a href="{{ route('enquiries.show', $enquiry) }}">{{ $enquiry->child_name }}</a></div>@endif
-        <a href="{{ route('admissions.blank') }}" target="_blank" class="btn btn-sm btn-outline-secondary ms-auto"><i class="bi bi-printer"></i> Print blank form</a>
+        <a href="{{ route('admissions.blank') }}" target="_blank" class="btn btn-sm btn-outline-secondary ms-auto" data-tour="adm-blank"><i class="bi bi-printer"></i> Print blank form</a>
     </div>
     @include('partials.student-fields', ['student' => $prefill, 'classes' => $classes])
     <div class="card"><div class="card-body d-flex flex-wrap gap-3 align-items-center">
         <div class="small text-muted"><i class="bi bi-info-circle"></i> The admission stays <strong>pending</strong> until the admission fee is paid at the accounts desk. Then it is confirmed and the Student ID is given automatically.</div>
-        <button class="btn btn-primary ms-auto"><i class="bi bi-check2-circle"></i> Save admission form</button>
+        <button class="btn btn-primary ms-auto" data-tour="adm-save"><i class="bi bi-check2-circle"></i> Save admission form</button>
     </div></div>
 </form>
 @endsection

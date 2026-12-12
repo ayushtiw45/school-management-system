@@ -191,7 +191,9 @@
     <header class="topbar px-3 py-2 d-flex align-items-center gap-2 sticky-top">
         <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('show')"><i class="bi bi-list"></i></button>
         <h1 class="h6 mb-0 fw-semibold text-truncate">@yield('title', 'Dashboard')</h1>
-        <div class="ms-auto dropdown">
+        @php($tourSteps = (($access['state'] ?? null) !== 'locked') ? ((require resource_path('data/tours.php'))[request()->route()?->getName()] ?? []) : [])
+        @if($tourSteps)<button type="button" class="btn btn-sm btn-outline-secondary ms-auto text-nowrap no-print" id="tourBtn" title="Show me how this page works"><i class="bi bi-signpost-2"></i><span class="d-none d-sm-inline"> {{ __('Page guide') }}</span></button>@endif
+        <div class="{{ $tourSteps ? '' : 'ms-auto' }} dropdown">
             <button class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown">
                 <i class="bi bi-person-circle"></i> <span class="d-none d-sm-inline">{{ $u->name }}</span>
                 <span class="badge text-bg-secondary ms-1">{{ $u->roleLabel() }}</span>
@@ -252,6 +254,7 @@
 </div>
 
 @auth @if(isset($brandSchool) && $brandSchool)@include('partials.upgrade-modal') @include('partials.help-agent')@endif @endauth
+@if(! empty($tourSteps))@include('partials.page-tour')@endif
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script>
     // Class → Section dropdowns: any <select data-sections-for="#classSelect">

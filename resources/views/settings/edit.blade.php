@@ -5,7 +5,7 @@
 @php($sign = school_image('signature'))
 <div class="row g-3">
 <div class="col-xl-8">
-<form method="POST" action="{{ route('settings.update') }}" class="card">
+<form method="POST" action="{{ route('settings.update') }}" class="card" data-tour="set-details">
     @csrf @method('PUT')
     <div class="card-header">School details <span class="text-muted small fw-normal">(printed on receipts, forms, fee slips and ID cards)</span></div>
     <div class="card-body row g-3">
@@ -31,7 +31,7 @@
         <div class="col-md-6"><label class="form-label">Account number</label><input name="bank_account_no" value="{{ old('bank_account_no', $settings['bank_account_no']) }}" class="form-control" inputmode="numeric"></div>
         <div class="col-md-4"><label class="form-label">IFSC</label><input name="bank_ifsc" value="{{ old('bank_ifsc', $settings['bank_ifsc']) }}" class="form-control text-uppercase" maxlength="11"></div>
         <div class="col-md-4"><label class="form-label">Bank & branch</label><input name="bank_name" value="{{ old('bank_name', $settings['bank_name']) }}" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">UPI ID</label><input name="upi_id" value="{{ old('upi_id', $settings['upi_id']) }}" class="form-control" placeholder="Not set (e.g. yourschool@okicici)" autocomplete="off" spellcheck="false">
+        <div class="col-md-4"><label class="form-label">UPI ID</label><input name="upi_id" id="upi" value="{{ old('upi_id', $settings['upi_id']) }}" class="form-control" placeholder="Not set (e.g. yourschool@okicici)" autocomplete="off" spellcheck="false">
             <div class="form-text">{{ $settings['upi_id'] ? 'A UPI QR code for this ID is printed on fee slips.' : 'Not set: fee slips show no UPI QR until you enter your school\'s own UPI ID.' }}</div></div>
     </div>
 
@@ -50,13 +50,13 @@
         <div class="col-md-4"><label class="form-label required">Fee due day</label><input type="number" min="1" max="28" name="fee_due_day" value="{{ old('fee_due_day', $settings['fee_due_day']) }}" class="form-control" required><div class="form-text">Day of month fees fall due</div></div>
         <div class="col-md-4"><label class="form-label required">Late fine (₹)</label><input type="number" step="0.01" min="0" name="late_fine_amount" value="{{ old('late_fine_amount', $settings['late_fine_amount']) }}" class="form-control" required><div class="form-text">Suggested per overdue fee</div></div>
     </div>
-    <div class="card-footer text-end"><button class="btn btn-primary">Save settings</button></div>
+    <div class="card-footer text-end"><button class="btn btn-primary" data-tour="set-save">Save settings</button></div>
 </form>
 </div>
 <div class="col-xl-4">
     @foreach([['logo', 'School logo', $logo, route('settings.logo'), 'Square PNG/JPG, under 1 MB. Shown on the admission form, receipts, ID cards and (after payment) in the menu.'],
               ['signature', 'Accounts signature', $sign, route('settings.signature'), 'Sign on white paper, take a photo, crop it. Printed above the signatory name on receipts.']] as [$k, $label, $img, $action, $help])
-    <div class="card mb-3">
+    <div class="card mb-3" data-tour="set-{{ $k }}">
         <div class="card-header">{{ $label }}</div>
         <div class="card-body">
             <div class="border rounded-3 d-flex align-items-center justify-content-center mb-2 bg-light" style="height:{{ $k === 'logo' ? 140 : 90 }}px">

@@ -43,7 +43,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">No fee categories yet.</td></tr>
+                    @include('partials.empty-row', ['cols' => 5, 'icon' => 'bi-tags', 'title' => 'No fee categories yet', 'text' => 'Fee categories are the kinds of fee you charge, like Tuition Fee, Admission Fee or Exam Fee.', 'action' => auth()->user()->canManageFees() ? ['Add category', route('fee-heads.create')] : null])
                 @endforelse
                 </tbody>
             </table>

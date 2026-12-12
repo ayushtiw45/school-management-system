@@ -2,7 +2,7 @@
 @section('title', 'Student Attendance')
 @section('content')
 <form class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <input type="date" name="date" value="{{ $date->toDateString() }}" max="{{ today()->toDateString() }}" class="form-control" style="max-width:190px" onchange="this.form.submit()">
+    <input type="date" name="date" value="{{ $date->toDateString() }}" max="{{ today()->toDateString() }}" class="form-control" style="max-width:190px" onchange="this.form.submit()" data-tour="att-date" aria-label="Date">
     <span class="text-muted small">{{ $date->format('l') }}@if($date->isSunday()) · <span class="text-warning">Sunday</span>@endif</span>
     <span class="ms-auto small text-muted">Tap a class to mark attendance. Everyone starts as present: just tap the absent ones.</span>
 </form>

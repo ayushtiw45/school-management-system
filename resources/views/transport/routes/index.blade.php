@@ -25,7 +25,7 @@
                 <td class="text-end"><a href="{{ route('transport.routes.show', $r) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
             </tr>
         @empty
-            <tr><td colspan="9" class="text-center text-muted py-4">No routes yet.</td></tr>
+            @include('partials.empty-row', ['cols' => 9, 'icon' => 'bi-signpost-split', 'title' => 'No routes yet', 'text' => 'A route is the path a bus takes with its stops. Add a route, then add students to it.', 'action' => auth()->user()->canManageTransport() ? ['Add route', route('transport.routes.create')] : null])
         @endforelse
         </tbody>
     </table></div>

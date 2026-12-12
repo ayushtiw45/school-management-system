@@ -5,7 +5,7 @@
     $v = fn ($f) => old($f, $s->$f instanceof \Carbon\Carbon ? $s->$f->format('Y-m-d') : $s->$f);
 @endphp
 
-<div class="card mb-3">
+<div class="card mb-3" data-tour="adm-details">
     <div class="card-header"><i class="bi bi-mortarboard me-1"></i> Admission Details</div>
     <div class="card-body row g-3">
         @unless($public)
@@ -41,7 +41,7 @@
     </div>
 </div>
 
-<div class="card mb-3">
+<div class="card mb-3" data-tour="adm-personal">
     <div class="card-header"><i class="bi bi-person me-1"></i> Student Personal Details</div>
     <div class="card-body row g-3">
         <div class="col-md-4"><label class="form-label required">First Name</label><input name="first_name" class="form-control" value="{{ $v('first_name') }}" required></div>
@@ -83,7 +83,7 @@
     </div>
 </div>
 
-<div class="card mb-3">
+<div class="card mb-3" data-tour="adm-parents">
     <div class="card-header"><i class="bi bi-people me-1"></i> Parent / Guardian Details</div>
     <div class="card-body row g-3">
         <div class="col-md-4"><label class="form-label required">Father's Name</label><input name="father_name" class="form-control" value="{{ $v('father_name') }}" required></div>

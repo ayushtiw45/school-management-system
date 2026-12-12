@@ -64,7 +64,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">No admissions found.</td></tr>
+                @include('partials.empty-row', ['cols' => 8, 'icon' => 'bi-inboxes', 'title' => 'No admission forms yet', 'text' => 'Every admission form you fill shows here. It stays pending until the admission fee is paid.', 'action' => ['New admission', route('admissions.create')]])
             @endforelse
             </tbody>
         </table>

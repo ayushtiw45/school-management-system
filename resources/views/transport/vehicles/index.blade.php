@@ -27,7 +27,7 @@
                 <td class="text-end">@unless($v->is_active)<span class="badge text-bg-secondary">Inactive</span>@endunless <a href="{{ route('transport.vehicles.show', $v) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
             </tr>
         @empty
-            <tr><td colspan="10" class="text-center text-muted py-4">No vehicles yet. Add your first bus.</td></tr>
+            @include('partials.empty-row', ['cols' => 10, 'icon' => 'bi-truck-front', 'title' => 'No vehicles yet', 'text' => 'Add your first bus or van. You will get reminders before its insurance, fitness or permit ends.', 'action' => auth()->user()->canManageTransport() ? ['Add vehicle', route('transport.vehicles.create')] : null])
         @endforelse
         </tbody>
     </table></div>

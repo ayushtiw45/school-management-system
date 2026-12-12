@@ -33,7 +33,7 @@
                     <td class="text-end"><a href="{{ route('payments.show', $p) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer"></i></a></td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-muted py-4">No payments in this period.</td></tr>
+                @include('partials.empty-row', ['cols' => 8, 'icon' => 'bi-receipt', 'title' => 'No payments in this period', 'text' => 'Every fee you collect shows here with its receipt. Change the dates above to see another period.', 'action' => auth()->user()->canManageFees() ? ['Collect fee', route('payments.create')] : null, 'filtered' => false])
             @endforelse
             </tbody>
         </table>

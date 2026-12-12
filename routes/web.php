@@ -414,6 +414,7 @@ Route::middleware(['auth', 'role', 'school'])->group(function () {
         Route::post('/settings/logo', [SettingController::class, 'uploadLogo'])->name('settings.logo');
         Route::post('/settings/signature', [SettingController::class, 'uploadSignature'])->name('settings.signature');
         Route::resource('users', UserController::class)->except(['show']);
+        Route::post('/setup-checklist', [\App\Http\Controllers\SetupChecklistController::class, 'toggle'])->name('setup-checklist.toggle');
         Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
         Route::get('/notification-settings', [NotificationController::class, 'settings'])->name('notifications.settings');
