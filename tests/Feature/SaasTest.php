@@ -124,7 +124,7 @@ class SaasTest extends SchoolTestCase
         foreach (['/dashboard', '/students', '/admissions/create', '/collect-fee', '/reports', '/enquiries', '/staff', '/transport'] as $url) {
             $this->get($url)->assertOk();
         }
-        $this->get(route('dashboard'))->assertSee('Free month: every module is open');
+        $this->get(route('dashboard'))->assertSee('Free trial: every module is open');
         $this->get(route('billing'))->assertOk()->assertSee('Free trial (all modules)')->assertSee('Basic')->assertSee('Standard')->assertSee('Premium');
 
         // a school that is locked (e.g. free days set to 0) can only open billing

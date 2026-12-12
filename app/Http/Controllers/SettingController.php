@@ -23,7 +23,7 @@ class SettingController extends Controller
         'bank_account_no' => ['nullable', 'regex:/^[0-9A-Za-z ]{6,30}$/'],
         'bank_ifsc' => ['nullable', 'regex:/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/'],
         'bank_name' => ['nullable', 'string', 'max:150'],
-        'upi_id' => ['nullable', 'regex:/^[A-Za-z0-9.\-_]{2,256}@[A-Za-z]{2,64}$/'],
+        'upi_id' => ['nullable', 'regex:/^[A-Za-z0-9.\-_]{2,256}@[A-Za-z]{2,64}$/', 'not_in:school@okaxis,schoolname@okaxis,yourschool@okicici'],
         'receipt_note' => ['nullable', 'string', 'max:300'],
         'receipt_terms' => ['nullable', 'string', 'max:2000'],
         'slip_terms' => ['nullable', 'string', 'max:2000'],
@@ -45,7 +45,8 @@ class SettingController extends Controller
     {
         $data = $request->validate(self::FIELDS, [
             'bank_ifsc.regex' => 'IFSC looks wrong (11 characters, e.g. SBIN0001234).',
-            'upi_id.regex' => 'UPI ID looks wrong (e.g. schoolname@okaxis).',
+            'upi_id.regex' => 'UPI ID looks wrong (e.g. yourschool@okicici).',
+            'upi_id.not_in' => 'This is only the example UPI ID. Enter your school\'s own UPI ID, or leave it empty.',
             'bank_account_no.regex' => 'Account number looks wrong.',
         ]);
         $data['bank_ifsc'] = strtoupper((string) ($data['bank_ifsc'] ?? ''));

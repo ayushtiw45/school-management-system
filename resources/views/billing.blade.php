@@ -14,7 +14,7 @@
                 <div class="fs-4 fw-bold" style="font-family:'Bricolage Grotesque',sans-serif">{{ $school->planLabel() }}</div>
                 @if($state === 'active')
                     <div class="small">{{ $school->onTrial() && ! $school->plan_id ? 'Free till' : 'Active till' }} <strong>{{ $school->paid_until->format('d M Y') }}</strong> · {{ $school->daysLeft() }} day(s) left
-                        @if($school->onTrial() && $school->plan_id)<br><span class="text-muted">Free month till {{ $school->trial_ends_at->format('d M Y') }}, then {{ $school->plan->name }}</span>@endif</div>
+                        @if($school->onTrial() && $school->plan_id)<br><span class="text-muted">Free trial till {{ $school->trial_ends_at->format('d M Y') }}, then {{ $school->plan->name }}</span>@endif</div>
                 @elseif($state === 'expired')
                     <div class="small text-danger fw-semibold">Ended on {{ $school->paid_until->format('d M Y') }} — read-only until you choose a package.</div>
                 @else
@@ -30,8 +30,8 @@
     <div class="col-lg-5">
         <div class="card h-100"><div class="card-body small">
             <div class="fw-semibold mb-1">How it works</div>
-            New schools get <strong>every module free for the first month</strong>. Then pick a package and pay once for 1, 3, 6 or 12 months by UPI, card or net banking — no Autopay.
-            Time you buy is added after your free month / current package, so you never lose days. If the package ends, your data stays safe in read-only mode.
+            New schools get <strong>every module free for the first {{ \App\Services\Plans::trialDays() }} days</strong>. Then pick a package and pay once for 1, 3, 6 or 12 months by UPI, card or net banking — no Autopay.
+            Time you buy is added after your free trial / current package, so you never lose days. If the package ends, your data stays safe in read-only mode.
             @if($whatsapp)<div class="mt-2"><a href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hello, I need help with my package. School: '.$school->name) }}" target="_blank" rel="noopener" class="btn btn-success btn-sm"><i class="bi bi-whatsapp"></i> Help on WhatsApp</a></div>@endif
         </div></div>
     </div>

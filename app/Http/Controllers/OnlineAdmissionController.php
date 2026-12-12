@@ -36,7 +36,7 @@ class OnlineAdmissionController extends Controller
         $session = AcademicSession::current();
         abort_unless($session, 503);
 
-        $validator = Validator::make($request->all(), StudentForm::rules(public: true));
+        $validator = Validator::make($request->all(), StudentForm::rules(public: true), StudentForm::messages(), StudentForm::attributes());
         $data = $validator->validate();
         unset($data['section_id']);
 

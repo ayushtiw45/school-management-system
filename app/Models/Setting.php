@@ -23,7 +23,7 @@ class Setting extends Model
         'school_phone' => '',
         'school_email' => '',
         'school_legal_name' => '',
-        'school_state' => 'Uttar Pradesh',
+        'school_state' => '',
         'school_website' => '',
         'signatory_name' => '',
         'signatory_title' => 'Accounts',

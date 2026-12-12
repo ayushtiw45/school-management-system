@@ -5,7 +5,8 @@
         <div>
             <h2>{{ school('name') }}</h2>
             @if(school('legal_name'))<div class="small">{{ school('legal_name') }}</div>@endif
-            @if(school('address'))<div>{{ school('address') }}@if(school('state')), {{ school('state') }}@endif</div>@endif
+            @php($addrLine = school_address_line())
+            @if($addrLine)<div>{{ $addrLine }}</div>@endif
             <div class="small text-muted">
                 @if(school('phone'))Phone: {{ school('phone') }}@endif
                 @if(school('email')) · {{ school('email') }}@endif

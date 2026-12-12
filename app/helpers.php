@@ -25,6 +25,20 @@ if (! function_exists('school')) {
     }
 }
 
+if (! function_exists('school_address_line')) {
+    /** "Address, State" without saying the state twice when the address already ends with it. */
+    function school_address_line(): string
+    {
+        $address = trim((string) \App\Models\Setting::get('school_address'), " ,\t\n");
+        $state = trim((string) \App\Models\Setting::get('school_state'));
+        if ($state === '' || preg_match('/(^|[,\s])'.preg_quote($state, '/').'$/iu', $address)) {
+            return $address;
+        }
+
+        return $address === '' ? $state : $address.', '.$state;
+    }
+}
+
 if (! function_exists('school_image')) {
     /** The school's logo or signature as a data: URI (works in PDFs and prints), or null. */
     function school_image(string $which): ?string
@@ -44,7 +58,8 @@ if (! function_exists('upi_link')) {
     function upi_link(?float $amount = null, string $note = ''): ?string
     {
         $vpa = trim((string) \App\Models\Setting::get('upi_id'));
-        if ($vpa === '') {
+        // no QR for an empty, malformed or example UPI ID: money must only go to the school's real account
+        if ($vpa === '' || ! preg_match('/^[A-Za-z0-9.\-_]{2,256}@[A-Za-z]{2,64}$/', $vpa) || in_array(strtolower($vpa), ['school@okaxis', 'schoolname@okaxis', 'yourschool@okicici'], true)) {
             return null;
         }
         $q = ['pa' => $vpa, 'pn' => (string) school('name'), 'cu' => 'INR'];

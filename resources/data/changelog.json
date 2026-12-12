@@ -2,6 +2,46 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.14.1",
+      "date": "2026-12-12",
+      "title": {
+        "en": "Fixes: state, UPI, trial text, admission form, fee structure",
+        "hi": "सुधार: राज्य, UPI, ट्रायल टेक्स्ट, प्रवेश फ़ॉर्म, फ़ीस स्ट्रक्चर"
+      },
+      "changes": [
+        {
+          "type": "fixed",
+          "en": "The State given at sign-up is saved as the school's State; the address no longer repeats the state, and no state is filled in by itself.",
+          "hi": "साइन-अप में दिया राज्य स्कूल के राज्य में सेव होता है; पते में राज्य दोबारा नहीं छपता, और कोई राज्य अपने आप नहीं भरता।"
+        },
+        {
+          "type": "fixed",
+          "en": "UPI ID stays empty until the school enters its own; fee slips show a UPI QR only for a real UPI ID.",
+          "hi": "UPI ID तब तक खाली रहता है जब तक स्कूल अपना न डाले; फ़ीस स्लिप पर UPI QR सिर्फ़ असली UPI ID के लिए छपता है।"
+        },
+        {
+          "type": "fixed",
+          "en": "Free trial texts now show the same number of days everywhere.",
+          "hi": "मुफ़्त ट्रायल के टेक्स्ट में अब हर जगह एक जैसे दिन दिखते हैं।"
+        },
+        {
+          "type": "fixed",
+          "en": "Admission form: a missing date of birth (or any required field) shows a clear message next to the field.",
+          "hi": "प्रवेश फ़ॉर्म: जन्म तिथि (या कोई ज़रूरी फ़ील्ड) खाली होने पर उसी फ़ील्ड के पास साफ़ संदेश दिखता है।"
+        },
+        {
+          "type": "fixed",
+          "en": "Fee Concession (%) starts empty, selects on tap and accepts only 0 to 100.",
+          "hi": "फ़ीस कंसेशन (%) खाली शुरू होता है, टैप करने पर चुना जाता है और सिर्फ़ 0 से 100 मानता है।"
+        },
+        {
+          "type": "fixed",
+          "en": "Fee Structure saves only the amounts you changed; if someone else changed the same amount meanwhile, it is not overwritten and you are told.",
+          "hi": "फ़ीस स्ट्रक्चर सिर्फ़ बदली हुई रकम सेव करता है; अगर बीच में किसी और ने वही रकम बदली हो, तो वह नहीं मिटती और आपको बताया जाता है।"
+        }
+      ]
+    },
+    {
       "version": "1.14.0",
       "date": "2026-12-12",
       "title": {

@@ -70,7 +70,7 @@ class AuthController extends Controller
         ], ['email.unique' => __('An account with this email already exists. Please log in.')]);
 
         $user = $provisioner->create(
-            ['name' => $data['school_name'], 'phone' => $data['phone'], 'email' => $data['email'], 'city' => $data['city'], 'state' => $data['state'] ?? null],
+            ['name' => $data['school_name'], 'phone' => $data['phone'], 'email' => $data['email'], 'city' => $data['city'], 'state' => SchoolProvisioner::state($data['state'] ?? null) ?: null],
             ['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'], 'password' => $data['password']],
         );
         if (($code = $request->session()->pull('referral_code')) && ($ref = \App\Models\School::where('referral_code', $code)->first()) && $ref->id !== $user->school_id) {
@@ -79,7 +79,7 @@ class AuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', __('Welcome! Your school account is ready. Every module is free for the first month.'));
+        return redirect()->route('dashboard')->with('success', __('Welcome! Your school account is ready. Every module is free for the first :days days.', ['days' => \App\Services\Plans::trialDays()]));
     }
 
     public function showForgot()

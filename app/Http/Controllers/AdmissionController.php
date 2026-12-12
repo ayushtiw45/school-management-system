@@ -63,7 +63,7 @@ class AdmissionController extends Controller
         $session = AcademicSession::current();
         abort_unless($session, 422, 'No academic session.');
 
-        $validator = Validator::make($request->all(), StudentForm::rules());
+        $validator = Validator::make($request->all(), StudentForm::rules(), StudentForm::messages(), StudentForm::attributes());
         $validator->after(fn ($v) => StudentForm::checkSection($v, $request));
         $data = $validator->validate();
 

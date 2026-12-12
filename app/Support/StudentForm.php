@@ -11,6 +11,25 @@ use Illuminate\Validation\Validator;
 /** Shared validation + saving for the admission form and the student edit form. */
 class StudentForm
 {
+    /** Clear messages shown next to the fields. */
+    public static function messages(): array
+    {
+        return [
+            'dob.required' => 'Enter the date of birth.',
+            'dob.date' => 'Enter a valid date of birth.',
+            'dob.before' => 'Date of birth must be before today.',
+            'concession_percent.numeric' => 'Fee concession must be a number between 0 and 100.',
+            'concession_percent.min' => 'Fee concession cannot be less than 0%.',
+            'concession_percent.max' => 'Fee concession cannot be more than 100%.',
+        ];
+    }
+
+    public static function attributes(): array
+    {
+        return ['school_class_id' => 'class', 'section_id' => 'section', 'first_name' => 'first name', 'dob' => 'date of birth', 'father_name' => 'father\'s name',
+            'father_phone' => 'father\'s mobile', 'mother_phone' => 'mother\'s mobile', 'guardian_phone' => 'guardian\'s mobile', 'concession_percent' => 'fee concession'];
+    }
+
     public static function rules(bool $public = false): array
     {
         $rules = [
@@ -77,7 +96,8 @@ class StudentForm
     {
         $files = ['photo', 'documents'];
         $student->fill(collect($data)->except($files)->all());
-        $student->concession_percent = $data['concession_percent'] ?? $student->concession_percent ?? 0;
+        // an emptied field means no concession; a form without the field (online form) keeps what is saved
+        $student->concession_percent = array_key_exists('concession_percent', $data) ? ($data['concession_percent'] ?? 0) : ($student->concession_percent ?? 0);
 
         if ($request->hasFile('photo')) {
             $student->photo = $request->file('photo')->store('students/photos');

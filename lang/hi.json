@@ -354,5 +354,10 @@
     "Enter the 6-digit code": "6 अंकों का कोड डालें",
     "Open Google Authenticator (or Microsoft Authenticator) on your phone and type the code shown for TDS School Owner.": "फ़ोन पर Google Authenticator (या Microsoft Authenticator) खोलें और TDS School Owner के लिए दिखा कोड डालें।",
     "Verify": "जाँचें",
-    "Lost your phone? Type one of your recovery codes instead.": "फ़ोन खो गया? उसकी जगह अपना कोई रिकवरी कोड डालें।"
+    "Lost your phone? Type one of your recovery codes instead.": "फ़ोन खो गया? उसकी जगह अपना कोई रिकवरी कोड डालें।",
+    "Your school gets its own private account. Every module is free for the first :days days.": "आपके स्कूल का अपना निजी अकाउंट होगा। पहले :days दिन हर मॉड्यूल मुफ़्त।",
+    "Welcome! Your school account is ready. Every module is free for the first :days days.": "स्वागत है! आपके स्कूल का अकाउंट तैयार है। पहले :days दिन हर मॉड्यूल मुफ़्त है।",
+    "How does the free trial work?": "मुफ़्त ट्रायल कैसे काम करता है?",
+    "Register your school and every module is open for the first :days days — no payment and no card. Before it ends, choose Basic, Standard or Premium and pay once for 1, 3, 6 or 12 months.": "स्कूल रजिस्टर करें और पहले :days दिन हर मॉड्यूल खुला रहेगा — न पेमेंट, न कार्ड। खत्म होने से पहले Basic, Standard या Premium चुनें और 1, 3, 6 या 12 महीने के लिए एक बार पेमेंट करें।",
+    "Free trial": "मुफ़्त ट्रायल"
 }

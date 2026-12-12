@@ -123,10 +123,40 @@
         <div class="card-body row g-3">
             <div class="col-md-3">
                 <label class="form-label">Fee Concession (%)</label>
-                <input type="number" step="0.01" min="0" max="100" name="concession_percent" class="form-control" value="{{ $v('concession_percent') ?? 0 }}">
+                @php($cp = $v('concession_percent'))
+                <input type="number" step="0.01" min="0" max="100" name="concession_percent" class="form-control" value="{{ $cp !== null && $cp !== '' && (float) $cp != 0 ? (float) $cp : '' }}" placeholder="0" inputmode="decimal" onfocus="this.select()">
                 <div class="form-text">Applied to fee categories marked "concession applicable" when fees are assigned.</div>
             </div>
             <div class="col-md-9"><label class="form-label">Remarks</label><textarea name="remarks" rows="2" class="form-control">{{ $v('remarks') }}</textarea></div>
         </div>
     </div>
 @endunless
+
+{{-- Errors next to each field: from the server after saving, and from the browser before sending --}}
+<script>
+(function () {
+    const form = document.currentScript.closest('form');
+    if (!form) return;
+    const label = el => (el.closest('[class*="col-"]')?.querySelector('label')?.textContent || 'This field').replace(/\s*\*\s*$/, '').trim();
+    const show = (el, msg) => {
+        el.classList.add('is-invalid');
+        let fb = el.parentElement.querySelector('.field-error');
+        if (!fb) { fb = document.createElement('div'); fb.className = 'invalid-feedback d-block field-error'; el.insertAdjacentElement('afterend', fb); }
+        fb.textContent = msg;
+    };
+    const clear = el => { el.classList.remove('is-invalid'); el.parentElement.querySelector('.field-error')?.remove(); };
+    const server = @json($errors->getMessages());
+    let first = null;
+    Object.entries(server).forEach(([name, msgs]) => { const el = form.querySelector('[name="' + name + '"]'); if (el) { show(el, msgs[0]); first ??= el; } });
+    if (first) setTimeout(() => first.scrollIntoView({block: 'center'}), 50);
+    let scrolled = false;
+    form.addEventListener('invalid', e => {
+        const el = e.target, v = el.validity;
+        show(el, v.valueMissing ? label(el) + ' is required.' : (v.rangeOverflow || v.rangeUnderflow) ? label(el) + ' must be between ' + el.min + ' and ' + el.max + '.' : el.validationMessage);
+        if (!scrolled) { scrolled = true; el.scrollIntoView({block: 'center'}); el.focus({preventScroll: true}); setTimeout(() => { scrolled = false; }, 300); }
+    }, true);
+    const recheck = e => { if (e.target.checkValidity && e.target.classList.contains('is-invalid') && e.target.checkValidity()) clear(e.target); };
+    form.addEventListener('input', recheck, true);
+    form.addEventListener('change', recheck, true);
+})();
+</script>

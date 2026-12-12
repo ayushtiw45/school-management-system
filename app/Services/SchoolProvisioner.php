@@ -27,11 +27,25 @@ class SchoolProvisioner
         });
     }
 
+    /** The state as written in the State list ("rajasthan" → "Rajasthan"); unknown text is kept; empty stays empty. */
+    public static function state(?string $state): string
+    {
+        $state = trim((string) $state);
+        foreach (\App\Http\Controllers\SettingController::STATES as $st) {
+            if (strcasecmp($st, $state) === 0) {
+                return $st;
+            }
+        }
+
+        return $state;
+    }
+
     public function defaults(School $school): void
     {
         Tenant::run($school, function () use ($school) {
+            // the state has its own field (printed after the address), so the address holds only the city
             foreach (['school_name' => $school->name, 'school_phone' => (string) $school->phone, 'school_email' => (string) $school->email,
-                'school_address' => trim(($school->city ?? '').', '.($school->state ?? ''), ', ')] as $k => $v) {
+                'school_address' => trim((string) $school->city), 'school_state' => self::state($school->state)] as $k => $v) {
                 Setting::put($k, $v);
             }
 

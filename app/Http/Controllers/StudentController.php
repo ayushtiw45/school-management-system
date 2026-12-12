@@ -61,7 +61,7 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-        $validator = Validator::make($request->all(), StudentForm::rules());
+        $validator = Validator::make($request->all(), StudentForm::rules(), StudentForm::messages(), StudentForm::attributes());
         $validator->after(fn ($v) => StudentForm::checkSection($v, $request));
         $data = $validator->validate();
 

@@ -31,7 +31,8 @@
         <div class="col-md-6"><label class="form-label">Account number</label><input name="bank_account_no" value="{{ old('bank_account_no', $settings['bank_account_no']) }}" class="form-control" inputmode="numeric"></div>
         <div class="col-md-4"><label class="form-label">IFSC</label><input name="bank_ifsc" value="{{ old('bank_ifsc', $settings['bank_ifsc']) }}" class="form-control text-uppercase" maxlength="11"></div>
         <div class="col-md-4"><label class="form-label">Bank & branch</label><input name="bank_name" value="{{ old('bank_name', $settings['bank_name']) }}" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">UPI ID</label><input name="upi_id" value="{{ old('upi_id', $settings['upi_id']) }}" class="form-control" placeholder="school@okaxis"><div class="form-text">A UPI QR code is printed on fee slips</div></div>
+        <div class="col-md-4"><label class="form-label">UPI ID</label><input name="upi_id" value="{{ old('upi_id', $settings['upi_id']) }}" class="form-control" placeholder="Not set (e.g. yourschool@okicici)" autocomplete="off" spellcheck="false">
+            <div class="form-text">{{ $settings['upi_id'] ? 'A UPI QR code for this ID is printed on fee slips.' : 'Not set: fee slips show no UPI QR until you enter your school\'s own UPI ID.' }}</div></div>
     </div>
 
     <div class="card-header border-top">Receipt & fee slip text</div>

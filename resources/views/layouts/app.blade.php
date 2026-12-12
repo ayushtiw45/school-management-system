@@ -214,12 +214,12 @@
             </div>
         @elseif($access['state'] === 'expired')
             <div class="px-3 py-2 small d-flex align-items-center gap-2 text-white bg-danger no-print">
-                <i class="bi bi-lock"></i> {{ $access['school']->plan_id ? 'Your package has ended.' : 'Your free month has ended.' }} Read-only mode: you can view and print, but new entries are disabled.
+                <i class="bi bi-lock"></i> {{ $access['school']->plan_id ? 'Your package has ended.' : 'Your free trial has ended.' }} Read-only mode: you can view and print, but new entries are disabled.
                 <a href="{{ route('billing') }}" class="ms-auto text-white fw-semibold">Choose a package</a>
             </div>
         @elseif($access['school']->onTrial() && ! $access['school']->plan_id)
             <div class="px-3 py-2 small d-flex align-items-center gap-2 no-print" style="background:#FFEEEB;border-bottom:1px solid #ffd2c9">
-                <i class="bi bi-gift"></i> Free month: every module is open. <strong>{{ $access['days'] }} day(s)</strong> left.
+                <i class="bi bi-gift"></i> Free trial: every module is open. <strong>{{ $access['days'] }} day(s)</strong> left.
                 <a href="{{ route('billing') }}" class="ms-auto fw-semibold">See packages</a>
             </div>
         @elseif($access['days'] !== null && $access['days'] <= 7)

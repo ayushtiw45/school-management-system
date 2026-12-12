@@ -39,7 +39,7 @@
                     @foreach($heads as $h)
                         @php($amt = $grid[$c->id][$h->id] ?? null)
                         @php($yearly += (float) $amt * (\App\Models\FeeHead::INSTALMENTS[$h->frequency] ?? 1))
-                        <td><input type="number" step="0.01" min="0" name="amounts[{{ $c->id }}][{{ $h->id }}]" value="{{ $amt !== null ? (float) $amt : '' }}" class="form-control form-control-sm text-end" style="min-width:90px"></td>
+                        <td><input type="number" step="0.01" min="0" name="amounts[{{ $c->id }}][{{ $h->id }}]" value="{{ $amt !== null ? (float) $amt : '' }}" class="form-control form-control-sm text-end" style="min-width:90px"><input type="hidden" name="orig[{{ $c->id }}][{{ $h->id }}]" value="{{ $amt !== null ? (float) $amt : '' }}"></td>
                     @endforeach
                     <td class="text-end fw-semibold text-nowrap">{{ inr($yearly) }}</td>
                 </tr>
@@ -47,7 +47,7 @@
             </tbody>
         </table>
     </div>
-    <div class="card-footer text-end"><button class="btn btn-primary"><i class="bi bi-save"></i> Save Fee Structure</button></div>
+    <div class="card-footer d-flex flex-wrap align-items-center gap-2"><span class="small text-muted">Only the amounts you change are saved. If someone else changed the same amount after you opened this page, it is not overwritten and you are told.</span><button class="btn btn-primary ms-auto"><i class="bi bi-save"></i> Save Fee Structure</button></div>
 </form>
 @endif
 @endsection

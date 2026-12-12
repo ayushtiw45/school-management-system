@@ -196,7 +196,7 @@
         @foreach([
             [__('Do I need to install anything?'), __('No. TDS works in the browser (Chrome, Edge, Safari) on any laptop, tablet or phone. Just log in.')],
             [__('Can other schools see my data?'), __('Never. Every school has its own private account. Only the logins your school creates can see your data.')],
-            [__('How does the free month work?'), __('Register your school and every module is open for the first month — no payment and no card. Before it ends, choose Basic, Standard or Premium and pay once for 1, 3, 6 or 12 months.')],
+            [__('How does the free trial work?'), __('Register your school and every module is open for the first :days days — no payment and no card. Before it ends, choose Basic, Standard or Premium and pay once for 1, 3, 6 or 12 months.', ['days' => $trialDays])],
             [__('What happens when my package ends?'), __('Your data is not deleted. Your account becomes read-only: you can still view students, print receipts and download reports. Buy a package any time to add new records again.')],
             [__('Can I change my package later?'), __('Yes. Upgrade or downgrade any time from Plan & Billing. Days already paid are carried over to the new package.')],
             [__('Can my accountant and office staff use it?'), __('Yes. Create separate logins for the accountant and admission staff; each sees only the screens for their work.')],

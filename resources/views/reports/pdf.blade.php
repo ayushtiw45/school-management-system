@@ -22,7 +22,7 @@
 <body>
 <div class="head">
     <h1>{{ school('name') }}</h1>
-    @if(school('address'))<div class="muted">{{ school('address') }}</div>@endif
+    @if(school_address_line())<div class="muted">{{ school_address_line() }}</div>@endif
     <div class="t">{{ $report->title }}</div>
     <div class="muted">{{ $report->subtitle }}</div>
 </div>
