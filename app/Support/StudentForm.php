@@ -58,7 +58,7 @@ class StudentForm
             'previous_school' => ['nullable', 'string', 'max:150'],
             'previous_class' => ['nullable', 'string', 'max:30'],
             'tc_number' => ['nullable', 'string', 'max:50'],
-            'photo' => ['nullable', 'image', 'max:2048'],
+            'photo' => ['nullable', 'image', 'max:4096'],
             'documents' => ['nullable', 'array', 'max:10'],
             'documents.*.title' => ['nullable', 'string', 'max:100'],
             'documents.*.file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],

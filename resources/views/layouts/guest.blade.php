@@ -28,6 +28,7 @@
 </head>
 <body>
 @yield('content')
+@include('partials.image-shrink')
 @stack('footer')
 </body>
 </html>

@@ -189,7 +189,7 @@ class EmployeeController extends Controller
             'bank_name' => ['nullable', 'string', 'max:100'], 'bank_account' => ['nullable', 'regex:/^[0-9A-Za-z ]{6,30}$/'],
             'bank_ifsc' => ['nullable', 'regex:/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/'], 'uan_no' => ['nullable', 'string', 'max:20'], 'esi_no' => ['nullable', 'string', 'max:20'],
             'emergency_name' => ['nullable', 'string', 'max:100'], 'emergency_phone' => ['nullable', 'regex:/^[0-9+\-\s]{10,15}$/'],
-            'notes' => ['nullable', 'string', 'max:2000'], 'photo' => ['nullable', 'image', 'max:2048'],
+            'notes' => ['nullable', 'string', 'max:2000'], 'photo' => ['nullable', 'image', 'max:4096'],
         ], ['pan_no.regex' => 'PAN looks wrong (e.g. ABCDE1234F).', 'bank_ifsc.regex' => 'IFSC looks wrong (e.g. SBIN0001234).', 'aadhaar_no.regex' => 'Aadhaar must be 12 digits.']);
         unset($data['photo']);
         foreach (['pan_no', 'bank_ifsc'] as $k) {

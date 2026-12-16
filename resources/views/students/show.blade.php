@@ -41,14 +41,15 @@
                     @if(auth()->user()->canSeeAccounts())<li><a class="dropdown-item" href="{{ route('students.feeslip', $s) }}"><i class="bi bi-receipt me-2"></i>Fee Slip (with UPI QR)</a></li>@endif
                     @if($canEdit)
                         <li><a class="dropdown-item" href="{{ route('admissions.print', $s) }}"><i class="bi bi-printer me-2"></i>Admission Form</a></li>
-                        @if(in_array($s->status, ['active', 'inactive']))
+                        @php($canDecide = auth()->user()->hasRole('admin', 'principal'))
+                        @if($canDecide && in_array($s->status, ['active', 'inactive']))
                             <li><hr class="dropdown-divider"></li>
                             <li><form method="POST" action="{{ route('students.status', $s) }}">@csrf
                                 <input type="hidden" name="status" value="{{ $s->status === 'active' ? 'inactive' : 'active' }}">
                                 <button class="dropdown-item"><i class="bi bi-toggle-on me-2"></i>Mark {{ $s->status === 'active' ? 'Inactive' : 'Active' }}</button>
                             </form></li>
                             <li><a class="dropdown-item text-danger" href="{{ route('students.leave', $s) }}"><i class="bi bi-box-arrow-right me-2"></i>Transfer / Leaving</a></li>
-                        @elseif($s->status === 'left')
+                        @elseif($canDecide && $s->status === 'left')
                             <li><form method="POST" action="{{ route('students.status', $s) }}">@csrf<input type="hidden" name="status" value="active"><button class="dropdown-item"><i class="bi bi-arrow-counterclockwise me-2"></i>Re-activate</button></form></li>
                         @endif
                     @endif

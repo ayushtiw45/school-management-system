@@ -47,7 +47,7 @@ class SpreadsheetReader
             if (($xml = $zip->getFromName('xl/sharedStrings.xml')) !== false) {
                 $sx = simplexml_load_string($xml);
                 foreach ($sx->si as $si) {
-                    $shared[] = isset($si->t) ? (string) $si->t : implode('', array_map(fn ($r) => (string) $r->t, iterator_to_array($si->r, false)));
+                    $shared[] = self::text($si);
                 }
             }
             $sheet = self::firstSheetPath($zip);
@@ -64,7 +64,7 @@ class SpreadsheetReader
                     $t = (string) $c['t'];
                     $v = match ($t) {
                         's' => $shared[(int) $c->v] ?? '',
-                        'inlineStr' => isset($c->is->t) ? (string) $c->is->t : implode('', array_map(fn ($r) => (string) $r->t, iterator_to_array($c->is->r, false))),
+                        'inlineStr' => self::text($c->is),
                         'b' => ((string) $c->v) === '1' ? 'TRUE' : 'FALSE',
                         default => (string) $c->v,
                     };
@@ -80,6 +80,23 @@ class SpreadsheetReader
         } finally {
             $zip->close();
         }
+    }
+
+    /** Text of a string item: plain <t>, rich-text runs <r><t>, or nothing at all (an empty cell). */
+    private static function text(?\SimpleXMLElement $node): string
+    {
+        if ($node === null || $node->getName() === '') {
+            return '';
+        }
+        if (isset($node->t)) {
+            return (string) $node->t;
+        }
+        $out = '';
+        foreach ($node->r ?? [] as $run) {
+            $out .= (string) $run->t;
+        }
+
+        return $out;
     }
 
     private static function firstSheetPath(ZipArchive $zip): string

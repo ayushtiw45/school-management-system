@@ -2,6 +2,52 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.15.1",
+      "date": "2026-12-16",
+      "title": {
+        "en": "Pre-launch check: smoother uploads, imports and teacher screens",
+        "hi": "लॉन्च से पहले जाँच: आसान अपलोड, इम्पोर्ट और टीचर स्क्रीन"
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "en": "Big phone camera photos are now made smaller automatically before upload, so student, staff, logo and signature photos upload quickly even on slow internet. Photo limit raised to 4 MB.",
+          "hi": "फ़ोन कैमरे की बड़ी फ़ोटो अपलोड से पहले अपने-आप छोटी हो जाती है, इसलिए धीमे इंटरनेट पर भी छात्र, स्टाफ़, लोगो और सिग्नेचर की फ़ोटो जल्दी अपलोड होती है। फ़ोटो की सीमा 4 MB की गई।"
+        },
+        {
+          "type": "fixed",
+          "en": "Excel import no longer stops on files that have empty text cells (common in files saved from Excel, Google Sheets or LibreOffice).",
+          "hi": "जिन Excel फ़ाइलों में खाली टेक्स्ट सेल हों (Excel, Google Sheets या LibreOffice से सेव की गई फ़ाइलों में आम), उनका इम्पोर्ट अब नहीं रुकता।"
+        },
+        {
+          "type": "new",
+          "en": "Teachers now see their own class at the top of Student Attendance (when they are set as class teacher in Staff → Academics and their staff record has the same email or phone as their login).",
+          "hi": "टीचर को अब छात्र उपस्थिति में सबसे ऊपर अपनी कक्षा दिखती है (जब स्टाफ़ → अकादमिक में वे क्लास टीचर हों और उनके स्टाफ़ रिकॉर्ड में लॉगिन वाला ही ईमेल या फ़ोन हो)।"
+        },
+        {
+          "type": "improved",
+          "en": "Package renewal reminders and the Plan & Billing menu are now shown only to the admin and principal, not to teachers and other staff.",
+          "hi": "पैकेज रिन्यू रिमाइंडर और प्लान व बिलिंग मेन्यू अब सिर्फ़ एडमिन और प्रिंसिपल को दिखते हैं, टीचर और दूसरे स्टाफ़ को नहीं।"
+        },
+        {
+          "type": "fixed",
+          "en": "The receptionist no longer sees the Mark Inactive / Transfer-Leaving buttons on a student's page, which only the admin and principal can use.",
+          "hi": "रिसेप्शनिस्ट को अब छात्र के पेज पर 'निष्क्रिय करें / ट्रांसफ़र-छोड़ना' बटन नहीं दिखते, जिन्हें सिर्फ़ एडमिन और प्रिंसिपल इस्तेमाल कर सकते हैं।"
+        },
+        {
+          "type": "improved",
+          "en": "Security updates to the core software components.",
+          "hi": "मुख्य सॉफ़्टवेयर हिस्सों में सुरक्षा अपडेट।"
+        },
+        {
+          "type": "fixed",
+          "en": "Owner panel: the Packages page no longer shows an error when a school has bought an SMS pack.",
+          "hi": "ओनर पैनल: किसी स्कूल के SMS पैक खरीदने पर पैकेज पेज अब एरर नहीं दिखाता।",
+          "audience": "owner"
+        }
+      ]
+    },
+    {
       "version": "1.15.0",
       "date": "2026-12-12",
       "title": {

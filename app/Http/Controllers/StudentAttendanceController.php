@@ -26,7 +26,19 @@ class StudentAttendanceController extends Controller
         $marked = StudentAttendance::whereDate('date', $date)->selectRaw("section_id, COUNT(*) as total, SUM(CASE WHEN status = 'absent' THEN 1 ELSE 0 END) as absent")
             ->groupBy('section_id')->get()->keyBy('section_id');
 
-        return view('attendance.index', compact('date', 'classes', 'students', 'marked'));
+        // A teacher's own class(es) go on top: staff record matched by the login's email or phone.
+        $mine = collect();
+        $u = $request->user();
+        if ($u->hasRole('teacher')) {
+            $emp = \App\Models\Hr\Employee::where('status', 'active')->where(function ($q) use ($u) {
+                $q->whereRaw('1 = 0');
+                if ($u->email) $q->orWhere('email', $u->email);
+                if ($u->phone) $q->orWhere('phone', $u->phone);
+            })->first();
+            if ($emp) $mine = $classes->flatMap->sections->where('class_teacher_id', $emp->id)->values();
+        }
+
+        return view('attendance.index', compact('date', 'classes', 'students', 'marked', 'mine'));
     }
 
     /** The marking sheet of one section for one day. */

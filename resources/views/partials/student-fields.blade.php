@@ -78,7 +78,7 @@
         <div class="col-md-6">
             <label class="form-label">Student Photograph</label>
             <input type="file" name="photo" accept="image/*" class="form-control">
-            <div class="form-text">JPG/PNG, max 2 MB. @if($s->photo) Current photo will be replaced. @endif</div>
+            <div class="form-text">JPG or PNG. Big phone photos are made smaller automatically. @if($s->photo) Current photo will be replaced. @endif</div>
         </div>
     </div>
 </div>

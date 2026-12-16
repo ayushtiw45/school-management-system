@@ -181,8 +181,10 @@
             <a class="nav-link {{ request()->routeIs('data.*') ? 'active' : '' }}" href="{{ route('data.index') }}"><i class="bi bi-arrow-down-up"></i>{{ __('Import & Export') }}</a>
             <a class="nav-link {{ request()->routeIs('activity.*') ? 'active' : '' }}" href="{{ route('activity.index') }}"><i class="bi bi-clock-history"></i>{{ __('Activity Log') }}</a>
         @endif
+        @if($u->hasRole('admin', 'principal') || (isset($access) && $access['state'] === 'locked'))
         <div class="nav-head">{{ __('Plan') }}</div>
         <a class="nav-link billing-link {{ request()->routeIs('billing') ? 'active' : '' }}" href="{{ route('billing') }}"><i class="bi bi-credit-card"></i>{{ __('Plan & Billing') }}</a>
+        @endif
         <a class="nav-link billing-link" href="#" id="installApp" hidden><i class="bi bi-phone"></i>{{ __('Install app') }}</a>
     </div>
 </nav>
@@ -219,6 +221,8 @@
                 <i class="bi bi-lock"></i> {{ $access['school']->plan_id ? 'Your package has ended.' : 'Your free trial has ended.' }} Read-only mode: you can view and print, but new entries are disabled.
                 <a href="{{ route('billing') }}" class="ms-auto text-white fw-semibold">Choose a package</a>
             </div>
+        @elseif(! auth()->user()->hasRole('admin', 'principal'))
+            {{-- trial / renew reminders are for the people who pay --}}
         @elseif($access['school']->onTrial() && ! $access['school']->plan_id)
             <div class="px-3 py-2 small d-flex align-items-center gap-2 no-print" style="background:#FFEEEB;border-bottom:1px solid #ffd2c9">
                 <i class="bi bi-gift"></i> Free trial: every module is open. <strong>{{ $access['days'] }} day(s)</strong> left.
@@ -280,6 +284,7 @@
         if (b) b.addEventListener('click', e => { e.preventDefault(); if (ev) { ev.prompt(); ev.userChoice.finally(() => { ev = null; b.hidden = true; }); } });
     })();
 </script>
+@include('partials.image-shrink')
 @stack('scripts')
 </body>
 </html>
