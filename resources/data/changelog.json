@@ -2,6 +2,22 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.17.1",
+      "date": "2026-12-18",
+      "title": {
+        "en": "Website connected to Google Search Console",
+        "hi": "वेबसाइट Google Search Console से जुड़ी"
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "audience": "owner",
+          "en": "The website now carries the Google Search Console verification tag, so Google can confirm that The Digital Strokes owns schoolapp.thedigitalstrokes.in.",
+          "hi": "वेबसाइट पर अब Google Search Console का verification tag है, ताकि Google पुष्टि कर सके कि schoolapp.thedigitalstrokes.in The Digital Strokes का है।"
+        }
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-12-18",
       "title": {

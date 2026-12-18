@@ -93,4 +93,9 @@ class DemoPageTest extends SchoolTestCase
         $this->get('/demo/thanks')->assertRedirect('/book-demo/thanks');
         $this->get(route('demo.thanks'))->assertOk();
     }
+
+    public function test_home_page_has_the_google_search_console_tag(): void
+    {
+        $this->get('/')->assertOk()->assertSee('<meta name="google-site-verification" content="Xn5wrQ7VybYEF0fkZU328RdNtjPHyCmejiWCexVs8p8">', false);
+    }
 }

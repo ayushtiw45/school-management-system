@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="google-site-verification" content="Xn5wrQ7VybYEF0fkZU328RdNtjPHyCmejiWCexVs8p8">
     <title>@hasSection('title')@yield('title') · @endif{{ \App\Models\PlatformSetting::get('company_name') }}</title>
     <meta name="description" content="@yield('description', __('School management software for Nursery to Class 12: admissions, fees, receipts, reports and parent reminders. Works online on any computer or phone.'))">
     <link rel="icon" href="{{ asset('favicon.png') }}">
