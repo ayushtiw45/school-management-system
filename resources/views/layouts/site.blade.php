@@ -61,8 +61,7 @@
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#screens">{{ __('Screenshots') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#pricing">{{ __('Pricing') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#faq">{{ __('FAQ') }}</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('catalog') ? 'active' : '' }}" href="{{ route('catalog') }}">{{ __('Catalog') }}</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('school-day') ? 'active' : '' }}" href="{{ route('school-day') }}">School Day</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('demo-tour') ? 'active' : '' }}" href="{{ route('demo-tour') }}">{{ __('Demo') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('whats-new') ? 'active' : '' }}" href="{{ route('whats-new') }}">{{ __("What's new") }}</a></li>
                 <li class="nav-item lang-switch d-flex gap-1 mx-xl-2 my-2 my-xl-0">
                     @foreach(\App\Http\Middleware\SetLocale::LOCALES as $code => $label)
@@ -91,8 +90,7 @@
             @if(\App\Models\PlatformSetting::get('contact_phone'))<a href="tel:{{ preg_replace('/[^\d+]/', '', \App\Models\PlatformSetting::get('contact_phone')) }}"><i class="bi bi-telephone"></i> {{ \App\Models\PlatformSetting::get('contact_phone') }}</a>@endif
             @if(\App\Models\PlatformSetting::get('contact_email'))<a href="mailto:{{ \App\Models\PlatformSetting::get('contact_email') }}"><i class="bi bi-envelope"></i> {{ \App\Models\PlatformSetting::get('contact_email') }}</a>@endif
             <a href="{{ route('demo') }}">{{ __('Free demo') }}</a>
-            <a href="{{ route('catalog') }}">{{ __('Catalog') }}</a>
-            <a href="{{ route('school-day') }}">A School Day</a>
+            <a href="{{ route('demo-tour') }}">{{ __('Demo') }}</a>
             <a href="{{ route('whats-new') }}">{{ __("What's new") }}</a>
             <a href="{{ route('contact') }}">{{ __('Contact us') }}</a>
             <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a>

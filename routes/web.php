@@ -40,11 +40,14 @@ Route::get('/install/finish', [InstallController::class, 'finish'])->name('insta
 Route::post('/razorpay/webhook', [BillingController::class, 'webhook'])->name('razorpay.webhook');
 
 Route::view('/whats-new', 'site.whats-new')->name('whats-new');
-Route::view('/catalog', 'site.catalog')->name('catalog');
-Route::view('/a-school-day', 'site.school-day')->name('school-day');
-Route::get('/demo', [\App\Http\Controllers\LeadController::class, 'create'])->name('demo');
-Route::post('/demo', [\App\Http\Controllers\LeadController::class, 'store'])->middleware('throttle:5,1')->name('demo.store');
-Route::get('/demo/thanks', [\App\Http\Controllers\LeadController::class, 'thanks'])->name('demo.thanks');
+// Demo page (the old Catalog and School Day pages now lead here). The "book a free demo" form is at /book-demo.
+Route::view('/demo', 'site.demo')->name('demo-tour');
+Route::permanentRedirect('/catalog', '/demo')->name('catalog');
+Route::permanentRedirect('/a-school-day', '/demo')->name('school-day');
+Route::get('/book-demo', [\App\Http\Controllers\LeadController::class, 'create'])->name('demo');
+Route::post('/book-demo', [\App\Http\Controllers\LeadController::class, 'store'])->middleware('throttle:5,1')->name('demo.store');
+Route::get('/book-demo/thanks', [\App\Http\Controllers\LeadController::class, 'thanks'])->name('demo.thanks');
+Route::permanentRedirect('/demo/thanks', '/book-demo/thanks');
 Route::get('/logo/{school:slug}', [SchoolAssetController::class, 'logo'])->name('school.logo');
 
 // Public online admission form of a school: /apply/{school-slug}

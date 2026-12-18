@@ -1,11 +1,9 @@
 <?php
 
 /*
- | Content of the website's Catalog page (/catalog).
- |
- | Every entry in "steps" is one scroll step: its text scrolls on one side while the laptop on the
- | other side shows "screen". A step with "page_title" starts a new catalog page.
- |   screen: a file in public/assets/catalog/<name>.webp, or one of the drawn screens: modules, mosaic, company
+ | Catalog text written by The Digital Strokes. Shown on the website's Demo page (/demo):
+ | the introduction (page 2), the 13 modules (with "module"), the complete-solution cards (page 9) and About (page 10).
+ | "screen" and "caption" were used by the old Catalog page and are no longer shown.
  |   lists:  [title or null, [items], style] where style is "check" (default), "benefits", "roles" or "numbered"
  */
 

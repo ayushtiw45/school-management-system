@@ -35,7 +35,7 @@ class GrowthToolsTest extends SchoolTestCase
         $lead = Lead::first();
         $this->assertSame('catalog', $lead->source);
         $this->assertStringContainsString('wa.me/919839011111', $lead->whatsapp());
-        $this->get(route('catalog'))->assertSee(route('demo', ['from' => 'catalog']), false);
+        $this->get(route('demo-tour'))->assertSee(route('demo', ['from' => 'demo-page']), false);
 
         $this->actingAs($this->owner())->get(route('super.leads'))->assertOk()->assertSee('Ravi Public School');
         $this->put(route('super.leads.update', $lead), ['status' => 'demo', 'follow_up' => today()->toDateString(), 'notes' => 'Demo on Monday'])->assertSessionHas('success');

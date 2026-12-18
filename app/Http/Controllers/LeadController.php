@@ -10,7 +10,7 @@ class LeadController extends Controller
 {
     public function create()
     {
-        return view('site.demo');
+        return view('site.book-demo');
     }
 
     public function store(Request $request)
@@ -27,13 +27,13 @@ class LeadController extends Controller
             'students' => ['nullable', 'string', 'max:20'],
             'message' => ['nullable', 'string', 'max:1000'],
         ], ['phone.regex' => __('Enter a valid mobile number.')]);
-        Lead::create($data + ['source' => $request->input('source') === 'catalog' ? 'catalog' : 'website']);
+        Lead::create($data + ['source' => in_array($request->input('source'), ['catalog', 'demo-page'], true) ? $request->input('source') : 'website']);
 
         return redirect()->route('demo.thanks');
     }
 
     public function thanks()
     {
-        return view('site.demo', ['thanks' => true]);
+        return view('site.book-demo', ['thanks' => true]);
     }
 }

@@ -2,6 +2,26 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.17.0",
+      "date": "2026-12-18",
+      "title": {
+        "en": "New website page: Demo",
+        "hi": "वेबसाइट पर नया पेज: डेमो"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "en": "New \"Demo\" page on the website. Choose who is watching (Teacher, Office & Accounts, Principal or School owner) and the demo opens full screen with real screens, large enough to read. Tap a screen to zoom in. It also lists all 17 modules and the latest updates.",
+          "hi": "वेबसाइट पर नया \"डेमो\" पेज। चुनें कि कौन देख रहा है (टीचर, ऑफ़िस और अकाउंट्स, प्रिंसिपल या स्कूल मालिक), और डेमो पूरी स्क्रीन पर असली स्क्रीनशॉट के साथ खुलता है, जो आराम से पढ़े जा सकते हैं। ज़ूम करने के लिए स्क्रीन पर टैप करें। इसमें सभी 17 मॉड्यूल और नए अपडेट भी हैं।"
+        },
+        {
+          "type": "improved",
+          "en": "The Catalog and School Day pages are now part of the Demo page; their old links open the Demo page. The \"Book a free demo\" form is now at /book-demo.",
+          "hi": "कैटलॉग और स्कूल डे पेज अब डेमो पेज का हिस्सा हैं; उनके पुराने लिंक डेमो पेज खोलते हैं। \"फ़्री डेमो बुक करें\" फ़ॉर्म अब /book-demo पर है।"
+        }
+      ]
+    },
+    {
       "version": "1.16.0",
       "date": "2026-12-18",
       "title": {
