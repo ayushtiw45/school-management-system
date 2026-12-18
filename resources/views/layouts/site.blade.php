@@ -27,7 +27,8 @@
         .site-nav .navbar-brand img { width:40px; height:40px; border-radius:12px; object-fit:contain; background:#fff; box-shadow:0 0 0 1px var(--ln); }
         .site-nav .navbar-brand b { color:var(--b); font-weight:800; }
         .site-nav .navbar-brand small { display:block; color:var(--mu); font-family:var(--bf); font-size:.62rem; letter-spacing:.12em; font-weight:600; line-height:1; text-transform:uppercase; }
-        .site-nav .nav-link { color:var(--k2); font-weight:600; padding:8px 14px !important; border-radius:999px; }
+        .site-nav .nav-link { white-space:nowrap; color:var(--k2); font-weight:600; padding:8px 14px !important; border-radius:999px; }
+        @media (min-width:1200px) and (max-width:1399.98px) { .site-nav .navbar-nav { gap:0 !important; } .site-nav .nav-link { padding:8px 9px !important; font-size:.93rem; } .site-nav .lang-switch { margin-inline:4px !important; } }
         .site-nav .nav-link:hover, .site-nav .nav-link.active { color:var(--b); background:var(--bs); }
         .btn-amber { background:var(--b); color:#fff; font-family:var(--hf); font-weight:700; border:0; border-radius:999px; box-shadow:0 10px 24px -12px rgb(255 75 50 / .7); }
         .btn-amber:hover, .btn-amber:focus { background:var(--bd); color:#fff; transform:translateY(-1px); }
@@ -50,19 +51,20 @@
 </head>
 <body>
 @php($wa = preg_replace('/\D/', '', (string) \App\Models\PlatformSetting::get('contact_whatsapp')))
-<nav class="navbar navbar-expand-lg site-nav">
+<nav class="navbar navbar-expand-xl site-nav">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}"><img src="{{ asset('assets/tds-mark.png') }}" alt="The Digital Strokes"><span><small>The Digital Strokes</small>TDS <b>School</b></span></a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2">
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#features">{{ __('Features') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#screens">{{ __('Screenshots') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#pricing">{{ __('Pricing') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#faq">{{ __('FAQ') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('catalog') ? 'active' : '' }}" href="{{ route('catalog') }}">{{ __('Catalog') }}</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('school-day') ? 'active' : '' }}" href="{{ route('school-day') }}">School Day</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('whats-new') ? 'active' : '' }}" href="{{ route('whats-new') }}">{{ __("What's new") }}</a></li>
-                <li class="nav-item lang-switch d-flex gap-1 mx-lg-2 my-2 my-lg-0">
+                <li class="nav-item lang-switch d-flex gap-1 mx-xl-2 my-2 my-xl-0">
                     @foreach(\App\Http\Middleware\SetLocale::LOCALES as $code => $label)
                         <a href="{{ route('locale', $code) }}" class="{{ app()->getLocale() === $code ? 'on' : '' }}">{{ $label }}</a>
                     @endforeach
@@ -90,6 +92,7 @@
             @if(\App\Models\PlatformSetting::get('contact_email'))<a href="mailto:{{ \App\Models\PlatformSetting::get('contact_email') }}"><i class="bi bi-envelope"></i> {{ \App\Models\PlatformSetting::get('contact_email') }}</a>@endif
             <a href="{{ route('demo') }}">{{ __('Free demo') }}</a>
             <a href="{{ route('catalog') }}">{{ __('Catalog') }}</a>
+            <a href="{{ route('school-day') }}">A School Day</a>
             <a href="{{ route('whats-new') }}">{{ __("What's new") }}</a>
             <a href="{{ route('contact') }}">{{ __('Contact us') }}</a>
             <a href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a>

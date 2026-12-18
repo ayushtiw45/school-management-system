@@ -41,6 +41,7 @@ Route::post('/razorpay/webhook', [BillingController::class, 'webhook'])->name('r
 
 Route::view('/whats-new', 'site.whats-new')->name('whats-new');
 Route::view('/catalog', 'site.catalog')->name('catalog');
+Route::view('/a-school-day', 'site.school-day')->name('school-day');
 Route::get('/demo', [\App\Http\Controllers\LeadController::class, 'create'])->name('demo');
 Route::post('/demo', [\App\Http\Controllers\LeadController::class, 'store'])->middleware('throttle:5,1')->name('demo.store');
 Route::get('/demo/thanks', [\App\Http\Controllers\LeadController::class, 'thanks'])->name('demo.thanks');
