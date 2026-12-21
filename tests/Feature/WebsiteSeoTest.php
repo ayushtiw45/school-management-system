@@ -28,6 +28,8 @@ class WebsiteSeoTest extends SchoolTestCase
         foreach ($m[1] as $json) {
             $data = json_decode($json, true);
             $this->assertNotNull($data, 'every JSON-LD block is valid JSON');
+            $this->assertSame(['@context', '@graph'], array_keys($data), 'schema.org context key is intact');
+            $this->assertSame('https://schema.org', $data['@context']);
             foreach ($data['@graph'] as $node) {
                 $types[] = $node['@type'];
             }
@@ -61,7 +63,7 @@ class WebsiteSeoTest extends SchoolTestCase
         $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent();
         $doc = simplexml_load_string($xml);
         $this->assertNotFalse($doc);
-        $this->assertCount(count(SitemapController::PAGES), $doc->url);
+        $this->assertCount(count(SitemapController::PAGES) + 1 + count(\App\Http\Controllers\FeaturePageController::pages()), $doc->url);
         $this->assertStringContainsString('<loc>'.url('/demo').'</loc>', $xml);
         $this->assertStringContainsString('<loc>'.url('/').'/</loc>', $xml);
         $this->assertStringNotContainsString('login', $xml);

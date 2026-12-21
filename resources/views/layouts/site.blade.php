@@ -31,7 +31,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#17191C">
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
+        "\u{40}context" => 'https://schema.org',
         '@graph' => [
             ['@type' => 'Organization', '@id' => url('/').'#org', 'name' => 'The Digital Strokes', 'url' => 'https://thedigitalstrokes.in', 'logo' => asset('assets/tds-logo.jpg'),
                 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Lucknow', 'addressRegion' => 'Uttar Pradesh', 'addressCountry' => 'IN'],
@@ -94,7 +94,7 @@
             <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2">
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#features">{{ __('Features') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#screens">{{ __('Screenshots') }}</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#pricing">{{ __('Pricing') }}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('pricing') }}">{{ __('Pricing') }}</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#faq">{{ __('FAQ') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('demo-tour') ? 'active' : '' }}" href="{{ route('demo-tour') }}">{{ __('Demo') }}</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('whats-new') ? 'active' : '' }}" href="{{ route('whats-new') }}">{{ __("What's new") }}</a></li>
@@ -132,6 +132,12 @@
             <a href="{{ route('terms') }}">{{ __('Terms') }}</a>
             <a href="{{ route('refund') }}">{{ __('Refund Policy') }}</a>
         </span>
+    </div>
+    <div class="container mt-3 pt-3 small d-flex flex-wrap gap-3" style="border-top:1px solid rgba(255,255,255,.1)">
+        @foreach(\App\Http\Controllers\FeaturePageController::pages() as $fs => $fp)
+            <a href="{{ route('page.'.$fs) }}">{{ __($fp['nav']) }}</a>
+        @endforeach
+        <a href="{{ route('pricing') }}">{{ __('Pricing') }}</a>
     </div>
 </footer>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>

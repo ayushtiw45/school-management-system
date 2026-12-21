@@ -14,12 +14,12 @@
 @endphp
 @push('schema')
 <script type="application/ld+json">{!! json_encode([
-    '@context' => 'https://schema.org',
+    "\u{40}context" => 'https://schema.org',
     '@graph' => [
         ['@type' => 'SoftwareApplication', 'name' => 'TDS School Management Software', 'applicationCategory' => 'BusinessApplication', 'applicationSubCategory' => 'School management software',
             'operatingSystem' => 'Web browser, Android, iOS', 'url' => url('/'), 'image' => asset('assets/demo/dashboard.webp'), 'publisher' => ['@id' => url('/').'#org'],
             'description' => 'Online school ERP for Indian schools: admissions, enquiries, fee collection and receipts, student attendance, exams and report cards, parent app with online fee payment, staff payroll and transport.',
-            'offers' => $plans->map(fn ($p) => ['@type' => 'Offer', 'name' => $p->name, 'price' => (string) ((float) $p->price_monthly), 'priceCurrency' => 'INR', 'url' => url('/').'#pricing'])->values()->all()],
+            'offers' => $plans->map(fn ($p) => ['@type' => 'Offer', 'name' => $p->name, 'price' => (string) ((float) $p->price_monthly), 'priceCurrency' => 'INR', 'url' => route('pricing')])->values()->all()],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
@@ -108,7 +108,7 @@
     <div class="container">
         <div class="text-center mb-5">
             <div class="eyebrow">{{ __('Everything a school office needs') }}</div>
-            <h2 class="fw-bold mt-2">{{ __('13 modules, one simple program') }}</h2>
+            <h2 class="fw-bold mt-2">{{ __('School management software: 13 modules, one simple program') }}</h2>
             <p class="text-muted">{{ __('From the admission form to the year-end fee summary.') }}</p>
         </div>
         <div class="row g-3">
@@ -133,6 +133,15 @@
                     <ul>@foreach($items as $it)<li>{{ $it }}</li>@endforeach</ul>
                 </div></div>
             @endforeach
+        </div>
+        <div class="text-center mt-5">
+            <h3 class="h5 fw-bold mb-3">{{ __('School software by need') }}</h3>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                @foreach(\App\Http\Controllers\FeaturePageController::pages() as $fs => $fp)
+                    <a href="{{ route('page.'.$fs) }}" class="btn btn-sm btn-outline-dark rounded-pill px-3"><i class="bi {{ $fp['icon'] }}"></i> {{ __($fp['nav']) }}</a>
+                @endforeach
+                <a href="{{ route('pricing') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3"><i class="bi bi-tag"></i> {{ __('Pricing') }}</a>
+            </div>
         </div>
     </div>
 </section>

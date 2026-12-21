@@ -2,6 +2,22 @@
   "_how": "Add a new entry at the top for every release (same version as the VERSION file). Mark changes that are only about the owner panel with \"audience\": \"owner\" — they are never shown on the public website or to schools, only in the owner panel. scripts/build-update.sh refuses to build without an entry.",
   "releases": [
     {
+      "version": "1.19.0",
+      "date": "2026-12-21",
+      "title": {
+        "en": "Website SEO, step 2: new keyword pages",
+        "hi": "वेबसाइट SEO, स्टेप 2: नए कीवर्ड पेज"
+      },
+      "changes": [
+        {
+          "type": "new",
+          "audience": "owner",
+          "en": "Website only (the school software is unchanged): 9 new pages for Google: Pricing, Admission Software, Fee Management, Attendance, Report Cards, Parent App, Transport, Staff & Payroll and School Software in Lucknow. Each has screenshots, FAQ and links to the others. Home page and footer link to them, the sitemap lists them, and the Google structured data is fixed.",
+          "hi": "सिर्फ़ वेबसाइट (स्कूल सॉफ़्टवेयर नहीं बदला): Google के लिए 9 नए पेज: Pricing, Admission Software, Fee Management, Attendance, Report Cards, Parent App, Transport, Staff & Payroll और School Software in Lucknow। हर पेज पर स्क्रीनशॉट, FAQ और बाकी पेजों के लिंक। होम पेज और फ़ुटर से लिंक, sitemap में शामिल, और Google structured data ठीक किया।"
+        }
+      ]
+    },
+    {
       "version": "1.18.0",
       "date": "2026-12-21",
       "title": {

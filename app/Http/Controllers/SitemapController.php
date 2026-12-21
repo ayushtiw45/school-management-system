@@ -22,7 +22,12 @@ class SitemapController extends Controller
     {
         $lastmod = date('Y-m-d', (int) @filemtime(resource_path('data/changelog.json')) ?: time());
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-        foreach (self::PAGES as $name => [$freq, $prio]) {
+        $pages = self::PAGES;
+        $pages['pricing'] = ['monthly', '0.9'];
+        foreach (array_keys(FeaturePageController::pages()) as $slug) {
+            $pages['page.'.$slug] = ['monthly', '0.9'];
+        }
+        foreach ($pages as $name => [$freq, $prio]) {
             $xml .= '  <url><loc>'.e($name === 'home' ? url('/').'/' : route($name)).'</loc><lastmod>'.$lastmod.'</lastmod><changefreq>'.$freq.'</changefreq><priority>'.$prio.'</priority></url>'."\n";
         }
 

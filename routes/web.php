@@ -41,6 +41,11 @@ Route::post('/razorpay/webhook', [BillingController::class, 'webhook'])->name('r
 
 Route::view('/whats-new', 'site.whats-new')->name('whats-new');
 Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
+// Website keyword pages (SEO). One route per page in resources/data/features.php, plus /pricing.
+Route::get('/pricing', [\App\Http\Controllers\FeaturePageController::class, 'pricing'])->name('pricing');
+foreach (array_keys(\App\Http\Controllers\FeaturePageController::pages()) as $featureSlug) {
+    Route::get('/'.$featureSlug, [\App\Http\Controllers\FeaturePageController::class, 'show'])->defaults('slug', $featureSlug)->name('page.'.$featureSlug);
+}
 // Demo page (the old Catalog and School Day pages now lead here). The "book a free demo" form is at /book-demo.
 Route::view('/demo', 'site.demo')->name('demo-tour');
 Route::permanentRedirect('/catalog', '/demo')->name('catalog');
