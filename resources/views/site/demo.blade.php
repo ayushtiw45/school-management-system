@@ -1,6 +1,7 @@
 @extends('layouts.site')
 @section('title', 'Demo')
-@section('description', 'Watch TDS School in action: full-screen demo slides for teachers, the office and the principal, every module with real screens, and the latest updates.')
+@section('meta_title', 'School ERP Software Demo: Every Module in Action | TDS School')
+@section('description', 'Free school ERP software demo: real screens of admissions, fee collection, attendance, exams, report cards, parent app, payroll and transport. Watch as a teacher, office staff or principal.')
 
 @php
     /* Catalog text (the owner's own wording) comes from resources/data/catalog.php. */

@@ -1,4 +1,29 @@
 @extends('layouts.site')
+@section('meta_title', 'School Management Software & School ERP in India | TDS School')
+@section('description', 'Online school management software for Nursery to Class 12: admissions, fee collection, receipts, attendance, exams, parent app and transport. Free trial, plans from ₹'.$fromPrice.'/month. Made in Lucknow.')
+@php
+    $faqs = [
+        [__('Do I need to install anything?'), __('No. TDS works in the browser (Chrome, Edge, Safari) on any laptop, tablet or phone. Just log in.')],
+        [__('Can other schools see my data?'), __('Never. Every school has its own private account. Only the logins your school creates can see your data.')],
+        [__('How does the free trial work?'), __('Register your school and every module is open for the first :days days — no payment and no card. Before it ends, choose Basic, Standard or Premium and pay once for 1, 3, 6 or 12 months.', ['days' => $trialDays])],
+        [__('What happens when my package ends?'), __('Your data is not deleted. Your account becomes read-only: you can still view students, print receipts and download reports. Buy a package any time to add new records again.')],
+        [__('Can I change my package later?'), __('Yes. Upgrade or downgrade any time from Plan & Billing. Days already paid are carried over to the new package.')],
+        [__('Can my accountant and office staff use it?'), __('Yes. Create separate logins for the accountant and admission staff; each sees only the screens for their work.')],
+        [__('Can I download my data?'), __('Yes. Every report can be downloaded in Excel or PDF at any time.')],
+    ];
+@endphp
+@push('schema')
+<script type="application/ld+json">{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        ['@type' => 'SoftwareApplication', 'name' => 'TDS School Management Software', 'applicationCategory' => 'BusinessApplication', 'applicationSubCategory' => 'School management software',
+            'operatingSystem' => 'Web browser, Android, iOS', 'url' => url('/'), 'image' => asset('assets/demo/dashboard.webp'), 'publisher' => ['@id' => url('/').'#org'],
+            'description' => 'Online school ERP for Indian schools: admissions, enquiries, fee collection and receipts, student attendance, exams and report cards, parent app with online fee payment, staff payroll and transport.',
+            'offers' => $plans->map(fn ($p) => ['@type' => 'Offer', 'name' => $p->name, 'price' => (string) ((float) $p->price_monthly), 'priceCurrency' => 'INR', 'url' => url('/').'#pricing'])->values()->all()],
+        ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 @push('styles')
 <style>
     .hero { background:radial-gradient(1200px 500px at 80% -10%, #4a2a24 0%, transparent 60%), var(--navy); color:#fff; padding:64px 0 0; overflow:hidden; }
@@ -9,7 +34,7 @@
     .hero .meta { color:rgba(255,255,255,.6); font-size:.85rem; }
     .frame { margin-top:48px; background:#2B2F35; border-radius:14px 14px 0 0; padding:10px 10px 0; box-shadow:0 -10px 60px rgba(0,0,0,.35); }
     .frame .dots { display:flex; gap:6px; padding:2px 6px 10px; } .frame .dots i { width:10px; height:10px; border-radius:50%; background:#3b4a6b; }
-    .frame img { border-radius:8px 8px 0 0; width:100%; }
+    .frame img { border-radius:8px 8px 0 0; width:100%; height:auto; }
     section { padding:72px 0; }
     section[id] { scroll-margin-top:70px; }
     .pillar .ic, .feat .tag { width:46px; height:46px; border-radius:12px; display:grid; place-items:center; background:#FFEEEB; color:#E23A22; font-size:1.3rem; }
@@ -17,7 +42,7 @@
     .feat ul { padding-left:18px; color:var(--muted); font-size:.92rem; margin:0; }
     .bg-soft { background:var(--bg); }
     .shot { border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(20,33,61,.12); max-width:1040px; margin:0 auto; }
-    .shot img { width:100%; }
+    .shot img { width:100%; height:auto; }
     .tabs .btn { border-radius:999px; }
     .install-sec { background:var(--navy); color:#fff; }
     .install-sec h2 { color:#fff; }
@@ -58,7 +83,7 @@
             <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg px-4">{{ __('Log in') }}</a>
         </div>
         <div class="meta">{{ __('All modules free for :days days · no card needed · packages from ₹:price/month', ['days' => $trialDays, 'price' => $fromPrice]) }}</div>
-        <div class="frame"><div class="dots"><i></i><i></i><i></i></div><img src="{{ asset('assets/shot-dashboard.jpg') }}" alt="{{ __('Dashboard') }}"></div>
+        <div class="frame"><div class="dots"><i></i><i></i><i></i></div><img src="{{ asset('assets/shot-dashboard.jpg') }}" alt="TDS school management software dashboard" width="1440" height="900" fetchpriority="high"></div>
     </div>
 </header>
 
@@ -129,7 +154,7 @@
                 <button type="button" class="btn btn-sm {{ $i ? 'btn-outline-secondary' : 'btn-navy' }}" data-img="{{ asset('assets/'.$img.'.jpg') }}" data-cap="{{ $cap }}">{{ $label }}</button>
             @endforeach
         </div>
-        <div class="shot"><img id="shotImg" src="{{ asset('assets/shot-dashboard.jpg') }}" alt=""></div>
+        <div class="shot"><img id="shotImg" src="{{ asset('assets/shot-dashboard.jpg') }}" alt="School ERP screen" loading="lazy" width="1440" height="900"></div>
         <p class="text-muted mt-3" id="shotCap">{{ $shots[0][2] }}</p>
     </div>
 </section>
@@ -193,15 +218,7 @@
             <div class="eyebrow">{{ __('FAQ') }}</div>
             <h2 class="fw-bold mt-2">{{ __('Common questions') }}</h2>
         </div>
-        @foreach([
-            [__('Do I need to install anything?'), __('No. TDS works in the browser (Chrome, Edge, Safari) on any laptop, tablet or phone. Just log in.')],
-            [__('Can other schools see my data?'), __('Never. Every school has its own private account. Only the logins your school creates can see your data.')],
-            [__('How does the free trial work?'), __('Register your school and every module is open for the first :days days — no payment and no card. Before it ends, choose Basic, Standard or Premium and pay once for 1, 3, 6 or 12 months.', ['days' => $trialDays])],
-            [__('What happens when my package ends?'), __('Your data is not deleted. Your account becomes read-only: you can still view students, print receipts and download reports. Buy a package any time to add new records again.')],
-            [__('Can I change my package later?'), __('Yes. Upgrade or downgrade any time from Plan & Billing. Days already paid are carried over to the new package.')],
-            [__('Can my accountant and office staff use it?'), __('Yes. Create separate logins for the accountant and admission staff; each sees only the screens for their work.')],
-            [__('Can I download my data?'), __('Yes. Every report can be downloaded in Excel or PDF at any time.')],
-        ] as [$q, $a])
+        @foreach($faqs as [$q, $a])
             <details><summary>{{ $q }}</summary><p>{{ $a }}</p></details>
         @endforeach
     </div>

@@ -40,6 +40,7 @@ Route::get('/install/finish', [InstallController::class, 'finish'])->name('insta
 Route::post('/razorpay/webhook', [BillingController::class, 'webhook'])->name('razorpay.webhook');
 
 Route::view('/whats-new', 'site.whats-new')->name('whats-new');
+Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
 // Demo page (the old Catalog and School Day pages now lead here). The "book a free demo" form is at /book-demo.
 Route::view('/demo', 'site.demo')->name('demo-tour');
 Route::permanentRedirect('/catalog', '/demo')->name('catalog');

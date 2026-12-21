@@ -1,5 +1,7 @@
 @extends('layouts.site')
 @section('title', __('Contact us'))
+@section('meta_title', 'Contact TDS School: School ERP Software, Lucknow')
+@section('description', 'Talk to The Digital Strokes, Lucknow about TDS School management software: phone, WhatsApp and email for demos, pricing and support.')
 @section('content')
 @php($wa = preg_replace('/\D/', '', (string) \App\Models\PlatformSetting::get('contact_whatsapp')))
 <div class="container py-5" style="max-width:820px">

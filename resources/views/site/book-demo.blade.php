@@ -1,5 +1,7 @@
 @extends('layouts.site')
 @section('title', __('Book a free demo'))
+@section('meta_title', 'Book a Free School Management Software Demo | TDS School')
+@section('description', 'Book a free demo of TDS School management software. We set up your classes and fees and show your staff admissions, fee receipts, attendance and reports. Lucknow and all of India.')
 @section('content')
 @php($wa = preg_replace('/\D/', '', (string) \App\Models\PlatformSetting::get('contact_whatsapp')))
 <div class="bg-light py-5">

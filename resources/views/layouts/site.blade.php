@@ -5,12 +5,46 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="google-site-verification" content="Xn5wrQ7VybYEF0fkZU328RdNtjPHyCmejiWCexVs8p8">
-    <title>@hasSection('title')@yield('title') · @endif{{ \App\Models\PlatformSetting::get('company_name') }}</title>
-    <meta name="description" content="@yield('description', __('School management software for Nursery to Class 12: admissions, fees, receipts, reports and parent reminders. Works online on any computer or phone.'))">
+@php
+    $siteName = \App\Models\PlatformSetting::get('company_name');
+    // @section('x', '...') stores escaped text; decode once so {{ }} below escapes it exactly once.
+    $y = fn (string $k) => html_entity_decode(trim($__env->yieldContent($k)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $pageTitle = $y('meta_title') ?: ($y('title') ? $y('title').' · '.$siteName : $siteName);
+    $pageDesc = $y('description') ?: 'School management software for Nursery to Class 12: admissions, fees, receipts, reports and parent reminders. Works online on any computer or phone.';
+    $canonical = $y('canonical') ?: url()->current();
+    $canonical = $canonical === url('/') ? $canonical.'/' : $canonical;
+    // Login, password and thank-you pages are kept out of Google.
+    $noindex = request()->routeIs('login', 'password.*', 'two-factor', 'two-factor.*', 'demo.thanks') || trim($__env->yieldContent('noindex')) !== '';
+    $ogImage = $y('og_image') ?: asset('assets/demo/dashboard.webp');
+@endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDesc }}">
+    <meta name="robots" content="{{ $noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large' }}">
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDesc }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#17191C">
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            ['@type' => 'Organization', '@id' => url('/').'#org', 'name' => 'The Digital Strokes', 'url' => 'https://thedigitalstrokes.in', 'logo' => asset('assets/tds-logo.jpg'),
+                'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Lucknow', 'addressRegion' => 'Uttar Pradesh', 'addressCountry' => 'IN'],
+                'contactPoint' => array_filter(['@type' => 'ContactPoint', 'contactType' => 'sales', 'telephone' => \App\Models\PlatformSetting::get('contact_phone') ?: null, 'email' => \App\Models\PlatformSetting::get('contact_email') ?: null, 'areaServed' => 'IN', 'availableLanguage' => ['English', 'Hindi']])],
+            ['@type' => 'WebSite', '@id' => url('/').'#site', 'name' => $siteName, 'url' => url('/'), 'publisher' => ['@id' => url('/').'#org'], 'inLanguage' => 'en-IN'],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @stack('schema')
     <link rel="icon" href="{{ asset('favicon.png') }}">
     <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* The Digital Strokes brand */
@@ -66,7 +100,7 @@
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('whats-new') ? 'active' : '' }}" href="{{ route('whats-new') }}">{{ __("What's new") }}</a></li>
                 <li class="nav-item lang-switch d-flex gap-1 mx-xl-2 my-2 my-xl-0">
                     @foreach(\App\Http\Middleware\SetLocale::LOCALES as $code => $label)
-                        <a href="{{ route('locale', $code) }}" class="{{ app()->getLocale() === $code ? 'on' : '' }}">{{ $label }}</a>
+                        <a href="{{ route('locale', $code) }}" rel="nofollow" class="{{ app()->getLocale() === $code ? 'on' : '' }}">{{ $label }}</a>
                     @endforeach
                 </li>
                 @auth
